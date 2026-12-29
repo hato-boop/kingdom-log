@@ -61,6 +61,12 @@ nav .ic{display:block;font-size:19px;line-height:1.1}
 :focus-visible{outline:3px solid #2e4a7a;outline-offset:2px}
 textarea{min-height:110px;line-height:1.6}
 .rowbtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.bmap{margin-top:10px;border:1.5px solid #c9ae7c;border-radius:10px;background:#f7efdb;padding:8px}
+.bmap svg{width:100%;height:auto;display:block}
+.bmap .legend{font-size:12px;color:#54432e;margin-top:6px;line-height:1.6}
+.bmap .formation{font-size:13.5px;line-height:1.65;margin:6px 0 0}
+.bmap .zoom{min-height:44px;padding:8px 14px;border-radius:999px;border:1.5px solid #8a6d3b;background:#fffaf0;font:inherit;font-size:13px;cursor:pointer;margin-top:8px}
+.bmapbig svg{width:100%;height:auto;display:block}
 </style></head><body>
 <header><h1>KINGDOM <span class="gold">LOG</span></h1>
 <div class="sub">漫画『キングダム』考察・振り返り — 戦国七雄人物録</div>
@@ -146,10 +152,50 @@ function renderPower(){const ai=arcIdx(),arc=ARCS[ai],v=read();
  ${infoPanel(A,Math.min(arc.to,v))}${infoPanel(B,Math.min(arc.to,v))}
  <h2>総合力ランキング — ${arc.name}</h2><p class="note">行をタップで比較Bにセット、ⓘで人物情報が開きます。</p>
  <div class="panel">${rows.map((r,i)=>`<div class="rankrow" data-rank="${r.c.id}" role="button" tabindex="0"><span class="no">${i+1}</span>${embHTML(r.c)}<span class="grow"><span class="nm">${esc(nameAt(r.c,Math.min(arc.to,v)))}</span> <span class="note">${esc(r.c.state)}・${esc(roleAt(r.c,Math.min(arc.to,v)))}</span><span class="bar"><i style="width:${Math.round(r.total/6)}%"></i></span></span><span class="tot">${r.total}</span><button class="infoBtn" data-info="${r.c.id}" aria-label="人物情報">ⓘ</button></div>`).join("")}</div>`;}
-function renderBattles(){const v=read();return `<h2>合戦記録</h2><p class="note">読了ラインより先の合戦は結果を伏せます。</p>`+
- BATTLES.filter(b=>b[1]<=v).map(b=>{const done=v>=b[2];return `<div class="panel"><b style="font-size:18px">${esc(b[0])}</b> <span class="note">${b[2]>MAXVOL?`第${b[1]}巻〜（81巻時点・進行中）`:`第${b[1]}〜${b[2]}巻ごろ`}</span>
+/* 戦場マップ（模式図）: BATTLESと同順。e=敵軍名, terr=地形名, deco=[種類,x,y,ラベル], units=[陣営q/e,部隊名,将名,x,y,w,h,印], arrows=[x1,y1,x2,y2,陣営], note=陣形の要点 */
+const BMAPS=[
+{e:"成蟜軍",terr:"咸陽・王都",deco:[["castle",180,42,"王宮"]],units:[["e","成蟜軍","成蟜",132,74,96,34,"★"],["e","王都守備軍","",238,96,96,34,""],["q","嬴政・昌文君","嬴政",24,182,104,34,"★"],["q","山の民","楊端和",140,182,96,34,""],["q","信・河了貂","",248,182,96,34,""]],arrows:[[72,180,120,112,"q"],[188,180,180,112,"q"],[296,180,262,134,"q"]],note:"山の民が王都へ突入して守りが崩れ、嬴政が王位を取り戻した。"},
+{e:"魏軍",terr:"蛇甘平原",deco:[["plain",60,110,"平原"]],units:[["e","魏軍本隊","宮元",126,28,104,34,"★"],["e","麻鬼隊","麻鬼",244,52,88,34,""],["q","壁軍","壁",24,158,88,34,""],["q","麃公本隊","麃公",126,176,104,34,"★"],["q","信の伍","信",244,158,88,34,""]],arrows:[[178,174,178,66,"q"],[286,156,292,90,"q"],[68,156,120,70,"q"]],note:"麃公の中央突破で魏軍の陣が崩れ、信が麻鬼を討って戦局を決めた。"},
+{e:"趙軍",terr:"馬陽",deco:[["hill",56,96,"丘"]],units:[["e","趙荘軍","趙荘",116,28,96,34,""],["e","龐煖","武神",232,48,88,34,""],["e","李牧別働隊","李牧",252,118,96,34,"★"],["q","蒙武軍","蒙武",16,148,88,34,""],["q","王騎本隊","王騎",116,176,104,34,"★"],["q","信百人隊","信",116,128,96,32,""]],arrows:[[168,174,252,86,"q"],[160,126,150,66,"q"],[250,136,196,168,"e"]],note:"王騎が龐煖を追い詰めたが、李牧の別働隊が側面を突いて包囲。王騎は戦死し、矛を信へ託した。"},
+{e:"魏軍",terr:"山陽",deco:[["hill",316,104,"丘"],["river",180,108,"川"]],units:[["e","廉頗本隊","廉頗",128,26,104,34,"★"],["e","輪虎隊","輪虎",24,52,88,34,""],["e","介子坊隊","介子坊",244,52,96,34,""],["q","桓騎軍","桓騎",16,172,88,34,""],["q","秦軍本隊","蒙驁",128,182,104,34,"★"],["q","王翦軍","王翦",244,172,88,34,""],["q","信・蒙恬・王賁","若手三人",128,136,104,32,""]],arrows:[[60,170,150,64,"q"],[180,134,180,64,"q"],[288,170,286,90,"q"]],note:"廉頗の布陣に若手三人が切り込み、桓騎が魏軍本陣を奇襲。廉頗は撤退した。"},
+{e:"合従軍",terr:"函谷関",deco:[["wall",180,120,"函谷関"]],units:[["q","蒙武・騰軍","",28,36,110,34,""],["q","桓騎・王翦軍","",28,104,110,34,""],["q","麃公・張唐軍","",28,172,110,34,""],["e","楚軍","汗明・媧燐",222,30,110,34,"★"],["e","趙軍","李牧・慶舎",222,104,110,34,""],["e","魏・燕・韓軍","五国連合",222,172,110,34,""]],arrows:[[220,47,192,60,"e"],[220,121,192,120,"e"],[220,189,192,180,"e"],[140,53,168,66,"q"]],note:"五国合従軍が函谷関を攻めたが秦軍が防衛。李牧の別働隊は蕞へ向かい、嬴政の演説と山の民の援軍で退けられた（図は函谷関中心）。"},
+{e:"魏軍",terr:"著雍",deco:[["plain",56,108,"平原"]],units:[["e","魏軍本隊","呉鳳明",124,24,104,34,"★"],["e","霊凰の布陣","霊凰",124,66,104,34,"◆"],["e","凱孟隊","凱孟",16,52,88,34,""],["e","紫伯隊","紫伯",248,52,88,34,""],["q","騰本隊","騰",124,182,104,34,"★"],["q","玉鳳隊","王賁",248,158,88,34,""],["q","飛信隊","信",16,158,88,34,""]],arrows:[[60,156,140,104,"q"],[292,156,292,90,"q"],[176,180,176,104,"q"]],note:"霊凰の布陣の要を信が突いて霊凰を討ち、王賁が紫伯を討った。騰軍が魏火龍を破った。"},
+{e:"趙軍",terr:"黒羊丘",deco:[["hill",70,96,"丘"],["hill",180,84,"丘"],["hill",292,96,"丘"]],units:[["e","慶舎本隊","慶舎",128,26,104,34,"★"],["e","紀彗・離眼軍","紀彗",240,60,104,34,""],["q","桓騎本隊","桓騎",16,178,104,34,"★"],["q","飛信隊","信",128,150,96,34,""],["q","雷土・ゼノウ隊","",232,178,112,34,""]],arrows:[[176,148,180,64,"q"],[288,176,292,98,"q"],[68,176,120,70,"q"]],note:"丘の奪い合いの中、信が慶舎を討伐。桓騎は離眼の民を人質に紀彗を撤退させた。"},
+{e:"趙軍",terr:"朱海平原・鄴",deco:[["castle",312,36,"鄴"],["plain",48,104,"平原"]],units:[["e","李牧本隊","李牧",128,26,104,34,"★"],["e","紀彗軍","紀彗",16,52,88,34,""],["e","馬南慈軍","馬南慈",232,66,96,34,""],["q","楽華隊","蒙恬",16,158,88,34,""],["q","王翦本隊","王翦",128,182,104,34,"★"],["q","飛信隊","信",232,150,88,34,""],["q","玉鳳隊","王賁",128,136,96,32,""]],arrows:[[60,156,60,90,"q"],[176,134,176,64,"q"],[276,148,280,104,"q"]],note:"王翦は鄴の兵糧を断つ策を進めつつ朱海平原で李牧と対峙。信が龐煖を討ち、鄴は陥落した。"},
+{e:"趙軍",terr:"武城・平陽",deco:[["castle",84,40,"武城"],["castle",276,40,"平陽"]],units:[["e","扈輒本隊","扈輒",128,72,104,34,"★"],["e","趙軍守備隊","",16,96,104,32,""],["q","楊端和・山の民","楊端和",16,178,112,34,""],["q","桓騎軍","桓騎",140,160,88,34,""],["q","王翦軍","王翦",244,178,88,34,""],["q","飛信隊","信",244,132,88,32,""]],arrows:[[184,158,184,110,"q"],[72,176,84,80,"q"],[288,130,280,80,"q"]],note:"桓騎が影丘を突破して扈輒を討ち、武城・平陽を攻略した。"},
+{e:"趙軍",terr:"宜安・肥下",deco:[["plain",180,116,"平原"]],units:[["e","李牧本隊","李牧",128,22,104,34,"★"],["e","趙軍包囲網","",16,84,104,32,""],["e","趙軍包囲網","",240,84,104,32,""],["e","趙軍包囲網","",128,196,104,32,""],["q","桓騎本隊","桓騎",128,104,104,34,"★"],["q","飛信隊","信",16,150,88,34,""],["q","楽華隊","蒙恬",256,150,88,34,""]],arrows:[[68,118,120,118,"e"],[292,118,240,118,"e"],[180,194,180,142,"e"],[180,60,180,100,"e"]],note:"李牧の大包囲網に桓騎軍が孤立し桓騎は戦死。信と蒙恬は包囲を破って脱出した。"},
+{e:"趙軍",terr:"番吾",deco:[["plain",52,112,"平原"]],units:[["e","李牧本隊","李牧",116,26,104,34,"★"],["e","司馬尚・青歌軍","司馬尚",16,64,118,34,""],["e","趙軍","",248,52,88,34,""],["q","王翦本隊","王翦",116,182,104,34,"★"],["q","玉鳳隊","王賁",16,158,88,34,""],["q","飛信隊","信",248,150,88,34,""]],arrows:[[292,148,292,90,"q"],[75,100,130,178,"e"],[168,180,168,64,"q"]],note:"李牧が信を引き離し、司馬尚の青歌軍が王翦本隊を襲撃。亜光・田里弥が戦死し秦軍は敗れた。"},
+{e:"韓軍",terr:"英呈平原・新鄭",deco:[["castle",180,36,"新鄭"],["plain",52,116,"平原"]],units:[["e","洛亜完軍","洛亜完",36,72,104,34,"★"],["e","博王谷軍","博王谷",220,72,104,34,""],["q","騰本隊","騰",128,186,104,34,"★"],["q","飛信隊","信",16,152,88,34,""],["q","羌瘣隊","羌瘣",256,152,88,34,""]],arrows:[[60,150,80,110,"q"],[300,150,282,110,"q"],[180,184,180,80,"q"]],note:"英呈・東砂平原で韓軍を破り、寧公主らの働きで新鄭は無血開城。韓は滅亡した。"},
+null];
+function decoSVG(d){const[t,x,y,label]=d;
+ if(t==="castle")return `<g><rect x="${x-26}" y="${y-12}" width="52" height="26" fill="#d8c49a" stroke="#8a6d3b"/><path d="M${x-32} ${y-12} L${x} ${y-28} L${x+32} ${y-12} Z" fill="#5d4a2f"/><text x="${x}" y="${y+26}" text-anchor="middle" font-size="12" font-weight="700" fill="#3a2a18">${esc(label)}</text></g>`;
+ if(t==="wall")return `<g><rect x="${x-7}" y="14" width="14" height="212" fill="#a08b62" stroke="#6b5844"/><text x="${x}" y="238" text-anchor="middle" font-size="12" font-weight="700" fill="#3a2a18">${esc(label)}</text></g>`;
+ if(t==="hill")return `<g fill="none" stroke="#8a9a5b" stroke-width="2"><path d="M${x-30} ${y+12} Q${x} ${y-22} ${x+30} ${y+12}"/><path d="M${x-18} ${y+12} Q${x} ${y-10} ${x+18} ${y+12}"/></g><text x="${x}" y="${y+26}" text-anchor="middle" font-size="11" fill="#5a6b3a">${esc(label)}</text>`;
+ if(t==="river")return `<path d="M0 ${y} Q90 ${y-14} 180 ${y} T360 ${y}" fill="none" stroke="#7aa7c7" stroke-width="7" opacity=".65"/><text x="${x+150}" y="${y-8}" font-size="11" fill="#3a5a7a">${esc(label)}</text>`;
+ return `<text x="${x}" y="${y}" font-size="11" fill="#8a7a5a">${esc(label)}</text>`;}
+function battleMapSVG(i){const m=BMAPS[i];if(!m)return "";
+ const unit=u=>{const[side,label,gen,x,y,w,h,mark]=u;const q=side==="q";
+  return `<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${q?"#7a1216":"#2456a6"}" stroke="${mark==="★"?"#d9b36a":"#3a2a18"}" stroke-width="${mark==="★"?3:1.2}"/>
+  <text x="${x+w/2}" y="${y+(gen?15:h/2+4)}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff7e0">${mark?mark+" ":""}${esc(label)}</text>
+  ${gen?`<text x="${x+w/2}" y="${y+29}" text-anchor="middle" font-size="10.5" fill="#f0d9a0">${esc(gen)}</text>`:""}</g>`;};
+ const arrow=(a,j)=>{const[x1,y1,x2,y2,side]=a;return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${side==="q"?"#a31621":"#2456a6"}" stroke-width="3" marker-end="url(#ah${i}${side})" opacity=".85"/>`;};
+ return `<svg viewBox="0 0 360 240" role="img" aria-label="戦場マップ（模式図）">
+ <defs><marker id="ah${i}q" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#a31621"/></marker>
+ <marker id="ah${i}e" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2456a6"/></marker></defs>
+ <rect x="1" y="1" width="358" height="238" fill="#f7efdb" stroke="#c9ae7c"/>
+ <text x="10" y="20" font-size="13" font-weight="700" fill="#5d4a2f">${esc(m.terr)}</text>
+ <text x="350" y="20" text-anchor="end" font-size="11" fill="#8a7a5a">模式図</text>
+ ${m.deco.map(decoSVG).join("")}${m.arrows.map(arrow).join("")}${m.units.map(unit).join("")}</svg>`;}
+function battleMapHTML(i){const m=BMAPS[i];if(!m)return "";
+ return `<div class="bmap"><b>戦場マップ・陣形</b>${battleMapSVG(i)}
+ <div class="legend"><span style="color:#7a1216">■</span> 秦軍（嬴政側）　<span style="color:#2456a6">■</span> ${esc(m.e)}　★大将　◆軍師　矢印は進軍・攻勢の方向。配置は作中の描写をもとにした模式図で、正確な位置・距離ではありません。</div>
+ <p class="formation">${esc(m.note)}</p>
+ <button class="zoom" data-bmap="${i}">マップを拡大して見る</button></div>`;}
+function renderBattles(){const v=read();return `<h2>合戦記録</h2><p class="note">読了ラインより先の合戦は、結果も戦場マップも伏せます。</p>`+
+ BATTLES.map((b,i)=>({b,i})).filter(x=>x.b[1]<=v).map(({b,i})=>{const done=v>=b[2];return `<div class="panel"><b style="font-size:18px">${esc(b[0])}</b> <span class="note">${b[2]>MAXVOL?`第${b[1]}巻〜（81巻時点・進行中）`:`第${b[1]}〜${b[2]}巻ごろ`}</span>
  <dl class="kv" style="margin-top:8px"><dt>参加武将</dt><dd>${b[3].map(id=>BYID[id]&&BYID[id].debut<=v?esc(nameAt(BYID[id],v)):"？").join("、")}</dd>
- <dt>勝敗</dt><dd>${done?esc(b[4]):"🔒 読了ラインの先"}</dd><dt>見どころ</dt><dd>${done?esc(b[5]):"🔒"}</dd></dl></div>`;}).join("");}
+ <dt>勝敗</dt><dd>${done?esc(b[4]):"🔒 読了ラインの先"}</dd><dt>見どころ</dt><dd>${done?esc(b[5]):"🔒"}</dd></dl>
+ ${done?battleMapHTML(i):`<p class="note" style="margin-top:8px">🔒 戦場マップ・陣形は、この合戦を読み終えると表示されます。</p>`}</div>`;}).join("");}
 function renderHistory(){const v=read();return `<h2>史実メモ</h2><p class="note">史実との違いや背景。作中未到達のものは🔒で封印します。</p>`+
  HISTORY.map(h=>v>=h[1]?`<div class="panel"><b>${esc(h[0])}</b><p style="line-height:1.7;margin:6px 0 0">${esc(h[2])}</p></div>`
  :`<div class="panel locked"><b>🔒 史実メモ</b><p class="note">${h[1]>MAXVOL?"作中未到達のため封印（81巻時点）":`第${h[1]}巻ごろで解禁`}</p></div>`).join("");}
@@ -182,6 +228,8 @@ function bind(){
  document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{store.tab=b.dataset.tab;save();render();window.scrollTo(0,0);});
  document.querySelectorAll("[data-state]").forEach(b=>b.onclick=()=>{store.state=b.dataset.state;save();render();});
  document.querySelectorAll("[data-arc]").forEach(b=>b.onclick=()=>{store.arc=b.dataset.arc;save();render();});
+ document.querySelectorAll("[data-bmap]").forEach(b=>b.onclick=()=>{const i=+b.dataset.bmap;
+   openSheet(`<h3>${esc(BATTLES[i][0])}</h3><div class="bmapbig">${battleMapSVG(i)}</div><p class="formation" style="line-height:1.65">${esc(BMAPS[i].note)}</p><p class="note">配置は作中の描写をもとにした模式図です。★大将　◆軍師　矢印は進軍・攻勢の方向。</p>`);});
  document.querySelectorAll("[data-char]").forEach(el=>el.onclick=()=>openChar(el.dataset.char));
  document.querySelectorAll("[data-rank]").forEach(el=>{el.onclick=e=>{if(e.target.closest("[data-info]"))return;
    if(el.dataset.rank===store.pa){const t=store.pa;store.pa=store.pb;store.pb=t;}else store.pb=el.dataset.rank;save();render();window.scrollTo(0,0);};});
