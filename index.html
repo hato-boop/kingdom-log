@@ -199,10 +199,22 @@ body.sheetopen{overflow:hidden}
 body.statplaying .statreadbar{box-shadow:none}
 body.statplaying #statBody .statsec-card{content-visibility:auto;contain-intrinsic-size:auto 320px}
 
-/* 8タブ対応: スマホ幅でも1行に収める */
-nav button{min-width:0;padding:6px 1px;font-size:11px;white-space:nowrap;letter-spacing:0}
-nav .ic{font-size:16px}
-@media(max-width:430px){nav button{font-size:10.5px;padding:6px 0}nav .ic{font-size:15.5px}}
+/* 5タブ: スマホ幅でも1行に美しく収める */
+nav button{min-width:0;padding:6px 2px;font-size:13px;white-space:nowrap;letter-spacing:.04em}
+nav .ic{font-size:19px}
+@media(max-width:430px){nav button{font-size:12.5px;padding:6px 0}nav .ic{font-size:18px}}
+/* その他タブ: 入口カードと戻る導線 */
+.moregrid{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}
+@media(min-width:620px){.moregrid{grid-template-columns:1fr 1fr}}
+.morecard{display:flex;align-items:center;gap:14px;width:100%;min-height:84px;padding:14px;background:#fffaf0;border:1.5px solid #c9ae7c;border-radius:12px;font:inherit;text-align:left;cursor:pointer;color:inherit}
+.morecard:active{transform:translateY(1px)}
+.morecard .mic{flex:0 0 54px;width:54px;height:54px;border-radius:50%;border:2px solid #b08a3e;background:linear-gradient(160deg,#8c161b,#5d0d11);color:#f7e8c8;font-size:24px;display:flex;align-items:center;justify-content:center}
+.morecard .mt{font-size:18px;font-weight:700;color:#7a1216}
+.morecard .md{font-size:13px;color:#54432e;line-height:1.55;margin-top:2px}
+.morecard .marrow{flex:0 0 auto;margin-left:auto;font-size:20px;color:#8a6d3b}
+.backbar{margin:2px 0 4px}
+.backbtn{min-height:44px;padding:8px 16px;border-radius:999px;border:1.5px solid #8a6d3b;background:#fffaf0;font:inherit;font-size:13.5px;font-weight:700;color:#7a1216;cursor:pointer}
+.backbtn:active{transform:translateY(1px)}
 /* 将星診断 */
 .diagprogress{height:10px;background:#e8dcc0;border:1px solid #c9ae7c;border-radius:999px;overflow:hidden;margin:8px 0 4px}
 .diagprogress i{display:block;height:100%;background:linear-gradient(90deg,#b51b25,#7a1216);border-radius:999px;transition:width .25s ease}
@@ -462,7 +474,7 @@ function sanitizeStore(s){const d={read:40,tab:"chars",state:"全",q:"",titleFil
  if(!s||typeof s!=="object"||Array.isArray(s))return d;
  const str=(k)=>typeof s[k]==="string"?s[k]:d[k];
  const obj=(k)=>s[k]&&typeof s[k]==="object"&&!Array.isArray(s[k])?Object.fromEntries(Object.entries(s[k]).filter(([,v])=>typeof v==="string")):d[k];
- return {read:Math.min(81,Math.max(1,parseInt(s.read,10)||40)),tab:["chars","titles","power","battles","history","stats","diag","memo"].includes(s.tab)?s.tab:"chars",
+ return {read:Math.min(81,Math.max(1,parseInt(s.read,10)||40)),tab:["chars","titles","power","battles","history","stats","diag","memo","more"].includes(s.tab)?s.tab:"chars",
  state:str("state"),q:str("q"),titleFilter:str("titleFilter"),unitFilter:str("unitFilter"),typeFilter:str("typeFilter"),arc:str("arc"),pa:str("pa"),pb:str("pb"),
  powerMode:s.powerMode==="all"?"all":"arc",powerDead:s.powerDead==="alive"?"alive":"include",powerQ:str("powerQ"),powerState:str("powerState"),powerLimit:Math.min(500,Math.max(10,parseInt(s.powerLimit,10)||50)),powerAxis:["total","0","1","2","3"].includes(String(s.powerAxis))?String(s.powerAxis):"total",
  histQ:str("histQ"),histCat:["all","人物","戦い","国・外交","制度・思想","統一後"].includes(s.histCat)?s.histCat:"all",
@@ -1333,12 +1345,19 @@ function diagFinish(){const raw=[0,0,0,0];
  saveDiagnosis(diagEffectiveScores(raw,diagState.answers),diagState.answers);diagState.mode="result";}
 
 
-const TABS=[["chars","人物","将"],["titles","称号","印"],["power","強さ","力"],["battles","合戦","戦"],["history","史実","史"],["stats","統計","統"],["diag","診断","診"],["memo","マイメモ","筆"]];
+const TABS=[["chars","人物","将"],["power","強さ","力"],["battles","合戦","戦"],["history","史実","史"],["more","その他","他"]];
+const MORE_TABS=["titles","stats","diag","memo"];
+const MORE_ITEMS=[["titles","印","称号","六大将軍・三大天・火龍など、大将軍の称号と就任者"],["stats","統","統計","武力×知力の分布や戦力の推移などのチャート"],["diag","診","診断","将星診断。12の問いから4軸16タイプを判定"],["memo","筆","マイメモ","考察メモと、データの書き出し・読み込み"]];
+function renderMore(){return `<h2>その他</h2><p class="note">称号・統計・診断・マイメモはこちらから開けます。</p><div class="moregrid">`
+ +MORE_ITEMS.map(m=>`<button class="morecard" data-more="${m[0]}"><span class="mic" aria-hidden="true">${m[1]}</span><span><span class="mt">${m[2]}</span><div class="md">${m[3]}</div></span><span class="marrow" aria-hidden="true">›</span></button>`).join("")
+ +`</div>`;}
+function backBarHTML(){return `<div class="backbar"><button class="backbtn" data-more-back>← その他へ戻る</button></div>`;}
 const scrollPos={};let lastTab=null;
 function render(keepScroll){if(store.tab!=="stats"&&statPreviewVol!=null)endStatPreview();updateReadHeader();
  if(lastTab&&lastTab!==store.tab)scrollPos[lastTab]=window.scrollY;
- $("#tabs").innerHTML=TABS.map(t=>`<button data-tab="${t[0]}" class="${store.tab===t[0]?"on":""}" aria-current="${store.tab===t[0]?"page":"false"}"><span class="ic" aria-hidden="true">${t[2]}</span>${t[1]}</button>`).join("");
- $("#app").innerHTML=store.tab==="titles"?renderTitles():store.tab==="power"?renderPower():store.tab==="battles"?renderBattles():store.tab==="history"?renderHistory():store.tab==="stats"?renderStats():store.tab==="diag"?renderDiag():store.tab==="memo"?renderMemo():renderChars();
+ const activeTab=MORE_TABS.includes(store.tab)?"more":store.tab;
+ $("#tabs").innerHTML=TABS.map(t=>`<button data-tab="${t[0]}" class="${activeTab===t[0]?"on":""}" aria-current="${activeTab===t[0]?"page":"false"}"><span class="ic" aria-hidden="true">${t[2]}</span>${t[1]}</button>`).join("");
+ $("#app").innerHTML=(MORE_TABS.includes(store.tab)?backBarHTML():"")+(store.tab==="titles"?renderTitles():store.tab==="power"?renderPower():store.tab==="battles"?renderBattles():store.tab==="history"?renderHistory():store.tab==="stats"?renderStats():store.tab==="diag"?renderDiag():store.tab==="memo"?renderMemo():store.tab==="more"?renderMore():renderChars());
  bind();updateStatBar();
  if(lastTab!==store.tab){window.scrollTo(0,scrollPos[store.tab]||0);lastTab=store.tab;}
  document.querySelectorAll(".chips .chip.on").forEach(ch=>{const box=ch.parentElement;
@@ -1379,6 +1398,8 @@ function openChar(id){const c=BYID[id];if(!c)return;const v=read();
 function bindSheet(){document.querySelectorAll("[data-char]").forEach(el=>el.onclick=e=>{e.stopPropagation();openChar(el.dataset.char);});}
 function bind(){
  document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{if(store.tab===b.dataset.tab){window.scrollTo({top:0,behavior:smoothBehavior()});return;}if(store.tab==="stats"&&b.dataset.tab!=="stats")endStatPreview();scrollPos[store.tab]=window.scrollY;store.tab=b.dataset.tab;save();render();});
+ document.querySelectorAll("[data-more]").forEach(b=>b.onclick=()=>{scrollPos[store.tab]=window.scrollY;store.tab=b.dataset.more;save();render();});
+ document.querySelectorAll("[data-more-back]").forEach(b=>b.onclick=()=>{if(store.tab==="stats")endStatPreview();scrollPos[store.tab]=window.scrollY;store.tab="more";save();render();});
  document.querySelectorAll("[data-state]").forEach(b=>b.onclick=()=>{store.state=b.dataset.state;save();render();});
  document.querySelectorAll("[data-titlefilter]").forEach(b=>b.onclick=()=>{store.titleFilter=b.dataset.titlefilter;save();render();});
  document.querySelectorAll("[data-unitfilter]").forEach(b=>b.onclick=()=>{store.unitFilter=b.dataset.unitfilter;save();render();});
