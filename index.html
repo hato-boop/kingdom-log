@@ -4,8 +4,10 @@
 <meta name="theme-color" content="#7a1216"><title>KINGDOM LOG — キングダム考察</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
-*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
-body{margin:0;line-height:1.6;-webkit-tap-highlight-color:transparent;touch-action:manipulation;font-family:"Hiragino Mincho ProN","Yu Mincho",serif;background:#f3ead8;color:#241a12;padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;height:100%}
+body{margin:0;line-height:1.6;-webkit-tap-highlight-color:transparent;touch-action:manipulation;font-family:"Hiragino Mincho ProN","Yu Mincho",serif;background:#f3ead8;color:#241a12;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+#scroller{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+img,svg{max-width:100%}
 header{background:linear-gradient(160deg,#8c161b,#5d0d11 60%,#3d090c);color:#f7e8c8;padding:calc(14px + env(safe-area-inset-top)) 16px 12px;border-bottom:4px solid #b08a3e}
 h1{margin:0;font-size:30px;letter-spacing:.14em}h1 .gold{color:#d9b36a}
 .sub{font-size:12px;opacity:.9;margin-top:2px}
@@ -34,11 +36,11 @@ input[type=search],select,textarea{font-size:16px;min-height:48px;font-family:in
 .card .meta{font-size:12.5px;color:#54432e;margin-top:3px;line-height:1.5}
 .badge{display:inline-block;font-size:11px;padding:1px 7px;border-radius:999px;color:#fff;margin-right:5px;vertical-align:1px}
 .dead{color:#8c161b;font-weight:700}
-nav{position:fixed;left:0;right:0;bottom:0;background:#2b1a10;color:#e8d5ae;display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:30;border-top:3px solid #b08a3e}
+nav{flex:0 0 auto;background:#2b1a10;color:#e8d5ae;display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:30;border-top:3px solid #b08a3e}
 nav button{flex:1;min-height:58px;background:none;border:0;color:inherit;font:inherit;font-size:13px;cursor:pointer;padding:6px 0}
 nav button.on{color:#fff;background:#7a1216}
 nav .ic{display:block;font-size:19px;line-height:1.1}
-.panel{background:#fffaf0;border:1.5px solid #c9ae7c;border-radius:12px;padding:14px;margin:10px 0}
+.panel{background:#fffaf0;border:1.5px solid #c9ae7c;border-radius:12px;padding:14px;margin:10px 0;overflow-wrap:anywhere}
 .rankrow{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid #e3d3ae;cursor:pointer;min-height:56px;background:none;border-left:0;border-right:0;border-top:0;width:100%;font:inherit;text-align:left}
 .rankrow .no{flex:0 0 30px;font-size:19px;font-weight:700;color:#7a1216;text-align:center}
 .rankrow .emb{flex-basis:44px;width:44px;height:44px}
@@ -49,13 +51,13 @@ nav .ic{display:block;font-size:19px;line-height:1.1}
 .selrow{display:flex;gap:8px;align-items:center}.selrow select{flex:1;min-width:0}
 .swap{flex:0 0 48px;height:48px;border-radius:50%;border:1.5px solid #8a6d3b;background:#7a1216;color:#f7e8c8;font-size:19px;cursor:pointer}
 .kv{display:grid;grid-template-columns:86px 1fr;gap:5px 10px;font-size:14px;line-height:1.55}
-.kv dt{color:#6b5844}.kv dd{margin:0}
+.kv dt{color:#6b5844}.kv dd{margin:0;overflow-wrap:anywhere}
 .movechip{display:inline-block;background:#efe3c8;border:1px solid #c9ae7c;border-radius:999px;padding:4px 10px;font-size:12.5px;margin:2px 3px 2px 0}
 .btn{min-height:48px;padding:10px 18px;border-radius:10px;border:1.5px solid #8a6d3b;background:#7a1216;color:#f7e8c8;font:inherit;font-size:15px;cursor:pointer}
 .btn.sub{background:#fffaf0;color:#3a2a18}
 .sheetwrap{position:fixed;inset:0;background:rgba(30,16,8,.55);z-index:50;display:none;align-items:flex-end;justify-content:center}
 .sheetwrap.open{display:flex}
-.sheet{background:#fbf4e2;width:min(560px,100%);max-height:88dvh;overflow:auto;border-radius:16px 16px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));border-top:4px solid #a31621}
+.sheet{background:#fbf4e2;width:min(560px,100%);max-height:88dvh;overflow:auto;overscroll-behavior:contain;border-radius:16px 16px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));border-top:4px solid #a31621}
 .sheet h3{margin:0 0 4px;font-size:23px}
 .locked{opacity:.75}
 :focus-visible{outline:3px solid #2e4a7a;outline-offset:2px}
@@ -136,7 +138,7 @@ details.about{margin:6px 0 10px}details.about summary{min-height:44px;display:fl
 .battleback{display:flex;justify-content:flex-end;margin-top:10px}
 .battleback button{min-height:44px;padding:8px 14px;border-radius:999px;border:1.5px solid #8a6d3b;background:#fffaf0;font:inherit;font-size:13px;color:#7a1216;cursor:pointer}
 .savedmsg{font-size:12px;color:#2e7d4f;min-height:18px;margin-top:4px}
-body.sheetopen{overflow:hidden}
+body.sheetopen{overflow:hidden}body.sheetopen #scroller{overflow:hidden}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .stattitle{margin:0;font-size:17px;color:#7a1216}
 .statsvg{width:100%;height:auto;display:block}
@@ -240,6 +242,7 @@ nav .ic{font-size:19px}
 .diagchar .meta{display:block;font-size:10.5px;font-weight:400;color:#6b5844;line-height:1.3}
 @media(max-width:430px){.diagaxis{grid-template-columns:56px 1fr 56px}.diagcode{font-size:38px}}
 </style></head><body>
+<div id="scroller">
 <header><h1>KINGDOM <span class="gold">LOG</span></h1>
 <div class="sub">漫画『キングダム』考察・振り返り — 戦国七雄人物録</div>
 <div class="readbar"><label><span>読了ライン</span><b id="readLabel"></b></label>
@@ -247,6 +250,7 @@ nav .ic{font-size:19px}
 <div class="readpos" id="readArc" aria-live="polite"></div>
 <div class="note" style="color:#e8d5ae">情報範囲は単行本81巻まで。読了ラインより先の人物・階級・生死・合戦結果は表示されません。巻数は目安です。</div></div></header>
 <main id="app"></main>
+</div>
 <nav id="tabs" aria-label="タブ"></nav>
 <button id="toTop" aria-label="ページの先頭へ戻る">↑</button>
 <div class="sheetwrap" id="sheetWrap" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
@@ -469,22 +473,34 @@ const BATTLES=[["王都奪還戦", 1, 5, ["shin", "ei", "yotan", "heki", "shobun
 const HISTORY=[["嬴政の即位と親政", 5, "史実：嬴政は13歳で秦王に即位し、22歳で冠礼を挙げて親政を始めたとされる。作中：成蟜の反乱を経て王としての道を歩み始める姿が描かれる。", "人物", "えいせい しんおう かんれい しんせい"], ["呂不韋と「奇貨居くべし」", 8, "史実：商人の呂不韋は、趙で人質だった秦の公子・子楚を見て「奇貨居くべし（珍しい品物だ、買い置くべきだ）」と投資し、やがて宰相となったとされる。作中：呂不韋派として嬴政と対立する権力者として描かれる。", "人物", "りょふい しかおくべし しそ しょうにん"], ["商鞅の変法と秦の強さ", 9, "史実：秦の孝公に仕えた商鞅は、軍功による爵位や県制、農戦の重視などの改革を行い、秦を強国へ押し上げたとされる。作中：秦軍の強さや制度の背景として、法と軍功の国という秦像につながる。", "制度・思想", "しょうおう へんぽう ほうか ぐんこう"], ["王騎と王齮", 8, "史実：王騎のモデルは『史記』に名が見える将軍・王齮とされる（王齕と同一人物とする説もある）。記録はわずかで、人物像はほぼ創作。作中：六大将軍の「怪鳥」として信に矛を託す。", "人物", "おうき おうぎ おうこつ ろくだいしょうぐん"], ["白起と長平の戦い", 11, "史実：前260年、秦の白起は長平で趙軍を包囲して大破し、降伏した兵数十万人を坑殺したと『史記』は伝える（人数には誇張の指摘もある）。作中：万極らの怨念や、戦争の惨さの象徴として語られる。", "戦い", "はくき ちょうへい こうさつ ちょうかつ"], ["李牧と匈奴", 16, "史実：李牧は趙の北辺で、数年かけて兵を鍛え、油断した匈奴を誘い込んで騎兵10万余りを討ち取ったとされる。作中：すでに匈奴を退けた英雄として登場し、知略の底知れなさが強調される。", "戦い", "りぼく きょうど ほくへん がんもん"], ["龐煖は史実にいない", 16, "史実：龐煖の名は『史記』になく、ほぼ作中の創作とされる。作中：「武神」を名乗り、王騎・麃公・信の前に立ちはだかる存在として描かれる。", "人物", "ほうけん ぶしん そうさく"], ["廉頗・藺相如と完璧帰趙", 24, "史実：藺相如は秦に渡した和氏の璧を取り戻す「完璧帰趙」や澠池の会で知られ、廉頗とは「刎頸の交わり」を結んだとされる。作中：二人は旧三大天とされるが、「三大天」は作中の設定で『史記』にこの称号はない。", "人物", "れんぱ りんしょうじょ かんぺききちょう ふんけい さんだいてん"], ["趙奢と閼与の戦い", 24, "史実：趙奢は趙の名将で、閼与の戦いで秦軍を破ったとされる。子の趙括は長平で敗れた。作中：旧三大天の一人として名が挙がる。", "戦い", "ちょうしゃ あつよ ちょうかつ さんだいてん"], ["合従と連衡", 25, "史実：六国が組んで秦に対抗する合従、秦と結んで他国を攻める連衡は、戦国時代の外交の軸だった。作中：合従軍が函谷関へ迫る大戦として描かれる。", "国・外交", "がっしょう れんこう がいこう"], ["蘇秦・張儀と縦横家", 25, "史実：蘇秦は合従、張儀は連衡を説いた縦横家として知られる（年代や事績には後世の粉飾の指摘もある）。作中：外交戦の背景として、言葉で国を動かす策士像につながる。", "国・外交", "そしん ちょうぎ じゅうおうか"], ["春申君と戦国四君", 25, "史実：楚の春申君は、斉の孟嘗君・趙の平原君・魏の信陵君と並ぶ「戦国四君」の一人とされる。作中：合従軍の総司令として登場する。", "人物", "しゅんしんくん せんごくしくん もうしょうくん へいげんくん しんりょうくん"], ["嫪毐の乱", 40, "史実：太后の寵愛を受けた嫪毐は長信侯となり、やがて反乱を起こして処刑されたとされる。作中：「毐国」を名乗る反乱として大きく描かれ、呂不韋失脚のきっかけになる。", "戦い", "ろうあい あいこく たいこう"], ["摎と六大将軍", 40, "史実：摎は『史記』に名が見える秦の将軍で、韓を攻めた記録などがある。作中：旧六大将軍の一人で、王騎の婚約者として悲劇的に描かれる（人物像は創作が大きい）。", "人物", "きょう ろくだいしょうぐん おうき"], ["郭開と趙の宮廷", 59, "史実：郭開は趙の宰相で、廉頗の復帰を妨げたとされるなど、宮廷の権力者として知られる。作中：李牧と対立する邯鄲の宰相として描かれる。", "人物", "かくかい さいしょう かんたん"], ["李信（信）の史実", 59, "史実：李信は秦の将軍で、燕や斉の攻略に参加したとされる。作中：下僕出身から将軍へ駆け上がる主人公・信として描かれ、生い立ちや飛信隊は創作が大きい。", "人物", "りしん しん ひしんたい"], ["楊端和・羌瘣の史実", 59, "史実：楊端和と羌瘣（羌廆とも）は、いずれも『史記』に名が見える秦の将軍とされる。作中：楊端和は山界の死王、羌瘣は蚩尤の剣士として描かれ、人物像は大きく膨らませてある。", "人物", "ようたんわ きょうかい きょうかい しゆう"], ["呂不韋の失脚", 60, "史実：呂不韋は嫪毐の乱を機に失脚し、後に自害したとされる。作中：自害は影武者による偽装と描かれ、呂不韋は表舞台を去る。", "人物", "りょふい しっきゃく じがい"], ["桓騎と史実の桓齮", 69, "史実：桓齮（桓騎）は秦の将軍として『史記』に名が見え、趙を攻めた記録がある。作中：残虐な戦術で知られる六大将軍の一人として描かれ、人物像は創作が大きい。", "人物", "かんき かんぎ ろくだいしょうぐん"], ["李斯と法家", 69, "史実：李斯は荀子に学び、秦に仕えて法家思想に基づく政治を進めた文官とされる。作中：昌平君のもとで働く策士として描かれる。", "制度・思想", "りし ほうか じゅんし"], ["韓非子と『韓非子』", 70, "史実：韓非は韓の公子で、法家の思想をまとめた『韓非子』を著したとされる。秦に使者として赴き、獄中で死んだと伝わる。作中：韓攻略に先立つ思想の対話として描かれる。", "制度・思想", "かんぴし かんぴ ほうか"], ["韓の滅亡（史実）", 77, "史実：韓は六国で最初に秦に滅ぼされた（前230年）。作中：77巻で新鄭が無血開城し、韓が滅亡した。", "国・外交", "かん めつぼう しんてい"], ["騰と内史騰", 77, "史実：内史騰は秦の将軍で、韓を滅ぼして潁川郡を置いたとされる。作中：騰が六大将軍を辞して新鄭の統治に回る形で描かれる。", "人物", "とう ないしとう しんてい"], ["始皇帝と中華統一（史実）", 999, "史実：嬴政は六国を滅ぼして中華を統一し、始皇帝を名乗ったとされる。作中：81巻時点で統一は未到達のため封印。", "統一後", "しこうてい ちゅうかとういつ"], ["李牧の最期（史実）", 999, "史実：李牧は趙王に疑われて処刑されたとされる。作中：81巻時点で未到達のため封印。", "人物", "りぼく さいご しょけい"], ["趙の滅亡（史実）", 999, "史実：趙は李牧の死後に秦に滅ぼされたとされる。作中：81巻時点で未到達のため封印。", "国・外交", "ちょう めつぼう かんたん"], ["楚の項燕（史実）", 999, "史実：楚の名将・項燕は、後の項羽の祖父とされる。作中：楚戦に到達するまで封印。", "人物", "こうえん こうう そ"], ["王翦の楚攻略と李信の20万（史実）", 999, "史実：楚攻略では、李信の20万の軍が敗れ、王翦が60万の大軍で楚を滅ぼしたとされる。作中：楚戦に到達するまで封印。", "戦い", "おうせん りしん そ こうりゃく"], ["燕太子丹と荊軻（史実）", 999, "史実：燕の太子丹は刺客・荊軻を秦王政のもとへ送り、暗殺を図ったが失敗したとされる。作中：燕戦に到達するまで封印。", "戦い", "えんたいしたん けいか しかく"], ["蒙恬と万里の長城（史実）", 999, "史実：蒙恬は統一後の北方防衛と長城建設で知られる。作中：81巻時点で未到達のため封印。", "統一後", "もうてん ばんりのちょうじょう きょうど"], ["文字・度量衡の統一（史実）", 999, "史実：統一後の秦は、文字や度量衡、車幅などをそろえる政策を進めたとされる。作中：81巻時点で未到達のため封印。", "統一後", "もじ どりょうこう とういつ"], ["焚書坑儒（史実）", 999, "史実：秦は書物を焼き、儒者を処刑したとされる焚書坑儒で知られる（規模や実態には議論がある）。作中：81巻時点で未到達のため封印。", "統一後", "ふんしょこうじゅ じゅきょう"], ["趙高と胡亥（史実）", 999, "史実：始皇帝の死後、趙高と胡亥が後継をめぐって権力を握り、秦の混乱を招いたとされる。作中：81巻時点で未到達のため封印。", "統一後", "ちょうこう こがい こうけい"], ["陳勝・呉広の乱（史実）", 999, "史実：秦末に陳勝と呉広が反乱を起こし、各地の蜂起の口火となったとされる。作中：81巻時点で未到達のため封印。", "統一後", "ちんしょう ごこう はんらん"], ["項羽と劉邦（史実）", 999, "史実：秦の滅亡後、項羽と劉邦が天下を争い、劉邦が漢を建てたとされる。作中：81巻時点で未到達のため封印。", "統一後", "こうう りゅうほう かん"]];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const UNIT_GROUPS=["飛信隊","玉鳳隊","楽華隊","王騎・騰軍","麃公軍","桓騎軍","王翦軍","蒙武・蒙驁軍","山の民","李牧軍","呂不韋派","王宮・派閥","秦軍","趙軍","魏軍","楚軍","燕軍","韓軍","その他"];
 let store={read:40,tab:"chars",state:"全",q:"",titleFilter:"all",unitFilter:"all",typeFilter:"all",arc:"a4",pa:"shin",pb:"riboku",powerMode:"arc",powerDead:"include",powerQ:"",powerState:"全",powerLimit:50,powerAxis:"total",histQ:"",histCat:"all",statScope:"all",statTitleAxis:"0",statTypeMode:"type",memos:{},general:"",images:{}};
 function sanitizeStore(s){const d={read:40,tab:"chars",state:"全",q:"",titleFilter:"all",unitFilter:"all",typeFilter:"all",arc:"a4",pa:"shin",pb:"riboku",powerMode:"arc",powerDead:"include",powerQ:"",powerState:"全",powerLimit:50,powerAxis:"total",histQ:"",histCat:"all",statScope:"all",statTitleAxis:"0",statTypeMode:"type",memos:{},general:"",images:{}};
  if(!s||typeof s!=="object"||Array.isArray(s))return d;
  const str=(k)=>typeof s[k]==="string"?s[k]:d[k];
  const obj=(k)=>s[k]&&typeof s[k]==="object"&&!Array.isArray(s[k])?Object.fromEntries(Object.entries(s[k]).filter(([,v])=>typeof v==="string")):d[k];
+ const pick=(k,list)=>list.includes(s[k])?s[k]:d[k];
+ const person=(k)=>typeof s[k]==="string"&&BYID[s[k]]?s[k]:d[k];
+ const images=Object.fromEntries(Object.entries(obj("images")).filter(([,v])=>v.startsWith("data:image/")));
  return {read:Math.min(81,Math.max(1,parseInt(s.read,10)||40)),tab:["chars","titles","power","battles","history","stats","diag","memo","more"].includes(s.tab)?s.tab:"chars",
- state:str("state"),q:str("q"),titleFilter:str("titleFilter"),unitFilter:str("unitFilter"),typeFilter:str("typeFilter"),arc:str("arc"),pa:str("pa"),pb:str("pb"),
- powerMode:s.powerMode==="all"?"all":"arc",powerDead:s.powerDead==="alive"?"alive":"include",powerQ:str("powerQ"),powerState:str("powerState"),powerLimit:Math.min(500,Math.max(10,parseInt(s.powerLimit,10)||50)),powerAxis:["total","0","1","2","3"].includes(String(s.powerAxis))?String(s.powerAxis):"total",
- histQ:str("histQ"),histCat:["all","人物","戦い","国・外交","制度・思想","統一後"].includes(s.histCat)?s.histCat:"all",
+ state:pick("state",["全","秦","趙","魏","韓","楚","燕","斉","他"]),q:str("q").slice(0,200),
+ titleFilter:pick("titleFilter",["all","major","state","unit"]),
+ unitFilter:pick("unitFilter",["all",...UNIT_GROUPS]),
+ typeFilter:pick("typeFilter",["all","instinct","strategy","versatile","other"]),
+ arc:ARCS.some(a=>a.id===s.arc)?s.arc:d.arc,pa:person("pa"),pb:person("pb"),
+ powerMode:s.powerMode==="all"?"all":"arc",powerDead:s.powerDead==="alive"?"alive":"include",powerQ:str("powerQ").slice(0,200),powerState:pick("powerState",["全","秦","趙","魏","韓","楚","燕","斉","他"]),powerLimit:Math.min(500,Math.max(10,parseInt(s.powerLimit,10)||50)),powerAxis:["total","0","1","2","3"].includes(String(s.powerAxis))?String(s.powerAxis):"total",
+ histQ:str("histQ").slice(0,200),histCat:["all","人物","戦い","国・外交","制度・思想","統一後"].includes(s.histCat)?s.histCat:"all",
  statScope:s.statScope==="alive"?"alive":"all",statTitleAxis:s.statTitleAxis==="1"?"1":"0",statTypeMode:s.statTypeMode==="weapon"?"weapon":"type",
- memos:obj("memos"),general:str("general"),images:obj("images")};}
+ memos:obj("memos"),general:str("general"),images};}
 try{store=sanitizeStore(JSON.parse(localStorage.getItem("kingdomlog:v1")||"null"));}catch(e){store=sanitizeStore(null);}
 let saveWarned=false;
 function save(){try{localStorage.setItem("kingdomlog:v1",JSON.stringify(store));return true;}
  catch(e){if(!saveWarned){saveWarned=true;alert("保存できませんでした（容量不足の可能性があります）。マイメモからデータを書き出して保管してください。");}return false;}}
 const MAXVOL=81;
+/* 本文スクロールは #scroller が担い、下部タブは常時画面下部に固定される。 */
+const scrollerEl=document.querySelector("#scroller");
+function getScrollY(){return scrollerEl?scrollerEl.scrollTop:(window.scrollY||0);}
+function scrollPageTo(y,behavior){const top=Math.max(0,y||0);if(scrollerEl)scrollerEl.scrollTo({top,behavior:behavior||"auto"});else window.scrollTo({top,behavior:behavior||"auto"});}
 let statPreviewVol=null,statPlayTimer=null,statPlayState="idle";
 const savedRead=()=>Math.min(MAXVOL,Math.max(1,store.read|0||1));
 const read=()=>statPreviewVol==null?savedRead():Math.min(savedRead(),Math.max(1,statPreviewVol|0||1));
@@ -509,10 +525,10 @@ function unitGroup(u){if(!u)return "その他";
  return "その他";}
 const UNIT_KANA={"飛信隊":"ひしんたい","玉鳳隊":"ぎょくほうたい","楽華隊":"がっかたい","王騎軍":"おうきぐん","騰軍":"とうぐん","麃公軍":"ひょうこうぐん","桓騎軍":"かんきぐん","王翦軍":"おうせんぐん","蒙武軍":"もうぶぐん","蒙驁軍":"もうごうぐん","山の民":"やまのたみ","李牧軍":"りぼくぐん","呂不韋派":"りょふいは","青歌軍":"せいかぐん","紀彗軍":"きすいぐん","媧燐軍":"かりんぐん","廉頗軍":"れんぱぐん","魏火龍":"ぎかりゅう","蚩尤":"しゆう"};
 function unitSearch(c,vol){const u=unitAt(c,vol);let k="";for(const key in UNIT_KANA){if(u.includes(key))k+=UNIT_KANA[key];}return u+k;}
-const UNIT_GROUPS=["飛信隊","玉鳳隊","楽華隊","王騎・騰軍","麃公軍","桓騎軍","王翦軍","蒙武・蒙驁軍","山の民","李牧軍","呂不韋派","王宮・派閥","秦軍","趙軍","魏軍","楚軍","燕軍","韓軍","その他"];
 function aliveAt(c,vol){return !c.death||vol<c.death;}
-function emblem(c,size){const st=STATES[c.state]||STATES["他"];
- return `<svg viewBox="0 0 100 100" role="img" aria-label="エンブレム"><defs><radialGradient id="g${c.id}" cx="50%" cy="38%"><stop offset="0%" stop-color="#fff6df"/><stop offset="100%" stop-color="#e6d3a3"/></radialGradient></defs><circle cx="50" cy="50" r="49" fill="${st.c}"/><circle cx="50" cy="50" r="41" fill="url(#g${c.id})" stroke="#b08a3e" stroke-width="2"/><text x="50" y="58" text-anchor="middle" font-size="42" font-weight="700" fill="#2b1a10" font-family="serif">${esc(c.kanji)}</text><circle cx="50" cy="80" r="11" fill="${st.c}" stroke="#d9b36a"/><text x="50" y="85" text-anchor="middle" font-size="12" fill="#f7e8c8" font-family="serif">${esc(c.motif)}</text></svg>`;}
+let embSeq=0;
+function emblem(c,size){const st=STATES[c.state]||STATES["他"];const gid=`g${c.id}-${++embSeq}`;
+ return `<svg viewBox="0 0 100 100" role="img" aria-label="エンブレム"><defs><radialGradient id="${gid}" cx="50%" cy="38%"><stop offset="0%" stop-color="#fff6df"/><stop offset="100%" stop-color="#e6d3a3"/></radialGradient></defs><circle cx="50" cy="50" r="49" fill="${st.c}"/><circle cx="50" cy="50" r="41" fill="url(#${gid})" stroke="#b08a3e" stroke-width="2"/><text x="50" y="58" text-anchor="middle" font-size="42" font-weight="700" fill="#2b1a10" font-family="serif">${esc(c.kanji)}</text><circle cx="50" cy="80" r="11" fill="${st.c}" stroke="#d9b36a"/><text x="50" y="85" text-anchor="middle" font-size="12" fill="#f7e8c8" font-family="serif">${esc(c.motif)}</text></svg>`;}
 function embHTML(c){const img=store.images[c.id];return `<span class="emb">${img?`<img src="${img}" alt="">`:emblem(c)}</span>`;}
 function badge(c){const st=STATES[c.state]||STATES["他"];return `<span class="badge" style="background:${st.c}">${esc(c.state)}</span>`;}
 function debutLabel(c){return `${arcOfVol(c.debut).name}（第${c.debut}巻ごろ）`;}
@@ -521,7 +537,9 @@ function visibleChars(){const v=read();return CHARS.filter(c=>c.debut<=v);}
 function normQ(t){return kataToHira(String(t||"").toLowerCase()).replace(/[\s　・]/g,"");}
 function renderChars(){const v=read();const states=["全","秦","趙","魏","韓","楚","燕","斉","他"];
  const tf=store.titleFilter||"all";
- const uf=store.unitFilter||"all";
+ /* 部隊チップは登場済み人物の所属だけ出す（李牧軍などの未来の名前を漏らさない） */
+ const presentUnits=UNIT_GROUPS.filter(g=>visibleChars().some(c=>unitGroup(unitAt(c,v))===g));
+ const uf=presentUnits.includes(store.unitFilter)?store.unitFilter:"all";
  const yf=store.typeFilter||"all";
  let list=visibleChars().filter(c=>(store.state==="全"||c.state===store.state)
   &&(tf==="all"||titlesFor(c,v).some(t=>tf==="major"?t.g.cat==="major":tf==="state"?t.g.cat==="state":t.g.cat==="unit"))
@@ -532,7 +550,7 @@ function renderChars(){const v=read();const states=["全","秦","趙","魏","韓
  <div class="searchwrap"><input type="search" id="q" placeholder="名前・肩書・称号・所属・型・武器で検索（かな可）" value="${esc(store.q)}" aria-label="人物検索" enterkeyhint="search" autocomplete="off">${store.q?'<button class="clearq" id="clearQ" aria-label="検索を消す">✕</button>':""}</div>
  <div class="chips">${states.map(s=>`<button class="chip ${store.state===s?"on":""}" data-state="${s}" aria-pressed="${store.state===s}">${s==="全"?"すべて":`<span class="dot" style="background:${STATES[s].c}"></span>${s}`}</button>`).join("")}</div>
  <div class="chips" aria-label="称号で絞り込み">${[["all","称号：すべて"],["major","六大将軍・三大天・火龍"],["state","各国の大将軍級"],["unit","部隊・その他"]].map(x=>`<button class="chip ${(store.titleFilter||"all")===x[0]?"on":""}" data-titlefilter="${x[0]}" aria-pressed="${(store.titleFilter||"all")===x[0]}">${x[1]}</button>`).join("")}</div>
- <div class="chips" aria-label="部隊で絞り込み">${[["all","部隊：すべて"],...UNIT_GROUPS.map(g=>[g,g])].map(x=>`<button class="chip ${(store.unitFilter||"all")===x[0]?"on":""}" data-unitfilter="${x[0]}" aria-pressed="${(store.unitFilter||"all")===x[0]}">${x[1]}</button>`).join("")}</div>
+ <div class="chips" aria-label="部隊で絞り込み">${[["all","部隊：すべて"],...presentUnits.map(g=>[g,g])].map(x=>`<button class="chip ${uf===x[0]?"on":""}" data-unitfilter="${x[0]}" aria-pressed="${uf===x[0]}">${x[1]}</button>`).join("")}</div>
  <div class="chips" aria-label="型で絞り込み">${[["all","型：すべて"],["instinct","本能型"],["strategy","知略型"],["versatile","万能型"],["other","その他"]].map(x=>`<button class="chip ${(store.typeFilter||"all")===x[0]?"on":""}" data-typefilter="${x[0]}" aria-pressed="${(store.typeFilter||"all")===x[0]}">${x[1]}</button>`).join("")}</div>
  <div class="grid">${list.map(charCard).join("")||'<p class="note">該当する人物がいません。</p><div class="rowbtns"><button class="btn sub" id="resetFilter">絞り込みをリセット</button></div>'}</div>`;}
 function powerAt(p,arcIdx){const c=BYID[p[0]];const arc=ARCS[arcIdx];const v=read();
@@ -1145,7 +1163,7 @@ function refreshStats(){const body=document.querySelector("#statBody");
  if(!body||store.tab!=="stats"){render();return;}
  const entry=getStatSections(read(),statPlayState==="playing");
  STAT_TIPS=entry.tips;
- const sy=window.scrollY;
+ const sy=getScrollY();
  const containers=body.querySelectorAll?Array.from(body.querySelectorAll("[data-statsec]")):[];
  if(!lastStatSections||containers.length!==entry.sections.length){
   body.innerHTML=statSectionsHTML(entry.sections);
@@ -1159,7 +1177,7 @@ function refreshStats(){const body=document.querySelector("#statBody");
  }
  lastStatSections=entry.sections;
  updateReadHeader();updateStatBar();
- if(window.scrollY!==sy)window.scrollTo(0,sy);}
+ if(getScrollY()!==sy)scrollPageTo(sy);}
 function bindStatBody(body){if(!body||body.dataset.statbound)return;
  body.dataset.statbound="1";
  body.addEventListener("click",e=>{
@@ -1353,13 +1371,24 @@ function renderMore(){return `<h2>その他</h2><p class="note">称号・統計�
  +`</div>`;}
 function backBarHTML(){return `<div class="backbar"><button class="backbtn" data-more-back>← その他へ戻る</button></div>`;}
 const scrollPos={};let lastTab=null;
+function focusKeyOf(el){if(!el||!el.dataset)return null;
+ for(const k of Object.keys(el.dataset))return [k,el.dataset[k]];
+ return el.id?["id",el.id]:null;}
 function render(keepScroll){if(store.tab!=="stats"&&statPreviewVol!=null)endStatPreview();updateReadHeader();
- if(lastTab&&lastTab!==store.tab)scrollPos[lastTab]=window.scrollY;
+ const sameTab=lastTab===store.tab,prevY=getScrollY();
+ const fk=typeof document!=="undefined"?focusKeyOf(document.activeElement):null;
+ if(lastTab&&lastTab!==store.tab)scrollPos[lastTab]=prevY;
  const activeTab=MORE_TABS.includes(store.tab)?"more":store.tab;
- $("#tabs").innerHTML=TABS.map(t=>`<button data-tab="${t[0]}" class="${activeTab===t[0]?"on":""}" aria-current="${activeTab===t[0]?"page":"false"}"><span class="ic" aria-hidden="true">${t[2]}</span>${t[1]}</button>`).join("");
+ $("#tabs").innerHTML=TABS.map(t=>`<button data-tab="${t[0]}" class="${activeTab===t[0]?"on":""}" ${activeTab===t[0]?'aria-current="page"':""}><span class="ic" aria-hidden="true">${t[2]}</span>${t[1]}</button>`).join("");
  $("#app").innerHTML=(MORE_TABS.includes(store.tab)?backBarHTML():"")+(store.tab==="titles"?renderTitles():store.tab==="power"?renderPower():store.tab==="battles"?renderBattles():store.tab==="history"?renderHistory():store.tab==="stats"?renderStats():store.tab==="diag"?renderDiag():store.tab==="memo"?renderMemo():store.tab==="more"?renderMore():renderChars());
  bind();updateStatBar();
- if(lastTab!==store.tab){window.scrollTo(0,scrollPos[store.tab]||0);lastTab=store.tab;}
+ if(lastTab!==store.tab){scrollPageTo(scrollPos[store.tab]||0);lastTab=store.tab;}
+ else if(keepScroll!==false&&Math.abs(getScrollY()-prevY)>1)scrollPageTo(prevY);
+ if(fk&&document.activeElement===document.body){
+  const escSel=v=>(typeof CSS!=="undefined"&&CSS.escape)?CSS.escape(v):String(v).replace(/["\\]/g,"\\$&");
+  const sel=fk[0]==="id"?`#${escSel(fk[1])}`:`[data-${fk[0].replace(/[A-Z]/g,m=>"-"+m.toLowerCase())}="${escSel(fk[1])}"]`;
+  const el=document.querySelector(sel);
+  if(el&&el.focus)try{el.focus({preventScroll:true});}catch(e){}}
  document.querySelectorAll(".chips .chip.on").forEach(ch=>{const box=ch.parentElement;
   box.scrollLeft=Math.max(0,ch.offsetLeft-box.clientWidth/2+ch.clientWidth/2);});
  const tt=document.querySelector("#toTop");
@@ -1397,9 +1426,9 @@ function openChar(id){const c=BYID[id];if(!c)return;const v=read();
  const cl=$("#imgClear");if(cl)cl.onclick=()=>{delete store.images[id];save();render();openChar(id);};}
 function bindSheet(){document.querySelectorAll("[data-char]").forEach(el=>el.onclick=e=>{e.stopPropagation();openChar(el.dataset.char);});}
 function bind(){
- document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{if(store.tab===b.dataset.tab){window.scrollTo({top:0,behavior:smoothBehavior()});return;}if(store.tab==="stats"&&b.dataset.tab!=="stats")endStatPreview();scrollPos[store.tab]=window.scrollY;store.tab=b.dataset.tab;save();render();});
- document.querySelectorAll("[data-more]").forEach(b=>b.onclick=()=>{scrollPos[store.tab]=window.scrollY;store.tab=b.dataset.more;save();render();});
- document.querySelectorAll("[data-more-back]").forEach(b=>b.onclick=()=>{if(store.tab==="stats")endStatPreview();scrollPos[store.tab]=window.scrollY;store.tab="more";save();render();});
+ document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{if(store.tab===b.dataset.tab){scrollPageTo(0,smoothBehavior());return;}if(store.tab==="stats"&&b.dataset.tab!=="stats")endStatPreview();scrollPos[store.tab]=getScrollY();store.tab=b.dataset.tab;save();render();});
+ document.querySelectorAll("[data-more]").forEach(b=>b.onclick=()=>{scrollPos[store.tab]=getScrollY();store.tab=b.dataset.more;save();render();});
+ document.querySelectorAll("[data-more-back]").forEach(b=>b.onclick=()=>{if(store.tab==="stats")endStatPreview();scrollPos[store.tab]=getScrollY();store.tab="more";save();render();});
  document.querySelectorAll("[data-state]").forEach(b=>b.onclick=()=>{store.state=b.dataset.state;save();render();});
  document.querySelectorAll("[data-titlefilter]").forEach(b=>b.onclick=()=>{store.titleFilter=b.dataset.titlefilter;save();render();});
  document.querySelectorAll("[data-unitfilter]").forEach(b=>b.onclick=()=>{store.unitFilter=b.dataset.unitfilter;save();render();});
@@ -1422,10 +1451,10 @@ function bind(){
  const srp=$("#statReadPlus");if(srp)srp.onclick=()=>setReadFromStats(read()+1);
  const spl=$("#statPlay");if(spl)spl.onclick=()=>toggleStatPlayback();
  const srt=$("#statReturn");if(srt)srt.onclick=()=>returnStatPreview();
- const hq=$("#histQ");if(hq)hq.oninput=()=>{store.histQ=hq.value;save();const pos=hq.selectionStart,sy=window.scrollY;render();window.scrollTo(0,sy);const nq=$("#histQ");nq.focus();try{nq.setSelectionRange(pos,pos);}catch(e){}};
+ const hq=$("#histQ");if(hq)hq.oninput=()=>{store.histQ=hq.value;save();const pos=hq.selectionStart,sy=getScrollY();render();scrollPageTo(sy);const nq=$("#histQ");nq.focus();try{nq.setSelectionRange(pos,pos);}catch(e){}};
  const chq=$("#clearHistQ");if(chq)chq.onclick=()=>{store.histQ="";save();render();const nq=$("#histQ");if(nq)nq.focus();};
  const rh=$("#resetHist");if(rh)rh.onclick=()=>{store.histQ="";store.histCat="all";save();render();};
- const pq=$("#powerQ");if(pq)pq.oninput=()=>{store.powerQ=pq.value;store.powerLimit=50;save();const pos=pq.selectionStart,sy=window.scrollY;render();window.scrollTo(0,sy);const nq=$("#powerQ");nq.focus();try{nq.setSelectionRange(pos,pos);}catch(e){}};
+ const pq=$("#powerQ");if(pq)pq.oninput=()=>{store.powerQ=pq.value;store.powerLimit=50;save();const pos=pq.selectionStart,sy=getScrollY();render();scrollPageTo(sy);const nq=$("#powerQ");nq.focus();try{nq.setSelectionRange(pos,pos);}catch(e){}};
  const cpq=$("#clearPowerQ");if(cpq)cpq.onclick=()=>{store.powerQ="";save();render();const nq=$("#powerQ");if(nq)nq.focus();};
  document.querySelectorAll("[data-arc]").forEach(b=>b.onclick=()=>{store.arc=b.dataset.arc;save();render();});
  document.querySelectorAll("[data-battle-jump]").forEach(b=>b.onclick=()=>{const i=+b.dataset.battleJump;
@@ -1440,13 +1469,13 @@ function bind(){
  document.querySelectorAll("[data-char]").forEach(el=>{if(el.closest&&el.closest("#statBody"))return;el.onclick=()=>openChar(el.dataset.char);});
  document.querySelectorAll("[data-rank]").forEach(el=>{el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();el.click();}};
    el.onclick=e=>{if(e.target.closest("[data-info]"))return;
-   if(el.dataset.rank===store.pa){const t=store.pa;store.pa=store.pb;store.pb=t;}else store.pb=el.dataset.rank;save();render();window.scrollTo(0,0);};});
+   if(el.dataset.rank===store.pa){const t=store.pa;store.pa=store.pb;store.pb=t;}else store.pb=el.dataset.rank;save();render();scrollPageTo(0);};});
  document.querySelectorAll("[data-info]").forEach(b=>b.onclick=e=>{e.stopPropagation();const ai=arcIdx();
    const p=POWER.find(x=>x[0]===b.dataset.info);const allMode=store.powerMode==="all";
    const d=allMode?powerAll(p):powerAt(p,ai);
    openSheet(infoPanel(d,allMode?read():Math.min(ARCS[ai].to,read()))+`<div class="rowbtns"><button class="btn" id="setB">比較Bにセット</button></div>`);
-   $("#setB").onclick=()=>{store.pb=b.dataset.info;save();closeSheet();render();window.scrollTo(0,0);};});
- const q=$("#q");if(q)q.oninput=()=>{store.q=q.value;save();const pos=q.selectionStart,sy=window.scrollY;render();window.scrollTo(0,sy);const nq=$("#q");nq.focus();try{nq.setSelectionRange(pos,pos);}catch(e){}};
+   $("#setB").onclick=()=>{store.pb=b.dataset.info;save();closeSheet();render();scrollPageTo(0);};});
+ const q=$("#q");if(q)q.oninput=()=>{store.q=q.value;save();const pos=q.selectionStart,sy=getScrollY();render();scrollPageTo(sy);const nq=$("#q");nq.focus();try{nq.setSelectionRange(pos,pos);}catch(e){}};
  const cq=$("#clearQ");if(cq)cq.onclick=()=>{store.q="";save();render();const nq=$("#q");if(nq)nq.focus();};
  const rf=$("#resetFilter");if(rf)rf.onclick=()=>{store.q="";store.state="全";store.titleFilter="all";store.unitFilter="all";store.typeFilter="all";save();render();};
  const pa=$("#pa"),pb=$("#pb");if(pa)pa.onchange=()=>{store.pa=pa.value;save();render();};
@@ -1454,23 +1483,32 @@ function bind(){
  const sw=$("#swap");if(sw)sw.onclick=()=>{const t=store.pa;store.pa=store.pb;store.pb=t;save();render();};
  const gm=$("#generalMemo");if(gm)gm.oninput=()=>{store.general=gm.value;const ok=save();const sm=$("#savedMsg");if(sm)sm.textContent=ok?"保存しました":"保存できませんでした";};
  const ex=$("#exportBtn");if(ex)ex.onclick=()=>{const blob=new Blob([JSON.stringify(store,null,2)],{type:"application/json"});
-  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`kingdom-log-data-${new Date().toISOString().slice(0,10)}.json`;a.click();URL.revokeObjectURL(a.href);};
- const im=$("#importFile");if(im)im.onchange=()=>{const f=im.files[0];if(!f)return;f.text().then(t=>{try{const s=JSON.parse(t);
-   if(s&&typeof s==="object"&&!Array.isArray(s)){store=sanitizeStore(s);save();render();alert("読み込みました");}else alert("読み込めませんでした");}catch(e){alert("読み込めませんでした");}});};}
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`kingdom-log-data-${new Date().toISOString().slice(0,10)}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};
+ const im=$("#importFile");if(im)im.onchange=()=>{const f=im.files[0];if(!f)return;
+  const done=t=>{try{const s=JSON.parse(t);
+   if(s&&typeof s==="object"&&!Array.isArray(s)){store=sanitizeStore(s);save();render();alert("読み込みました");}else alert("読み込めませんでした");}catch(e){alert("読み込めませんでした");}};
+  if(f.text)f.text().then(done).catch(()=>alert("読み込めませんでした"));
+  else{const r=new FileReader();r.onload=()=>done(r.result);r.onerror=()=>alert("読み込めませんでした");r.readAsText(f);}};}
 $("#readRange").oninput=e=>{endStatPreview();store.read=+e.target.value;save();render();};
 $("#readMinus").onclick=()=>{endStatPreview();store.read=Math.max(1,savedRead()-1);save();render();};
 $("#readPlus").onclick=()=>{endStatPreview();store.read=Math.min(MAXVOL,savedRead()+1);save();render();};
 $("#sheetWrap").addEventListener("click",e=>{if(e.target.id==="sheetWrap")closeSheet();});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet();
+ if(e.key==="Tab"&&$("#sheetWrap").classList.contains("open")){
+  const f=Array.from($("#sheet").querySelectorAll("button,input,textarea,select,a[href],[tabindex]"))
+   .filter(el=>!el.disabled&&el.offsetParent!==null);
+  if(f.length){const first=f[0],last=f[f.length-1];
+   if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+   else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}}
  if(e.key==="/"&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){const q=$("#q")||$("#histQ")||$("#powerQ");if(q){e.preventDefault();q.focus();}}});
 const toTop=$("#toTop");let scrollTick=false;
-addEventListener("scroll",()=>{toTop.classList.toggle("show",window.scrollY>600);
+(scrollerEl||window).addEventListener("scroll",()=>{toTop.classList.toggle("show",getScrollY()>600);
  if(!scrollTick){scrollTick=true;
   const run=()=>{scrollTick=false;updateBattleNav();};
   if(typeof requestAnimationFrame==="function")requestAnimationFrame(run);else run();}},{passive:true});
 toTop.onclick=()=>{const top=store.tab==="battles"?document.querySelector("#battleTop"):null;
  if(top)top.scrollIntoView({behavior:smoothBehavior(),block:"start"});
- else window.scrollTo({top:0,behavior:smoothBehavior()});};
+ else scrollPageTo(0,smoothBehavior());};
 if(typeof document.addEventListener==="function")document.addEventListener("visibilitychange",()=>{if(document.hidden)pauseStatPlayback();});
 let lastStatW=typeof window!=="undefined"&&window.innerWidth?window.innerWidth:0;
 addEventListener("resize",()=>{const w=window.innerWidth;if(!w||w===lastStatW)return;lastStatW=w;
