@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#7a1216"><title>KINGDOM LOG — キングダム考察</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:"Hiragino Mincho ProN","Yu Mincho",serif;background:#f3ead8;color:#241a12;padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+header{background:linear-gradient(160deg,#8c161b,#5d0d11 60%,#3d090c);color:#f7e8c8;padding:calc(14px + env(safe-area-inset-top)) 16px 12px;border-bottom:4px solid #b08a3e}
+h1{margin:0;font-size:30px;letter-spacing:.14em}h1 .gold{color:#d9b36a}
+.sub{font-size:12px;opacity:.9;margin-top:2px}
+.readbar{margin-top:12px;background:rgba(0,0,0,.25);border:1px solid #b08a3e;border-radius:10px;padding:10px 12px}
+.readbar label{font-size:13px;display:flex;justify-content:space-between}
+.readbar input[type=range]{width:100%;height:32px;accent-color:#d9b36a}
+main{max-width:760px;margin:0 auto;padding:14px 14px 24px}
+h2{font-size:20px;border-left:6px solid #a31621;padding-left:8px;margin:18px 0 10px}
+.note{font-size:12px;color:#6b5844;line-height:1.6}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px}
+.chip{flex:0 0 auto;min-height:44px;padding:8px 14px;border-radius:999px;border:1.5px solid #8a6d3b;background:#fffaf0;font:inherit;font-size:14px;cursor:pointer}
+.chip.on{background:#7a1216;color:#f7e8c8;border-color:#7a1216}
+.chip .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+input[type=search],select,textarea{font-size:16px;font-family:inherit;width:100%;padding:11px;border:1.5px solid #b39b6d;border-radius:10px;background:#fffdf6}
+.grid{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:620px){.grid{grid-template-columns:1fr 1fr}}
+.card{background:#fffaf0;border:1.5px solid #c9ae7c;border-radius:12px;padding:10px;display:flex;gap:12px;align-items:center;cursor:pointer;min-height:76px;text-align:left;font:inherit;width:100%}
+.emb{flex:0 0 58px;width:58px;height:58px;border-radius:50%;overflow:hidden;border:2px solid #b08a3e;background:#efe3c8}
+.emb img{width:100%;height:100%;object-fit:cover;display:block}
+.emb svg{width:100%;height:100%;display:block}
+.card .nm{font-size:18px;font-weight:700}.card .rd{font-size:11px;color:#6b5844;margin-left:6px}
+.card .meta{font-size:12.5px;color:#54432e;margin-top:3px;line-height:1.5}
+.badge{display:inline-block;font-size:11px;padding:1px 7px;border-radius:999px;color:#fff;margin-right:5px;vertical-align:1px}
+.dead{color:#8c161b;font-weight:700}
+nav{position:fixed;left:0;right:0;bottom:0;background:#2b1a10;color:#e8d5ae;display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:30;border-top:3px solid #b08a3e}
+nav button{flex:1;min-height:58px;background:none;border:0;color:inherit;font:inherit;font-size:13px;cursor:pointer;padding:6px 0}
+nav button.on{color:#fff;background:#7a1216}
+nav .ic{display:block;font-size:19px;line-height:1.1}
+.panel{background:#fffaf0;border:1.5px solid #c9ae7c;border-radius:12px;padding:14px;margin:10px 0}
+.rankrow{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid #e3d3ae;cursor:pointer;min-height:56px;background:none;border-left:0;border-right:0;border-top:0;width:100%;font:inherit;text-align:left}
+.rankrow .no{flex:0 0 30px;font-size:19px;font-weight:700;color:#7a1216;text-align:center}
+.rankrow .emb{flex-basis:44px;width:44px;height:44px}
+.rankrow .grow{flex:1;min-width:0}.rankrow .nm{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{height:8px;background:#e8dcc0;border-radius:4px;margin-top:4px}.bar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#2e4a7a,#a31621)}
+.rankrow .tot{flex:0 0 52px;text-align:right;font-size:18px;font-weight:700}
+.infoBtn{flex:0 0 44px;width:44px;height:44px;border-radius:50%;border:1.5px solid #8a6d3b;background:#fffdf6;font-size:17px;cursor:pointer}
+.selrow{display:flex;gap:8px;align-items:center}.selrow select{flex:1;min-width:0}
+.swap{flex:0 0 48px;height:48px;border-radius:50%;border:1.5px solid #8a6d3b;background:#7a1216;color:#f7e8c8;font-size:19px;cursor:pointer}
+.kv{display:grid;grid-template-columns:86px 1fr;gap:5px 10px;font-size:14px;line-height:1.55}
+.kv dt{color:#6b5844}.kv dd{margin:0}
+.movechip{display:inline-block;background:#efe3c8;border:1px solid #c9ae7c;border-radius:999px;padding:4px 10px;font-size:12.5px;margin:2px 3px 2px 0}
+.btn{min-height:48px;padding:10px 18px;border-radius:10px;border:1.5px solid #8a6d3b;background:#7a1216;color:#f7e8c8;font:inherit;font-size:15px;cursor:pointer}
+.btn.sub{background:#fffaf0;color:#3a2a18}
+.sheetwrap{position:fixed;inset:0;background:rgba(30,16,8,.55);z-index:50;display:none;align-items:flex-end;justify-content:center}
+.sheetwrap.open{display:flex}
+.sheet{background:#fbf4e2;width:min(560px,100%);max-height:88dvh;overflow:auto;border-radius:16px 16px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));border-top:4px solid #a31621}
+.sheet h3{margin:0 0 4px;font-size:23px}
+.locked{opacity:.75}
+:focus-visible{outline:3px solid #2e4a7a;outline-offset:2px}
+textarea{min-height:110px;line-height:1.6}
+.rowbtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+</style></head><body>
+<header><h1>KINGDOM <span class="gold">LOG</span></h1>
+<div class="sub">漫画『キングダム』考察・振り返り — 戦国七雄人物録</div>
+<div class="readbar"><label><span>読了ライン</span><b id="readLabel"></b></label>
+<input type="range" id="readRange" min="1" max="78" step="1" aria-label="読了巻数">
+<div class="note" style="color:#e8d5ae">読了ラインより先の人物・階級・生死・合戦結果は表示されません。巻数は目安です。</div></div></header>
+<main id="app"></main>
+<nav id="tabs" aria-label="タブ"></nav>
+<div class="sheetwrap" id="sheetWrap" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
+<script>
+"use strict";
+const STATES={秦:{c:"#26221f",m:"龍"},趙:{c:"#2456a6",m:"狼"},魏:{c:"#6d5a8f",m:"盾"},韓:{c:"#8a5a2b",m:"弓"},楚:{c:"#c0392b",m:"鳳"},燕:{c:"#1f6f6b",m:"燕"},斉:{c:"#2e7d4f",m:"波"},他:{c:"#7a4a21",m:"山"}};
+const ARCS=[
+{id:"a1",name:"王都奪還編",from:1,to:5},{id:"a2",name:"蛇甘・馬陽編",from:6,to:16},
+{id:"a3",name:"山陽・王都編",from:17,to:24},{id:"a4",name:"合従軍編",from:25,to:33},
+{id:"a5",name:"著雍・黒羊編",from:34,to:43},{id:"a6",name:"鄴攻略編",from:44,to:59},
+{id:"a7",name:"桓騎・趙北部編",from:60,to:68},{id:"a8",name:"韓・統一へ編",from:69,to:78}];
+/* [id,名前,読み,国,初出巻,漢字,モチーフ,肩書,説明,武器/得意技,死亡巻,階級履歴[[巻,肩書]...]] */
+const RAW=[
+["shin","信","シン","秦",1,"信","剣","飛信隊隊長","下僕から天下の大将軍を目指す主人公。本能型の武将として戦場で急成長する。","王騎の矛・剣",0,[[1,"下僕"],[6,"伍長"],[11,"百人将"],[24,"三百人将"],[34,"千人将"],[44,"五千人将"],[60,"将軍"]]],
+["ei","嬴政","エイセイ","秦",1,"政","龍","秦王","中華統一を目指す秦王。信の盟友で、法治と統一の理想を掲げる。","剣",0,[[1,"秦王"]]],
+["ten","河了貂","カリョウテン","秦",1,"貂","梟","飛信隊軍師","山の民出身の軍師。昌平君の下で学び、飛信隊の頭脳を担う。","吹き矢・戦術",0,[[1,"山の民"],[17,"飛信隊軍師"]]],
+["kyo","羌瘣","キョウカイ","秦",5,"瘣","舞","飛信隊副長","蚩尤の一族の剣士。巫舞で常人離れした戦闘力を発揮する。","緑穂（剣）・巫舞",0,[[5,"伍の同僚"],[17,"飛信隊副長"]]],
+["moten","蒙恬","モウテン","秦",17,"恬","槍","楽華隊隊長","蒙家の長男。柔らかな物腰と鋭い戦術眼を持つ知将。","槍",0,[[17,"千人将"],[34,"三千人将"],[60,"将軍"]]],
+["ouhon","王賁","オウホン","秦",17,"賁","槍","玉鳳隊隊長","王家の嫡男。槍の名手で、信の好敵手。","龍指（槍）",0,[[17,"千人将"],[34,"三千人将"],[60,"将軍"]]],
+["oub","蒙武","モウブ","秦",8,"武","槌","秦国大将軍","中華最強級の武力を誇る猛将。蒙恬の父。","大鉄槌",0,[[8,"将軍"],[25,"大将軍"]]],
+["ouki","王騎","オウキ","秦",8,"騎","馬","秦国六大将軍","「怪鳥」の異名を持つ六大将軍。信に大将軍の背中を見せた。","大矛",16,[[8,"六大将軍"]]],
+["tou","騰","トウ","秦",8,"騰","剣","秦国大将軍","王騎の副官。飄々とした剣の達人で、後に六大将軍に復活する。","剣・ファルファル",0,[[8,"副官"],[17,"将軍"],[60,"六大将軍"]]],
+["kanki","桓騎","カンキ","秦",23,"桓","首","秦国六大将軍","残虐な戦術で知られる野盗出身の将軍。人の心の闇を突く。","剣・心理戦",68,[[23,"将軍"],[60,"六大将軍"]]],
+["yotan","楊端和","ヨウタンワ","秦",3,"和","山","山の民の王","山界の死王。秦と同盟し、鄴攻略では北の要を担った。","双剣",0,[[3,"山の民の王"],[60,"六大将軍"]]],
+["heki","壁","ヘキ","秦",3,"壁","盾","将軍","真面目で堅実な将軍。信たちの兄貴分。","剣",0,[[3,"副官"],[34,"将軍"]]],
+["shohei","昌平君","ショウヘイクン","秦",6,"平","盤","秦国丞相","軍総司令を務める知略家。楚の血を引く。","戦略",0,[[6,"丞相"]]],
+["ryofui","呂不韋","リョフイ","秦",6,"呂","金","秦国丞相","商人出身の権力者。嬴政と対立し、後に失脚する。","権謀",24,[[6,"丞相"],[23,"失脚"]]],
+["rishi","李斯","リシ","秦",6,"斯","筆","廷尉","法家の文官。嬴政の統一を法で支える。","法",0,[[6,"廷尉"]]],
+["shobun","昌文君","ショウブンクン","秦",1,"文","筆","秦国丞相","嬴政を支える忠臣。元は武将。","剣・政務",0,[[1,"側近"],[24,"丞相"]]],
+["seikyo","成蟜","セイキョウ","秦",1,"蟜","冠","秦王弟","嬴政の弟。反乱を起こすも後に和解し、秦を支える。","剣",43,[[1,"王弟"],[24,"和解"]]],
+["kyou2","摎","キョウ","秦",17,"摎","剣","秦国六大将軍","王騎の婚約者だった六大将軍。龐煖に敗れて亡くなった。","剣",0,[[17,"故人・六大将軍"]]],
+["hyoko","麃公","ヒョウコウ","秦",11,"麃","盾","将軍","本能型の老将。合従軍戦で信に「火」を託して散った。","盾・矛",33,[[11,"将軍"]]],
+["chotou","張唐","チョウトウ","秦",23,"唐","矛","老将","白起と並んだ時代の老将。著雍で散った。","矛",36,[[23,"将軍"]]],
+["rokumi","録嗚未","ロクオミ","秦",8,"録","弓","王騎軍副官","王騎軍の副官。騰を支える。","弓",0,[[8,"副官"]]],
+["kanou","干央","カンオウ","秦",8,"干","槍","王騎軍将校","王騎軍の将校。","槍",0,[[8,"将校"]]],
+["futen","渕","エン","秦",6,"渕","盾","飛信隊副長","信の伍の仲間。飛信隊のまとめ役。","剣",0,[[6,"伍の仲間"],[17,"副長"]]],
+["sosui","楚水","ソスイ","秦",17,"楚","剣","飛信隊将校","飛信隊の将校。","剣",0,[[17,"将校"]]],
+["denyu","田有","デンユウ","秦",6,"田","斧","飛信隊将校","力自慢の飛信隊員。","斧",0,[[6,"伍の仲間"]]],
+["shosa","松左","ショウサ","秦",6,"松","剣","飛信隊将校","信の伍の仲間。","剣",0,[[6,"伍の仲間"]]],
+["bihei","尾平","ビヘイ","秦",6,"尾","剣","飛信隊将校","尾兄弟の兄。","剣",0,[[6,"伍の仲間"]]],
+["bito","尾到","ビトウ","秦",6,"到","剣","飛信隊将校","尾兄弟の弟。","剣",0,[[6,"伍の仲間"]]],
+["takukei","澤圭","タクケイ","秦",6,"澤","槍","飛信隊将校","信の伍の仲間。","槍",0,[[6,"伍の仲間"]]],
+["sugen","崇原","スウゲン","秦",17,"崇","剣","飛信隊将校","飛信隊の将校。","剣",0,[[17,"将校"]]],
+["kyorei","羌礼","キョウレイ","秦",44,"礼","舞","飛信隊員","羌瘣を慕う蚩尤の一族。","剣・巫舞",0,[[44,"飛信隊員"]]],
+["shika","紫夏","シカ","秦",17,"夏","商","商人","幼い嬴政を趙から逃がした商人。嬴政の原点。","商い",0,[[17,"故人・商人"]]],
+["riboku","李牧","リボク","趙",11,"牧","梟","趙三大天","趙の守護神と呼ばれる知将。合従軍を率いた。","剣・戦略",0,[[11,"三大天"]]],
+["houken","龐煖","ホウケン","趙",11,"煖","矛","武神","武の極致を求める求道者。六大将軍を討ってきた。","大矛",59,[[11,"武神"]]],
+["renpa","廉頗","レンパ","趙",17,"廉","矛","趙三大天","趙三大天の一人。後に楚へ亡命した老将。","矛",0,[[17,"三大天"],[24,"楚へ亡命"]]],
+["keisha","慶舎","ケイシャ","趙",37,"舎","蜘蛛","趙将軍","李牧の副官。黒羊で桓騎に討たれた。","剣・罠",40,[[37,"将軍"]]],
+["kisui","紀彗","キスイ","趙",37,"彗","剣","趙将軍","離眼の将。民を守る温厚な武将。","剣",0,[[37,"将軍"]]],
+["bananji","馬南慈","バナンジ","趙",46,"慈","斧","趙将軍","李牧の側近。朱海平原で戦った。","斧",0,[[46,"将軍"]]],
+["futei","傅抵","フテイ","趙",46,"傅","剣","趙将校","李牧軍の将校。速さに自信を持つ。","剣",0,[[46,"将校"]]],
+["kaine","カイネ","カイネ","趙",28,"音","剣","李牧の副官","李牧を慕う副官。","剣",0,[[28,"副官"]]],
+["shunsuiju","舜水樹","シュンスイジュ","趙",28,"樹","弓","李牧の副官","李牧軍の軍師格。","弓・策",0,[[28,"副官"]]],
+["shibasho","司馬尚","シバショウ","趙",60,"尚","槍","趙三大天","趙三大天の最後の一人と目される猛将。","槍",0,[[60,"三大天"]]],
+["gakujo","楽乗","ガクジョウ","趙",46,"乗","剣","趙将軍","趙の将軍。","剣",0,[[46,"将軍"]]],
+["kochou","扈輒","コチョウ","趙",60,"輒","剣","趙将軍","趙北部を守る将軍。桓騎に敗れた。","剣",63,[[60,"将軍"]]],
+["ganjo","顔聚","ガンジュ","趙",60,"顔","剣","趙将軍","趙の将軍。","剣",0,[[60,"将軍"]]],
+["chosou","趙荘","チョウソウ","趙",11,"荘","剣","趙将軍","馬陽で戦った趙将。","剣",16,[[11,"将軍"]]],
+["gohomei","呉鳳明","ゴホウメイ","魏",17,"鳳","弩","魏国大将軍","魏の知将。連弩を操る。","連弩・策",0,[[17,"将軍"],[60,"大将軍"]]],
+["reiou","霊凰","レイオウ","魏",17,"霊","盤","魏火龍","魏火龍七師の一人。知略の人。","戦略",20,[[17,"魏火龍"]]],
+["kaimou","凱孟","ガイモウ","魏",17,"凱","斧","魏火龍","魏火龍七師の猛将。","斧",0,[[17,"魏火龍"]]],
+["shihaku","紫伯","シハク","魏",17,"伯","槍","魏火龍","魏火龍七師の一人。","槍",20,[[17,"魏火龍"]]],
+["shunshinkun","春申君","シュンシンくん","楚",25,"春","扇","楚国宰相","合従軍の総大将を務めた楚の宰相。","権謀",33,[[25,"宰相"]]],
+["karin","媧燐","カリン","楚",25,"燐","鞭","楚国大将軍","巨躯の女将軍。合従軍では第二軍を率いた。","剣・戦象",0,[[25,"大将軍"]]],
+["kanmei","汗明","カンメイ","楚",25,"汗","槌","楚国大将軍","楚最強と謳われた猛将。蒙武に討たれた。","大槌",32,[[25,"大将軍"]]],
+["kouyoku","項翼","コウヨク","楚",25,"翼","剣","楚将校","楚の若き剣士。蒙恬と因縁がある。","莫邪刀",0,[[25,"将校"]]],
+["hakurei","白麗","ハクレイ","楚",25,"麗","弓","楚将校","楚の弓の名手。","弓",0,[[25,"将校"]]],
+["rinbukun","臨武君","リンブクン","楚",25,"臨","槍","楚将軍","合従軍の楚将。","槍",32,[[25,"将軍"]]],
+["gekishin","劇辛","ゲキシん","燕",25,"劇","剣","燕国大将軍","燕の老将。龐煖に討たれた。","剣",30,[[25,"大将軍"]]],
+["orudo","オルド","オルド","燕",25,"狼","斧","燕国大将軍","山の民出身の燕将。","斧",0,[[25,"大将軍"]]],
+["saikun","蔡沢","サイタク","斉",25,"沢","筆","斉国宰相","斉の宰相。合従軍には加わらなかった。","外交",0,[[25,"宰相"]]],
+["bajiou","バジオウ","バジオウ","他",3,"獣","剣","山の民将校","楊端和の側近。獣のような戦いぶり。","剣",0,[[3,"将校"]]],
+["tajifu","タジフ","タジフ","他",3,"牙","斧","山の民将校","山の民の巨漢。","斧",0,[[3,"将校"]]],
+["rankai","ランカイ","ランカイ","他",2,"獣","爪","成蟜の護衛","巨躯の怪力を持つ護衛。","怪力",0,[[2,"護衛"]]],
+["rinshojo","藺相如","リンショウジョ","趙",37,"藺","筆","趙三大天","廉頗と並ぶ趙三大天。故人として語られる。","外交・知略",0,[[37,"故人・三大天"]]],
+["choko","趙高","チョウコウ","秦",44,"高","筆","宦官","秦の宮廷に仕える宦官。","政務",0,[[44,"宦官"]]],
+["kouryuu","公孫龍","コウソンリュウ","趙",28,"龍","槍","趙将軍","趙の将軍。","槍",0,[[28,"将軍"]]],
+["ryuukoku","竜国","リュウコク","秦",23,"竜","剣","桓騎軍副官","桓騎軍の副官。","剣",0,[[23,"副官"]]],
+["marron","摩論","マロン","秦",23,"摩","盤","桓騎軍軍師","桓騎軍の軍師。","策",0,[[23,"軍師"]]],
+["zenou","ゼノウ","ゼノウ","秦",23,"野","斧","桓騎軍将校","桓騎一家の猛将。","斧",0,[[23,"将校"]]],
+["raido","雷土","ライド","秦",37,"雷","剣","桓騎軍将校","桓騎一家の将校。","剣",0,[[37,"将校"]]],
+["aki","亜光","アコウ","秦",44,"光","槍","王翦軍将校","王翦軍の将校。","槍",0,[[44,"将校"]]],
+["ousen","王翦","オウセン","秦",25,"翦","仮面","秦国六大将軍","仮面の知将。鄴攻略の総大将。","戦略",0,[[25,"将軍"],[60,"六大将軍"]]],
+["makou","麻鉱","マコウ","秦",44,"鉱","剣","王翦軍将校","王翦軍の将校。李牧に討たれた。","剣",47,[[44,"将校"]]],
+["denrimi","田里弥","デンリミ","秦",44,"里","盤","王翦軍軍師","王翦軍の軍師。","策",0,[[44,"軍師"]]],
+["souou","倉央","ソウオウ","秦",44,"倉","剣","王翦軍将校","王翦軍の将校。","剣",0,[[44,"将校"]]],
+["shiryuu","糸凌","シリョウ","秦",44,"糸","剣","王翦軍将校","王翦軍の女将校。","剣",0,[[44,"将校"]]]
+];
+const CHARS=RAW.map(a=>({id:a[0],name:a[1],reading:a[2],state:a[3],debut:a[4],kanji:a[5],motif:a[6],role:a[7],desc:a[8],weapon:a[9],death:a[10]||0,hist:a[11]||[]}));
+const BYID={};CHARS.forEach(c=>BYID[c.id]=c);
+/* 強さ: [id, 開始軸[武力,知略,統率,経験,カリスマ,政治], 最終軸, 根拠メモ] 編ごとに補間 */
+const POWER=[
+["shin",[45,30,35,20,55,10],[95,62,85,80,92,35],"下僕から将軍へ。武力とカリスマの伸びが最大。"],
+["kyo",[78,55,50,55,45,15],[96,68,72,82,62,25],"巫舞の戦闘力は将軍級。統率も伸びる。"],
+["moten",[72,85,80,55,75,55],[88,94,92,85,88,70],"知略と統率のバランス型。"],
+["ouhon",[82,70,72,55,60,40],[94,82,86,85,74,55],"槍の武力と王家の威厳。"],
+["oub",[98,45,70,85,70,30],[99,55,82,95,80,40],"中華最強級の武力。汗明を討った。"],
+["ouki",[97,82,95,98,96,60],[97,82,95,98,96,60],"六大将軍の怪鳥。総合力は作中屈指。"],
+["tou",[92,80,88,90,78,55],[95,86,93,96,85,65],"剣の達人。軍の統率も高い。"],
+["kanki",[88,90,78,85,72,35],[93,95,85,93,80,45],"心理戦と残虐戦術で大軍を翻弄。"],
+["yotan",[90,82,90,85,92,70],[94,88,94,93,95,80],"山界の死王。統率とカリスマが高い。"],
+["heki",[68,62,70,65,60,45],[78,72,82,85,72,60],"堅実な将軍。経験で伸びる。"],
+["shohei",[70,98,92,85,75,90],[75,99,96,94,82,95],"秦の軍総司令。知略は作中最高級。"],
+["ryofui",[30,92,60,90,85,98],[30,92,60,90,85,98],"武力ではなく権謀と政治力の人。"],
+["ei",[55,85,70,50,95,88],[70,94,88,85,99,96],"王としてのカリスマと政治力が核。"],
+["riboku",[82,99,96,92,88,75],[88,99,98,97,92,82],"趙の守護神。知略・統率は最高級。"],
+["houken",[99,40,45,95,55,10],[99,45,50,98,60,10],"武神。武力は頂点だが統率は低い。"],
+["renpa",[94,85,92,98,90,55],[94,87,93,99,91,58],"趙三大天の老将。経験が突出。"],
+["keisha",[75,88,82,75,55,40],[78,90,85,80,58,42],"李牧の副官。罠と知略の人。"],
+["kisui",[80,78,85,75,82,50],[86,84,90,86,88,58],"民に慕われる統率型。"],
+["shibasho",[96,80,90,90,75,45],[97,84,93,95,80,50],"趙三大天と目される猛将。"],
+["gohomei",[72,92,85,75,65,60],[80,96,91,88,72,70],"魏の知将。連弩と策。"],
+["reiou",[60,95,85,85,60,55],[60,95,85,85,60,55],"魏火龍の知略担当。"],
+["karin",[93,88,90,88,80,55],[96,92,94,95,86,62],"楚の大将軍。武力と知略を兼備。"],
+["kanmei",[97,55,75,85,70,35],[97,55,75,85,70,35],"楚最強の猛将。蒙武に敗れた。"],
+["kouyoku",[85,60,65,55,62,30],[93,72,80,82,74,42],"楚の若き剣士。成長株。"],
+["gekishin",[88,80,88,97,75,50],[88,80,88,97,75,50],"燕の老将。経験豊富。"],
+["orudo",[90,70,82,80,72,40],[93,76,88,90,78,48],"山の民出身の燕将。"],
+["kyou2",[95,80,90,85,85,50],[95,80,90,85,85,50],"六大将軍。龐煖に敗れた故人。"],
+["hyoko",[90,65,85,95,80,35],[90,65,85,95,80,35],"本能型の老将。経験と統率。"],
+["ousen",[85,97,94,90,78,65],[90,98,97,96,84,72],"仮面の知将。鄴を落とした総大将。"],
+["shunshinkun",[40,90,75,88,80,92],[40,90,75,88,80,92],"合従軍総大将。政治力の人。"],
+["seikyo",[35,55,40,30,50,60],[45,68,55,55,62,72],"王弟。権謀と王族の威光。"],
+["bajiou",[88,45,60,70,55,20],[92,55,72,85,62,28],"山の民の猛将。獣のような戦い。"],
+["rankai",[85,15,20,40,30,5],[88,20,28,60,35,8],"怪力の護衛。武力のみ突出。"],
+["shobun",[65,78,72,80,70,85],[70,84,78,92,76,90],"嬴政を支える丞相。政治と統率。"],
+["ten",[40,80,65,35,60,45],[55,94,85,75,78,65],"飛信隊の軍師。知略の伸びが大きい。"]
+];
+const BATTLES=[
+["王都奪還戦",3,5,["shin","ei","yotan","seikyo"],"嬴政側の勝利","山の民と共に王都を取り戻した、物語の出発点。"],
+["蛇甘平原の戦い",6,7,["shin","hyoko"],"秦の勝利","信の初陣。伍長への一歩。"],
+["馬陽の戦い",8,16,["shin","ouki","riboku","houken","chosou"],"趙の勝利（王騎戦死）","王騎と龐煖・李牧の対決。信が矛を受け継いだ。"],
+["山陽の戦い",17,20,["shin","moten","ouhon","renpa","reiou"],"秦の勝利","魏火龍との戦い。若き三人が台頭。"],
+["函谷関の戦い（合従軍）",25,33,["shin","oub","kanmei","riboku","hyoko","karin"],"秦の防衛成功","五国合従軍を函谷関で退けた中華最大級の戦い。"],
+["著雍の戦い",34,36,["shin","chotou","kanki"],"秦の勝利","張唐の最期と桓騎の戦術。"],
+["黒羊丘の戦い",37,40,["shin","kanki","keisha","kisui"],"秦の勝利","桓騎の残虐戦術と慶舎の死。"],
+["鄴攻略戦（朱海平原）",44,59,["shin","ousen","riboku","houken","kyo","ouhon"],"秦の勝利（鄴陥落）","王翦と李牧の知略戦。信が将軍へ。"],
+["平陽・武城の戦い",60,63,["kanki","kochou","riboku"],"秦の勝利","桓騎が扈輒軍を破った。"],
+["宜安の戦い",64,68,["kanki","riboku","shibasho"],"趙の勝利（桓騎戦死）","李牧の包囲網に桓騎が散った。"],
+["番吾の戦い",69,72,["shin","ousen","riboku"],"趙の勝利","王翦軍が退いた趙北部戦。"],
+["韓侵攻",72,78,["shin","tou","ei"],"進行中","中華統一へ向けた韓への侵攻。結果は読了ラインで制御。"]
+];
+const HISTORY=[
+["嬴政と始皇帝",1,"秦王・嬴政は史実では後に中華を統一し始皇帝となる。作中では統一への過程が描かれる。"],
+["呂不韋の失脚",24,"史実でも呂不韋は嫪毐の乱を機に失脚し、後に自害したとされる。"],
+["李牧の最期（史実）",60,"史実では李牧は趙王に疑われて処刑されたとされる。作中での扱いは未到達のため封印。"],
+["王騎と王齕",8,"王騎のモデルは秦の将軍・王齕とされる。史実の記録は乏しい。"],
+["廉頗と藺相如",37,"「刎頸の交わり」で知られる二人。趙三大天の由来の一つ。"],
+["白起と長平の戦い",17,"秦の白起は長平で趙軍を大破した。作中でも伝説として語られる。"],
+["合従と連衡",25,"六国が組む合従、秦と結ぶ連衡は戦国時代の外交の軸だった。"],
+["韓の滅亡（史実）",72,"史実では韓は六国で最初に秦に滅ぼされた。作中の到達点で解禁。"],
+["趙の滅亡（史実）",69,"史実では趙は李牧の死後に秦に滅ぼされた。作中未到達のため封印。"],
+["楚の項燕",25,"楚の名将・項燕は後の項羽の祖父とされる。"],
+["蒙恬と万里の長城",44,"史実の蒙恬は北方防衛と長城建設で知られる。"],
+["李斯と法家",6,"李斯は法家思想で統一後の制度を整えたとされる。"]
+];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+let store={read:40,tab:"chars",state:"全",q:"",arc:"a4",pa:"shin",pb:"riboku",memos:{},general:"",images:{}};
+try{const s=JSON.parse(localStorage.getItem("kingdomlog:v1")||"null");if(s&&typeof s==="object")store=Object.assign(store,s);}catch(e){}
+function save(){try{localStorage.setItem("kingdomlog:v1",JSON.stringify(store));}catch(e){alert("保存できませんでした（容量不足の可能性があります）");}}
+const read=()=>Math.min(78,Math.max(1,store.read|0||1));
+function roleAt(c,vol){let r=c.role;for(const h of c.hist){if(h[0]<=vol)r=h[1];}return r;}
+function aliveAt(c,vol){return !c.death||vol<c.death;}
+function emblem(c,size){const st=STATES[c.state]||STATES["他"];
+ return `<svg viewBox="0 0 100 100" role="img" aria-label="${esc(c.name)}のエンブレム"><defs><radialGradient id="g${c.id}" cx="50%" cy="38%"><stop offset="0%" stop-color="#fff6df"/><stop offset="100%" stop-color="#e6d3a3"/></radialGradient></defs><circle cx="50" cy="50" r="49" fill="${st.c}"/><circle cx="50" cy="50" r="41" fill="url(#g${c.id})" stroke="#b08a3e" stroke-width="2"/><text x="50" y="58" text-anchor="middle" font-size="42" font-weight="700" fill="#2b1a10" font-family="serif">${esc(c.kanji)}</text><circle cx="50" cy="80" r="11" fill="${st.c}" stroke="#d9b36a"/><text x="50" y="85" text-anchor="middle" font-size="12" fill="#f7e8c8" font-family="serif">${esc(c.motif)}</text></svg>`;}
+function embHTML(c){const img=store.images[c.id];return `<span class="emb">${img?`<img src="${img}" alt="">`:emblem(c)}</span>`;}
+function badge(c){const st=STATES[c.state]||STATES["他"];return `<span class="badge" style="background:${st.c}">${esc(c.state)}</span>`;}
+function charCard(c){const v=read();return `<button class="card" data-char="${c.id}">${embHTML(c)}<span><span class="nm">${esc(c.name)}</span><span class="rd">${esc(c.reading)}</span><div class="meta">${badge(c)}${esc(roleAt(c,v))}${aliveAt(c,v)?"":' <span class="dead">故人</span>'}<br>${esc(c.weapon)}</div></span></button>`;}
+function visibleChars(){const v=read();return CHARS.filter(c=>c.debut<=v);}
+function renderChars(){const v=read();const states=["全","秦","趙","魏","韓","楚","燕","斉","他"];
+ let list=visibleChars().filter(c=>(store.state==="全"||c.state===store.state)&&(!store.q||(c.name+c.reading+c.weapon+roleAt(c,v)).includes(store.q)));
+ return `<h2>戦国七雄人物録</h2><p class="note">第${v}巻時点で登場している人物 ${list.length}名（全${visibleChars().length}名）。国で絞り込めます。</p>
+ <input type="search" id="q" placeholder="名前・肩書・武器で検索" value="${esc(store.q)}" aria-label="人物検索">
+ <div class="chips">${states.map(s=>`<button class="chip ${store.state===s?"on":""}" data-state="${s}">${s==="全"?"すべて":`<span class="dot" style="background:${STATES[s].c}"></span>${s}`}</button>`).join("")}</div>
+ <div class="grid">${list.map(charCard).join("")||'<p class="note">該当する人物がいません。</p>'}</div>`;}
+function powerAt(p,arcIdx){const c=BYID[p[0]];const arc=ARCS[arcIdx];if(!c||c.debut>arc.to)return null;
+ if(c.death&&c.death<arc.from)return null;
+ const t=ARCS.length<=1?1:arcIdx/(ARCS.length-1);
+ const axes=p[1].map((a,i)=>Math.round(a+(p[2][i]-a)*t));
+ return {c,axes,total:axes.reduce((x,y)=>x+y,0),memo:p[3]};}
+function arcIdx(){return Math.max(0,ARCS.findIndex(a=>a.id===store.arc));}
+function radar(A,B){const labels=["武力","知略","統率","経験","カリスマ","政治力"];const cx=160,cy=150,R=105;
+ const pt=(i,val)=>{const ang=-Math.PI/2+i*Math.PI/3;return [cx+Math.cos(ang)*R*val/100,cy+Math.sin(ang)*R*val/100];};
+ let s=`<svg viewBox="0 0 320 300" style="width:100%;max-width:520px;display:block;margin:auto" role="img" aria-label="強さレーダーチャート">`;
+ for(const r of [25,50,75,100]){s+=`<polygon points="${labels.map((_,i)=>pt(i,r).join(",")).join(" ")}" fill="none" stroke="#c9ae7c"/>`;}
+ labels.forEach((l,i)=>{const p=pt(i,118);s+=`<text x="${p[0]}" y="${p[1]}" text-anchor="middle" font-size="14" fill="#3a2a18">${l}</text>`;});
+ const poly=(d,color)=>d?`<polygon points="${d.axes.map((v,i)=>pt(i,v).join(",")).join(" ")}" fill="${color}55" stroke="${color}" stroke-width="2.5"/>`:"";
+ s+=poly(B,"#2456a6")+poly(A,"#a31621")+"</svg>";return s;}
+function infoPanel(d,vol){if(!d)return '<div class="panel">この編には登場していません。</div>';const c=d.c;
+ return `<div class="panel"><div style="display:flex;gap:12px;align-items:center">${embHTML(c)}<div><b style="font-size:20px">${esc(c.name)}</b> <span class="note">${esc(c.reading)}</span><div>${badge(c)}${esc(roleAt(c,vol))}${aliveAt(c,vol)?"":' <span class="dead">故人</span>'}</div></div></div>
+ <dl class="kv" style="margin-top:10px"><dt>初登場</dt><dd>第${c.debut}巻ごろ</dd><dt>武器・得意技</dt><dd>${esc(c.weapon)}</dd><dt>総合値</dt><dd>${d.total} / 600</dd><dt>根拠メモ</dt><dd>${esc(d.memo)}</dd><dt>説明</dt><dd>${esc(c.desc)}</dd></dl>
+ <div class="rowbtns"><button class="btn sub" data-char="${c.id}">人物詳細を開く</button></div></div>`;}
+function renderPower(){const ai=arcIdx(),arc=ARCS[ai],v=read();
+ const arcs=ARCS.filter(a=>a.from<=v);
+ if(!arcs.some(a=>a.id===store.arc))store.arc=arcs[arcs.length-1].id;
+ const rows=POWER.map(p=>powerAt(p,ai)).filter(Boolean).sort((x,y)=>y.total-x.total);
+ const ids=rows.map(r=>r.c.id);
+ if(!ids.includes(store.pa))store.pa=ids[0];if(!ids.includes(store.pb)||store.pb===store.pa)store.pb=ids.find(i=>i!==store.pa)||ids[0];
+ const A=rows.find(r=>r.c.id===store.pa),B=rows.find(r=>r.c.id===store.pb);
+ const opts=sel=>rows.map(r=>`<option value="${r.c.id}" ${r.c.id===sel?"selected":""}>${esc(r.c.name)}（${esc(r.c.state)}）</option>`).join("");
+ return `<h2>強さチャート</h2><p class="note">数値は作中の描写をもとにした考察値で、公式の強さ順位ではありません。編ごとに変わります。</p>
+ <div class="chips">${arcs.map(a=>`<button class="chip ${store.arc===a.id?"on":""}" data-arc="${a.id}">${a.name}</button>`).join("")}</div>
+ <div class="panel"><div class="selrow"><select id="pa" aria-label="比較A">${opts(store.pa)}</select><button class="swap" id="swap" aria-label="入れ替え">⇄</button><select id="pb" aria-label="比較B">${opts(store.pb)}</select></div>
+ ${radar(A,B)}<p class="note" style="text-align:center"><span style="color:#a31621">■</span> ${esc(A?A.c.name:"")} 総合 ${A?A.total:"-"}　<span style="color:#2456a6">■</span> ${esc(B?B.c.name:"")} 総合 ${B?B.total:"-"}</p></div>
+ ${infoPanel(A,Math.min(arc.to,v))}${infoPanel(B,Math.min(arc.to,v))}
+ <h2>強さランキング — ${arc.name}</h2><p class="note">行をタップで比較Bにセット、ⓘで人物情報が開きます。</p>
+ <div class="panel">${rows.map((r,i)=>`<div class="rankrow" data-rank="${r.c.id}" role="button" tabindex="0"><span class="no">${i+1}</span>${embHTML(r.c)}<span class="grow"><span class="nm">${esc(r.c.name)}</span> <span class="note">${esc(r.c.state)}・${esc(roleAt(r.c,Math.min(arc.to,v)))}</span><span class="bar"><i style="width:${Math.round(r.total/6)}%"></i></span></span><span class="tot">${r.total}</span><button class="infoBtn" data-info="${r.c.id}" aria-label="${esc(r.c.name)}の情報">ⓘ</button></div>`).join("")}</div>`;}
+function renderBattles(){const v=read();return `<h2>合戦記録</h2><p class="note">読了ラインより先の合戦は結果を伏せます。</p>`+
+ BATTLES.filter(b=>b[1]<=v).map(b=>{const done=v>=b[2];return `<div class="panel"><b style="font-size:18px">${esc(b[0])}</b> <span class="note">第${b[1]}〜${b[2]}巻ごろ</span>
+ <dl class="kv" style="margin-top:8px"><dt>参加武将</dt><dd>${b[3].map(id=>BYID[id]&&BYID[id].debut<=v?esc(BYID[id].name):"？").join("、")}</dd>
+ <dt>勝敗</dt><dd>${done?esc(b[4]):"🔒 読了ラインの先"}</dd><dt>見どころ</dt><dd>${done?esc(b[5]):"🔒"}</dd></dl></div>`;}).join("");}
+function renderHistory(){const v=read();return `<h2>史実メモ</h2><p class="note">史実との違いや背景。作中未到達のものは🔒で封印します。</p>`+
+ HISTORY.map(h=>v>=h[1]?`<div class="panel"><b>${esc(h[0])}</b><p style="line-height:1.7;margin:6px 0 0">${esc(h[2])}</p></div>`
+ :`<div class="panel locked"><b>🔒 史実メモ</b><p class="note">第${h[1]}巻ごろで解禁</p></div>`).join("");}
+function renderMemo(){return `<h2>マイメモ</h2><div class="panel"><label>全体メモ<textarea id="generalMemo" placeholder="考察や感想を自由に">${esc(store.general)}</textarea></label>
+ <div class="rowbtns"><button class="btn" id="exportBtn">データを書き出す（JSON）</button>
+ <label class="btn sub" style="display:inline-flex;align-items:center">読み込む<input type="file" id="importFile" accept="application/json" hidden></label></div>
+ <p class="note">読了ライン・マイメモ・差し込み画像をJSONで保存／復元できます。</p></div>`;}
+const TABS=[["chars","人物","将"],["power","強さ","力"],["battles","合戦","戦"],["history","史実","史"],["memo","マイメモ","筆"]];
+function render(){const v=read();$("#readLabel").textContent=`第${v}巻まで読了`;$("#readRange").value=v;
+ $("#tabs").innerHTML=TABS.map(t=>`<button data-tab="${t[0]}" class="${store.tab===t[0]?"on":""}"><span class="ic">${t[2]}</span>${t[1]}</button>`).join("");
+ $("#app").innerHTML=store.tab==="power"?renderPower():store.tab==="battles"?renderBattles():store.tab==="history"?renderHistory():store.tab==="memo"?renderMemo():renderChars();
+ bind();}
+function openSheet(html){$("#sheet").innerHTML=html+`<div class="rowbtns"><button class="btn sub" id="closeSheet">閉じる</button></div>`;
+ $("#sheetWrap").classList.add("open");$("#closeSheet").onclick=closeSheet;bindSheet();}
+function closeSheet(){$("#sheetWrap").classList.remove("open");}
+function openChar(id){const c=BYID[id];if(!c)return;const v=read();
+ openSheet(`<div style="display:flex;gap:14px;align-items:center">${embHTML(c)}<div><h3>${esc(c.name)}</h3><div class="note">${esc(c.reading)}・${esc(c.state)}国</div></div></div>
+ <dl class="kv" style="margin-top:12px"><dt>肩書</dt><dd>${badge(c)}${esc(roleAt(c,v))}${aliveAt(c,v)?"":' <span class="dead">故人</span>'}</dd>
+ <dt>初登場</dt><dd>第${c.debut}巻ごろ</dd><dt>武器・得意技</dt><dd><span class="movechip">${esc(c.weapon)}</span></dd>
+ <dt>説明</dt><dd>${esc(c.desc)}</dd></dl>
+ <label style="display:block;margin-top:14px">マイメモ<textarea id="charMemo" placeholder="この人物の考察">${esc(store.memos[id]||"")}</textarea></label>
+ <div class="rowbtns"><label class="btn sub" style="display:inline-flex;align-items:center">画像を差し込む<input type="file" id="imgFile" accept="image/*" hidden></label>
+ ${store.images[id]?`<button class="btn sub" id="imgClear">画像を外す</button>`:""}</div>`);
+ const ta=$("#charMemo");ta.oninput=()=>{store.memos[id]=ta.value;save();};
+ const f=$("#imgFile");f.onchange=()=>{const file=f.files[0];if(!file)return;const r=new FileReader();
+  r.onload=()=>{store.images[id]=r.result;save();render();openChar(id);};r.readAsDataURL(file);};
+ const cl=$("#imgClear");if(cl)cl.onclick=()=>{delete store.images[id];save();render();openChar(id);};}
+function bindSheet(){document.querySelectorAll("[data-char]").forEach(el=>el.onclick=e=>{e.stopPropagation();openChar(el.dataset.char);});}
+function bind(){
+ document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{store.tab=b.dataset.tab;save();render();window.scrollTo(0,0);});
+ document.querySelectorAll("[data-state]").forEach(b=>b.onclick=()=>{store.state=b.dataset.state;save();render();});
+ document.querySelectorAll("[data-arc]").forEach(b=>b.onclick=()=>{store.arc=b.dataset.arc;save();render();});
+ document.querySelectorAll("[data-char]").forEach(el=>el.onclick=()=>openChar(el.dataset.char));
+ document.querySelectorAll("[data-rank]").forEach(el=>{el.onclick=e=>{if(e.target.closest("[data-info]"))return;
+   if(el.dataset.rank===store.pa){const t=store.pa;store.pa=store.pb;store.pb=t;}else store.pb=el.dataset.rank;save();render();window.scrollTo(0,0);};});
+ document.querySelectorAll("[data-info]").forEach(b=>b.onclick=e=>{e.stopPropagation();const ai=arcIdx();
+   const p=POWER.find(x=>x[0]===b.dataset.info);const d=powerAt(p,ai);
+   openSheet(infoPanel(d,Math.min(ARCS[ai].to,read()))+`<div class="rowbtns"><button class="btn" id="setB">比較Bにセット</button></div>`);
+   $("#setB").onclick=()=>{store.pb=b.dataset.info;save();closeSheet();render();window.scrollTo(0,0);};});
+ const q=$("#q");if(q)q.oninput=()=>{store.q=q.value;save();const pos=q.selectionStart;render();const nq=$("#q");nq.focus();nq.setSelectionRange(pos,pos);};
+ const pa=$("#pa"),pb=$("#pb");if(pa)pa.onchange=()=>{store.pa=pa.value;save();render();};
+ if(pb)pb.onchange=()=>{store.pb=pb.value;save();render();};
+ const sw=$("#swap");if(sw)sw.onclick=()=>{const t=store.pa;store.pa=store.pb;store.pb=t;save();render();};
+ const gm=$("#generalMemo");if(gm)gm.oninput=()=>{store.general=gm.value;save();};
+ const ex=$("#exportBtn");if(ex)ex.onclick=()=>{const blob=new Blob([JSON.stringify(store,null,2)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="kingdom-log-data.json";a.click();URL.revokeObjectURL(a.href);};
+ const im=$("#importFile");if(im)im.onchange=()=>{const f=im.files[0];if(!f)return;f.text().then(t=>{try{const s=JSON.parse(t);
+   if(s&&typeof s==="object"){store=Object.assign(store,s);save();render();alert("読み込みました");}}catch(e){alert("読み込めませんでした");}});};}
+$("#readRange").oninput=e=>{store.read=+e.target.value;save();render();};
+$("#sheetWrap").addEventListener("click",e=>{if(e.target.id==="sheetWrap")closeSheet();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet();});
+render();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script></body></html>
