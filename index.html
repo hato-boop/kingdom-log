@@ -125,8 +125,16 @@ details.about{margin:6px 0 10px}details.about summary{min-height:44px;display:fl
 .abtag.a{background:#a31621}.abtag.b{background:#2456a6}
 .rankrow.selA{box-shadow:inset 4px 0 0 #a31621;background:#fdf3e3}.rankrow.selB{box-shadow:inset 4px 0 0 #2456a6;background:#eef2fa}
 .card:active,.chip:active,.btn:active{transform:translateY(1px)}
-#toTop{position:fixed;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));width:48px;height:48px;border-radius:50%;border:1.5px solid #b08a3e;background:#7a1216;color:#f7e8c8;font-size:20px;cursor:pointer;z-index:29;display:none;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+#toTop{position:fixed;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));width:44px;height:44px;border-radius:50%;border:1.5px solid #b08a3e;background:#7a1216;color:#f7e8c8;font-size:20px;cursor:pointer;z-index:29;display:none;box-shadow:0 2px 8px rgba(0,0,0,.3)}
 #toTop.show{display:block}
+.battlenav{position:sticky;top:0;z-index:20;background:rgba(243,234,216,.97);margin:0 -14px;padding:6px 14px 2px;border-bottom:1px solid #d9c69c;box-shadow:0 4px 8px rgba(61,42,18,.08)}
+.battlenav .chips{padding:2px 2px 8px}
+.battlechip .ongoing{display:inline-block;margin-left:7px;padding:1px 7px;border-radius:999px;background:#2e7d4f;color:#fff;font-size:11px;font-weight:700;vertical-align:1px}
+.battlechip.on .ongoing{background:#d9b36a;color:#3d090c}
+#battleTop{scroll-margin-top:10px}
+.battlecard{scroll-margin-top:82px}
+.battleback{display:flex;justify-content:flex-end;margin-top:10px}
+.battleback button{min-height:44px;padding:8px 14px;border-radius:999px;border:1.5px solid #8a6d3b;background:#fffaf0;font:inherit;font-size:13px;color:#7a1216;cursor:pointer}
 .savedmsg{font-size:12px;color:#2e7d4f;min-height:18px;margin-top:4px}
 body.sheetopen{overflow:hidden}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -626,11 +634,31 @@ function renderTitles(){const v=read();
    return `<div class="titlerow"><span class="seat">${esc(m[1])}</span><span class="who">${who}${m[4]?`<div class="note">${esc(m[4])}</div>`:""}</span>${st}</div>`;}).join("");
   h+=`<div class="panel"><b style="font-size:18px">${esc(g.state)}・${esc(g.name)}</b><p class="note" style="margin:6px 0">${esc(g.desc)}</p>${rows||'<p class="note">この時点ではまだ誰も判明していません。</p>'}</div>`;}
  return h;}
-function renderBattles(){const v=read();return `<h2>合戦記録</h2><p class="note">読了ラインより先の合戦は、結果も戦場マップも伏せます。</p>`+
- BATTLES.map((b,i)=>({b,i})).filter(x=>x.b[1]<=v).map(({b,i})=>{const done=v>=b[2];return `<div class="panel"><b style="font-size:18px">${esc(b[0])}</b> <span class="note">${b[2]>MAXVOL?`第${b[1]}巻〜（81巻時点・進行中）`:`第${b[1]}〜${b[2]}巻ごろ`}</span>
+function smoothBehavior(){return typeof matchMedia==="function"&&matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth";}
+let battleActive=-1;
+function setBattleActive(i,center){
+ const chips=document.querySelectorAll("[data-battle-jump]");
+ chips.forEach(ch=>{const on=+ch.dataset.battleJump===i;ch.classList.toggle("on",on);
+  if(on)ch.setAttribute("aria-current","true");else ch.removeAttribute("aria-current");});
+ if(center&&i!==battleActive){const ch=document.querySelector(`[data-battle-jump="${i}"]`);
+  if(ch&&ch.parentElement){const box=ch.parentElement;
+   box.scrollTo({left:Math.max(0,ch.offsetLeft-box.clientWidth/2+ch.clientWidth/2),behavior:smoothBehavior()});}}
+ battleActive=i;}
+function updateBattleNav(){
+ if(store.tab!=="battles")return;
+ const cards=document.querySelectorAll("[data-battle-card]");
+ if(!cards.length)return;
+ let cur=cards[0];
+ cards.forEach(card=>{if(card.getBoundingClientRect&&card.getBoundingClientRect().top<=140)cur=card;});
+ setBattleActive(+cur.dataset.battleCard,true);}
+function renderBattles(){const v=read();const visible=BATTLES.map((b,i)=>({b,i})).filter(x=>x.b[1]<=v);
+ const nav=`<div class="battlenav"><div class="chips" role="navigation" aria-label="合戦へ移動">${visible.map(({b,i})=>`<button class="chip battlechip" data-battle-jump="${i}" aria-label="${esc(b[0])}へ移動">${esc(b[0])}${v<b[2]?'<span class="ongoing">進行中</span>':""}</button>`).join("")}</div></div>`;
+ return `<h2 id="battleTop">合戦記録</h2><p class="note">読了ラインより先の合戦は、結果も戦場マップも伏せます。</p>`+nav+
+ visible.map(({b,i})=>{const done=v>=b[2];return `<div class="panel battlecard" id="battle-${i}" data-battle-card="${i}"><b style="font-size:18px">${esc(b[0])}</b> <span class="note">${b[2]>MAXVOL?`第${b[1]}巻〜（81巻時点・進行中）`:`第${b[1]}〜${b[2]}巻ごろ`}</span>
  <dl class="kv" style="margin-top:8px"><dt>参加武将</dt><dd>${b[3].map(id=>BYID[id]&&BYID[id].debut<=v?esc(nameAt(BYID[id],v)):"？").join("、")}</dd>
  <dt>勝敗</dt><dd>${done?esc(b[4]):"🔒 読了ラインの先"}</dd><dt>見どころ</dt><dd>${done?esc(b[5]):"🔒"}</dd></dl>
- ${done?battleMapHTML(i):`<p class="note" style="margin-top:8px">🔒 戦場マップ・陣形は、この合戦を読み終えると表示されます。</p>`}</div>`;}).join("");}
+ ${done?battleMapHTML(i):`<p class="note" style="margin-top:8px">🔒 戦場マップ・陣形は、この合戦を読み終えると表示されます。</p>`}
+ <div class="battleback"><button data-battle-back="1" aria-label="合戦一覧へ戻る">↑ 合戦一覧へ</button></div></div>`;}).join("");}
 function renderHistory(){const v=read();return `<h2>史実メモ</h2><p class="note">史実との違いや背景。作中未到達のものは🔒で封印します。</p>`+
  HISTORY.map(h=>v>=h[1]?`<div class="panel"><b>${esc(h[0])}</b><p style="line-height:1.7;margin:6px 0 0">${esc(h[2])}</p></div>`
  :`<div class="panel locked"><b>🔒 史実メモ</b><p class="note">${h[1]>MAXVOL?"作中未到達のため封印（81巻時点）":`第${h[1]}巻ごろで解禁`}</p></div>`).join("");}
@@ -649,7 +677,11 @@ function render(keepScroll){const v=read();$("#readLabel").textContent=`第${v}�
  bind();
  if(lastTab!==store.tab){window.scrollTo(0,scrollPos[store.tab]||0);lastTab=store.tab;}
  document.querySelectorAll(".chips .chip.on").forEach(ch=>{const box=ch.parentElement;
-  box.scrollLeft=Math.max(0,ch.offsetLeft-box.clientWidth/2+ch.clientWidth/2);});}
+  box.scrollLeft=Math.max(0,ch.offsetLeft-box.clientWidth/2+ch.clientWidth/2);});
+ const tt=document.querySelector("#toTop");
+ if(tt)tt.setAttribute("aria-label",store.tab==="battles"?"合戦一覧へ戻る":"ページの先頭へ戻る");
+ if(store.tab==="battles"){battleActive=-1;
+  if(typeof requestAnimationFrame==="function")requestAnimationFrame(updateBattleNav);else updateBattleNav();}}
 let sheetReturnFocus=null;
 function openSheet(html){if(!$("#sheetWrap").classList.contains("open"))sheetReturnFocus=document.activeElement;
  $("#sheet").innerHTML=html+`<div class="rowbtns"><button class="btn sub" id="closeSheet">閉じる</button></div>`;
@@ -681,7 +713,7 @@ function openChar(id){const c=BYID[id];if(!c)return;const v=read();
  const cl=$("#imgClear");if(cl)cl.onclick=()=>{delete store.images[id];save();render();openChar(id);};}
 function bindSheet(){document.querySelectorAll("[data-char]").forEach(el=>el.onclick=e=>{e.stopPropagation();openChar(el.dataset.char);});}
 function bind(){
- document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{if(store.tab===b.dataset.tab){window.scrollTo({top:0,behavior:"smooth"});return;}scrollPos[store.tab]=window.scrollY;store.tab=b.dataset.tab;save();render();});
+ document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{if(store.tab===b.dataset.tab){window.scrollTo({top:0,behavior:smoothBehavior()});return;}scrollPos[store.tab]=window.scrollY;store.tab=b.dataset.tab;save();render();});
  document.querySelectorAll("[data-state]").forEach(b=>b.onclick=()=>{store.state=b.dataset.state;save();render();});
  document.querySelectorAll("[data-titlefilter]").forEach(b=>b.onclick=()=>{store.titleFilter=b.dataset.titlefilter;save();render();});
  document.querySelectorAll("[data-unitfilter]").forEach(b=>b.onclick=()=>{store.unitFilter=b.dataset.unitfilter;save();render();});
@@ -694,6 +726,13 @@ function bind(){
  const pq=$("#powerQ");if(pq)pq.oninput=()=>{store.powerQ=pq.value;store.powerLimit=50;save();const pos=pq.selectionStart,sy=window.scrollY;render();window.scrollTo(0,sy);const nq=$("#powerQ");nq.focus();try{nq.setSelectionRange(pos,pos);}catch(e){}};
  const cpq=$("#clearPowerQ");if(cpq)cpq.onclick=()=>{store.powerQ="";save();render();const nq=$("#powerQ");if(nq)nq.focus();};
  document.querySelectorAll("[data-arc]").forEach(b=>b.onclick=()=>{store.arc=b.dataset.arc;save();render();});
+ document.querySelectorAll("[data-battle-jump]").forEach(b=>b.onclick=()=>{const i=+b.dataset.battleJump;
+  const card=document.querySelector(`[data-battle-card="${i}"]`);
+  setBattleActive(i,true);
+  if(card)card.scrollIntoView({behavior:smoothBehavior(),block:"start"});});
+ document.querySelectorAll("[data-battle-back]").forEach(b=>b.onclick=()=>{
+  const top=document.querySelector("#battleTop");
+  if(top)top.scrollIntoView({behavior:smoothBehavior(),block:"start"});});
  document.querySelectorAll("[data-bmap]").forEach(b=>b.onclick=()=>{const i=+b.dataset.bmap;
    openSheet(`<h3>${esc(BATTLES[i][0])}</h3><div class="bmapbig">${battleMapSVG(i)}</div><p class="formation" style="line-height:1.65">${esc(BMAPS[i].note)}</p><p class="note">配置は作中の描写をもとにした模式図です。★大将　◆軍師　矢印は進軍・攻勢の方向。</p>`);});
  document.querySelectorAll("[data-char]").forEach(el=>el.onclick=()=>openChar(el.dataset.char));
@@ -722,8 +761,14 @@ $("#readPlus").onclick=()=>{store.read=Math.min(MAXVOL,read()+1);save();render()
 $("#sheetWrap").addEventListener("click",e=>{if(e.target.id==="sheetWrap")closeSheet();});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet();
  if(e.key==="/"&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){const q=$("#q");if(q){e.preventDefault();q.focus();}}});
-const toTop=$("#toTop");addEventListener("scroll",()=>{toTop.classList.toggle("show",window.scrollY>600);},{passive:true});
-toTop.onclick=()=>window.scrollTo({top:0,behavior:"smooth"});
+const toTop=$("#toTop");let scrollTick=false;
+addEventListener("scroll",()=>{toTop.classList.toggle("show",window.scrollY>600);
+ if(!scrollTick){scrollTick=true;
+  const run=()=>{scrollTick=false;updateBattleNav();};
+  if(typeof requestAnimationFrame==="function")requestAnimationFrame(run);else run();}},{passive:true});
+toTop.onclick=()=>{const top=store.tab==="battles"?document.querySelector("#battleTop"):null;
+ if(top)top.scrollIntoView({behavior:smoothBehavior(),block:"start"});
+ else window.scrollTo({top:0,behavior:smoothBehavior()});};
 render();
 if("serviceWorker" in navigator){const hadController=!!navigator.serviceWorker.controller;let reloaded=false;
  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(hadController&&!reloaded){reloaded=true;location.reload();}});
