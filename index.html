@@ -21,6 +21,7 @@ h2{font-size:20px;border-left:6px solid #a31621;padding-left:8px;margin:18px 0 1
 .chip.hasread{box-shadow:inset 0 0 0 2px #b08a3e}
 .chip .readbadge{display:inline-block;margin-left:7px;padding:1px 7px;border-radius:999px;background:#d9b36a;color:#3d090c;font-size:11px;font-weight:700;vertical-align:1px}
 .readpos{font-size:13.5px;color:#f0d9a0;font-weight:700;margin:2px 0 6px;line-height:1.5}
+.charpos{font-size:13.5px;color:#8a5a12;font-weight:700;line-height:1.6;margin:2px 0 4px;overflow-wrap:anywhere}
 .chip .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
 input[type=search],select,textarea{font-size:16px;font-family:inherit;width:100%;padding:11px;border:1.5px solid #b39b6d;border-radius:10px;background:#fffdf6}
 .grid{display:grid;grid-template-columns:1fr;gap:10px}
@@ -96,11 +97,12 @@ function emblem(c,size){const st=STATES[c.state]||STATES["他"];
  return `<svg viewBox="0 0 100 100" role="img" aria-label="エンブレム"><defs><radialGradient id="g${c.id}" cx="50%" cy="38%"><stop offset="0%" stop-color="#fff6df"/><stop offset="100%" stop-color="#e6d3a3"/></radialGradient></defs><circle cx="50" cy="50" r="49" fill="${st.c}"/><circle cx="50" cy="50" r="41" fill="url(#g${c.id})" stroke="#b08a3e" stroke-width="2"/><text x="50" y="58" text-anchor="middle" font-size="42" font-weight="700" fill="#2b1a10" font-family="serif">${esc(c.kanji)}</text><circle cx="50" cy="80" r="11" fill="${st.c}" stroke="#d9b36a"/><text x="50" y="85" text-anchor="middle" font-size="12" fill="#f7e8c8" font-family="serif">${esc(c.motif)}</text></svg>`;}
 function embHTML(c){const img=store.images[c.id];return `<span class="emb">${img?`<img src="${img}" alt="">`:emblem(c)}</span>`;}
 function badge(c){const st=STATES[c.state]||STATES["他"];return `<span class="badge" style="background:${st.c}">${esc(c.state)}</span>`;}
-function charCard(c){const v=read();return `<button class="card" data-char="${c.id}">${embHTML(c)}<span><span class="nm">${esc(nameAt(c,v))}</span><span class="rd">${esc(c.reading)}</span><div class="meta">${badge(c)}${esc(roleAt(c,v))}${aliveAt(c,v)?"":' <span class="dead">故人</span>'}<br>${esc(weaponAt(c,v))}</div></span></button>`;}
+function debutLabel(c){return `${arcOfVol(c.debut).name}（第${c.debut}巻ごろ）`;}
+function charCard(c){const v=read();return `<button class="card" data-char="${c.id}">${embHTML(c)}<span><span class="nm">${esc(nameAt(c,v))}</span><span class="rd">${esc(c.reading)}</span><div class="meta">${badge(c)}${esc(roleAt(c,v))}${aliveAt(c,v)?"":' <span class="dead">故人</span>'}<br>${esc(weaponAt(c,v))}<br>初登場：${esc(debutLabel(c))}</div></span></button>`;}
 function visibleChars(){const v=read();return CHARS.filter(c=>c.debut<=v);}
 function renderChars(){const v=read();const states=["全","秦","趙","魏","韓","楚","燕","斉","他"];
  let list=visibleChars().filter(c=>(store.state==="全"||c.state===store.state)&&(!store.q||(nameAt(c,v)+c.reading+weaponAt(c,v)+roleAt(c,v)).includes(store.q)));
- return `<h2>戦国七雄人物録</h2><p class="note">第${v}巻時点で登場している人物 ${list.length}名（全${visibleChars().length}名）。国で絞り込めます。</p>
+ return `<h2>戦国七雄人物録</h2><div class="charpos" aria-live="polite">第${v}巻まで読了 ／ ${esc(arcPosLabel(v))}</div><p class="note">第${v}巻時点で登場している人物 ${list.length}名（全${visibleChars().length}名）。国で絞り込めます。</p>
  <input type="search" id="q" placeholder="名前・肩書・武器で検索" value="${esc(store.q)}" aria-label="人物検索">
  <div class="chips">${states.map(s=>`<button class="chip ${store.state===s?"on":""}" data-state="${s}">${s==="全"?"すべて":`<span class="dot" style="background:${STATES[s].c}"></span>${s}`}</button>`).join("")}</div>
  <div class="grid">${list.map(charCard).join("")||'<p class="note">該当する人物がいません。</p>'}</div>`;}
@@ -127,7 +129,7 @@ function radar(A,B){const labels=["武力","知略","統率","経験","カリス
  s+=poly(B,"#2456a6")+poly(A,"#a31621")+"</svg>";return s;}
 function infoPanel(d,vol){if(!d)return '<div class="panel">この編には登場していません。</div>';const c=d.c;
  return `<div class="panel"><div style="display:flex;gap:12px;align-items:center">${embHTML(c)}<div><b style="font-size:20px">${esc(nameAt(c,vol))}</b> <span class="note">${esc(c.reading)}</span><div>${badge(c)}${esc(roleAt(c,vol))}${aliveAt(c,vol)?"":' <span class="dead">故人</span>'}</div></div></div>
- <dl class="kv" style="margin-top:10px"><dt>初登場</dt><dd>第${c.debut}巻ごろ</dd><dt>武器・得意技</dt><dd>${esc(weaponAt(c,vol))}</dd><dt>総合値</dt><dd>${d.total} / 600</dd><dt>根拠メモ</dt><dd>${esc(d.memo)}</dd><dt>説明</dt><dd>${esc(c.desc)}</dd></dl>
+ <dl class="kv" style="margin-top:10px"><dt>初登場</dt><dd>${esc(debutLabel(c))}</dd><dt>武器・得意技</dt><dd>${esc(weaponAt(c,vol))}</dd><dt>総合値</dt><dd>${d.total} / 600</dd><dt>根拠メモ</dt><dd>${esc(d.memo)}</dd><dt>説明</dt><dd>${esc(c.desc)}</dd></dl>
  <div class="rowbtns"><button class="btn sub" data-char="${c.id}">人物詳細を開く</button></div></div>`;}
 function renderPower(){const ai=arcIdx(),arc=ARCS[ai],v=read();
  const arcs=ARCS.filter(a=>a.from<=v);
@@ -166,7 +168,7 @@ function closeSheet(){$("#sheetWrap").classList.remove("open");}
 function openChar(id){const c=BYID[id];if(!c)return;const v=read();
  openSheet(`<div style="display:flex;gap:14px;align-items:center">${embHTML(c)}<div><h3>${esc(nameAt(c,v))}</h3><div class="note">${esc(c.reading)}・${esc(c.state)}国</div></div></div>
  <dl class="kv" style="margin-top:12px"><dt>肩書</dt><dd>${badge(c)}${esc(roleAt(c,v))}${aliveAt(c,v)?"":' <span class="dead">故人</span>'}</dd>
- <dt>初登場</dt><dd>第${c.debut}巻ごろ</dd><dt>武器・得意技</dt><dd><span class="movechip">${esc(weaponAt(c,v))}</span></dd>
+ <dt>初登場</dt><dd>${esc(debutLabel(c))}</dd><dt>武器・得意技</dt><dd><span class="movechip">${esc(weaponAt(c,v))}</span></dd>
  <dt>説明</dt><dd>${esc(c.desc)}</dd></dl>
  <label style="display:block;margin-top:14px">マイメモ<textarea id="charMemo" placeholder="この人物の考察">${esc(store.memos[id]||"")}</textarea></label>
  <div class="rowbtns"><label class="btn sub" style="display:inline-flex;align-items:center">画像を差し込む<input type="file" id="imgFile" accept="image/*" hidden></label>
