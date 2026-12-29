@@ -721,7 +721,7 @@ function renderStats(){const v=read();const vis=visibleChars();
   s+="</svg>";
   const legend=`<div class="statlegend">${Object.keys(STATES).map(k=>`<span><i style="background:${STATES[k].c}"></i>${k==="他"?"その他":k}</span>`).join("")}</div>`;
   return s+legend;})();
- /* 4. 若手将軍の成長折れ線 */
+ /* 2. 若手将軍の成長折れ線 */
  const growth=(()=>{const series=[["shin","#a31621"],["moten","#2456a6"],["ouhon","#2e7d4f"],["kyo","#8a5a2b"]]
    .map(([id,col])=>{const p=POWER.find(x=>x[0]===id);
     const pts=arcs.map((a,i)=>{const d=powerAt(p,i);return d?{i,total:d.total}:null;}).filter(Boolean);
@@ -738,56 +738,19 @@ function renderStats(){const v=read();const vis=visibleChars();
    const last=sr.pts[sr.pts.length-1];
    s+=`<text x="${R+6}" y="${Y(last.total)+3}" font-size="10.5" font-weight="700" fill="${sr.col}">${esc(sr.name)} ${last.total}</text>`;}
   return s+"</svg>";})();
- /* 5. 編ごとの最強 */
+ /* 3. 編ごとの最強 */
  const strongest=arcs.map((a,i)=>{const rows=POWER.map(p=>powerAt(p,i)).filter(Boolean)
    .filter(r=>!r.c.death||r.c.death>r.c.debut).sort((x,y)=>y.total-x.total);
   const top=rows[0];if(!top)return "";
   return `<button class="statrow" data-char="${top.c.id}" aria-label="${esc(nameAt(top.c,v))}の人物詳細を開く"><span class="statrow-lbl">${esc(a.name)}${a.to>v?"（読了時点）":""}</span><span class="htrack"><i style="width:${top.total/4}%;background:#a31621"></i></span><span class="statrow-val">${nameRuby(top.c,v)} ${top.total}</span></button>`;}).join("");
- /* 6. 編ごとの戦死者数（回想・言及のみの故人は除く） */
- const deaths=arcs.map(a=>CHARS.filter(c=>c.death&&c.death>c.debut&&c.death>=a.from&&c.death<=Math.min(a.to,v)).length);
- const deathChart=(()=>{const W=360,H=220,L=34,R=352,T=22,B=168;
-  const max=Math.max(1,...deaths),bw=(R-L)/arcs.length;
-  let s=`<svg class="statsvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="編ごとの戦死者数">`;
-  arcs.forEach((a,i)=>{const h=(B-T)*deaths[i]/max,x=L+bw*i+bw*.18,w=bw*.64;
-   s+=`<rect x="${x.toFixed(1)}" y="${(B-h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="#7a1216"><title>${esc(a.name)} 戦死${deaths[i]}名</title></rect>`
-    +`<text x="${(x+w/2).toFixed(1)}" y="${(B-h-5).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="#7a1216">${deaths[i]}</text>`
-    +`<text x="${(x+w/2).toFixed(1)}" y="${B+12}" text-anchor="end" font-size="9.5" fill="#6b5844" transform="rotate(-32 ${(x+w/2).toFixed(1)} ${B+12})">${short[i]}</text>`;});
-  s+=`<line x1="${L}" y1="${B}" x2="${R}" y2="${B}" stroke="#b39b6d"/></svg>`;return s;})();
- /* 7. 国ごとの生存率 */
- const survival=["秦","趙","魏","韓","楚","燕","斉","他"].map(st=>{
-  const list=vis.filter(c=>c.state===st);if(!list.length)return "";
-  const dead=list.filter(c=>c.death&&c.death<=v).length,alive=list.length-dead;
-  const rate=Math.round(alive/list.length*100);
-  return `<div class="hrow"><span>${st==="他"?"その他":st}</span><span class="htrack"><i style="width:${alive/list.length*100}%;background:${STATES[st].c}"></i><i style="width:${dead/list.length*100}%;background:#c9b8a3"></i></span><span class="statrow-val">${rate}%（生存${alive}・故人${dead}）</span></div>`;}).join("");
- /* 8. 将軍以上の到達人数 */
- const isGen=r=>/将軍|大将/.test(r);
- const genData=arcs.map(a=>{const volA=Math.min(a.to,v);
-  const base=CHARS.filter(c=>c.debut<=volA);
-  const cur=base.filter(c=>(!c.death||volA<c.death)&&isGen(roleAt(c,volA))).length;
-  const cum=base.filter(c=>c.hist.some(h=>h[0]<=volA&&isGen(h[1]))).length;
-  return {cur,cum};});
- const genChart=(()=>{const W=360,H=232,L=34,R=352,T=24,B=176;
-  const max=Math.max(1,...genData.map(d=>d.cum)),bw=(R-L)/arcs.length;
-  const Y=val=>B-(B-T)*val/max;
-  let s=`<svg class="statsvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="将軍以上の人数の推移">`;
-  arcs.forEach((a,i)=>{const d=genData[i],x=L+bw*i+bw*.2,w=bw*.6;
-   s+=`<rect x="${x.toFixed(1)}" y="${Y(d.cur).toFixed(1)}" width="${w.toFixed(1)}" height="${(B-Y(d.cur)).toFixed(1)}" rx="3" fill="#a31621"><title>${esc(a.name)} 現役の将軍以上${d.cur}名</title></rect>`
-    +`<text x="${(x+w/2).toFixed(1)}" y="${B+12}" text-anchor="end" font-size="9.5" fill="#6b5844" transform="rotate(-32 ${(x+w/2).toFixed(1)} ${B+12})">${short[i]}</text>`;});
-  s+=`<polyline points="${genData.map((d,i)=>`${(L+bw*i+bw/2).toFixed(1)},${Y(d.cum).toFixed(1)}`).join(" ")}" fill="none" stroke="#b08a3e" stroke-width="2.4"/>`;
-  genData.forEach((d,i)=>{const x=L+bw*i+bw/2;
-   s+=`<circle cx="${x.toFixed(1)}" cy="${Y(d.cum).toFixed(1)}" r="3" fill="#b08a3e"><title>${esc(arcs[i].name)} 累計到達${d.cum}名</title></circle>`
-    +`<text x="${x.toFixed(1)}" y="${(Y(d.cum)-7).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="#8a5a12">${d.cum}</text>`;});
-  s+=`<line x1="${L}" y1="${B}" x2="${R}" y2="${B}" stroke="#b39b6d"/></svg>`
-   +`<div class="statlegend"><span><i style="background:#a31621"></i>現役の将軍以上</span><span><i style="background:#b08a3e"></i>累計到達</span></div>`;
-  return s;})();
- /* 9. 軸ごとの平均と分布 */
+ /* 4. 軸ごとの平均と分布 */
  const axisStats=AXES.map((ax,i)=>{const vals=all.map(r=>r.axes[i]);
   const avg=vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:0;
   const bins=Array(10).fill(0);vals.forEach(x=>bins[Math.min(9,Math.floor(x/10))]++);
   const max=Math.max(1,...bins);
   const bars=bins.map((n,b)=>`<span class="histbar" title="${b*10}〜${b===9?100:b*10+9}：${n}名"><i style="height:${Math.max(3,n/max*44)}px;background:${ax[1]}"></i><em>${n||""}</em></span>`).join("");
   return `<div class="histpanel"><b style="color:${ax[1]}">${ax[0]}</b> <span class="note">平均 ${f1(avg)}</span><div class="hist">${bars}</div><div class="histaxis"><span>0</span><span>50</span><span>100</span></div></div>`;}).join("");
- /* 10. 部隊ごとの平均総合（生存人物のみ・2名以上） */
+ /* 5. 部隊ごとの平均総合（生存人物のみ・2名以上） */
  const unitGroups={};
  all.filter(r=>!r.dead).forEach(r=>{const g=unitGroup(unitAt(r.c,v));(unitGroups[g]=unitGroups[g]||[]).push(r);});
  const unitRows=Object.entries(unitGroups).filter(([,rs])=>rs.length>=2)
@@ -799,9 +762,6 @@ function renderStats(){const v=read();const vis=visibleChars();
  +card("武力 × 知力の分布",`登場済み${all.length}名の散布図。右上ほど武力と知力を兼ね、右下は知力型、左上は武力型です。色は国を表します。`,scatter)
  +card("若手将軍の成長",`若手将軍の総合値（400点満点）の編ごとの推移です。登場前の人物は表示されません。`,growth)
  +card("編ごとの最強",`各編で総合値が最も高かった人物です。回想・言及のみの故人は除いています。行をタップで人物詳細が開きます。`,strongest)
- +card("編ごとの戦死者数",`登録人物のうち、その編で亡くなった人数です。回想・言及のみの故人は除いています。`,deathChart)
- +card("国ごとの生存率",`登場済み人物のうち、読了時点で生存している割合です。濃い色が生存、薄い色が故人です。`,survival)
- +card("将軍以上の到達人数",`肩書に「将軍・大将」を含む人物の数です。棒はその編の終わり時点で現役の人数、線は累計の到達人数です。`,genChart)
  +card("軸ごとの平均と分布",`武力・知力・指揮力・経験値の平均と、10点刻みの人数分布です。`, `<div class="statgrid">${axisStats}</div>`)
  +card("部隊ごとの平均総合",`読了時点で生存し、その部隊に所属する2名以上の部隊の平均総合値です。`,unitRows||'<p class="note">対象の部隊がありません。</p>');
 }
