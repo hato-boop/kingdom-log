@@ -156,6 +156,26 @@ body.sheetopen{overflow:hidden}
 .histbar em{font-style:normal;font-size:9.5px;color:#6b5844;line-height:1.3;min-height:12px}
 .histaxis{display:flex;justify-content:space-between;font-size:10px;color:#6b5844}
 @media(max-width:430px){.hrow{grid-template-columns:70px 1fr 104px}.statrow{grid-template-columns:96px 1fr 96px}}
+.stackgroup{padding:8px 0;border-bottom:1px solid #e3d3ae}.stackgroup:last-of-type{border-bottom:0}
+.stackhead{display:flex;gap:7px;align-items:baseline;flex-wrap:wrap;margin-bottom:5px}.stackhead .dot{display:inline-block;width:10px;height:10px;border-radius:50%}
+.stackrow{display:grid;grid-template-columns:58px 1fr 42px;gap:7px;align-items:center;margin:4px 0;font-size:12px}
+.stackrow.dim{opacity:.42}.stacklbl{color:#54432e;text-align:right}.stackn{font-weight:700;color:#7a1216}
+.stackbar{display:flex;height:22px;border:1px solid #c9ae7c;border-radius:5px;overflow:hidden;background:#efe3c8}
+.stackbar.empty{align-items:center;padding-left:8px;color:#6b5844;font-size:11px}
+.stackseg{border:0;border-right:1px solid rgba(255,250,240,.75);color:#fff;font:inherit;font-size:11px;font-weight:700;cursor:pointer;min-width:0;padding:0}
+.stackseg:last-child{border-right:0}
+.statnames{display:flex;flex-wrap:wrap;gap:7px;margin-top:6px}
+.statnamechip{min-height:44px;line-height:1.9}
+.statnameval{display:block;font-size:10.5px;color:#6b5844;line-height:1.3}
+.groupstat{padding:9px 0;border-bottom:1px solid #e3d3ae}.groupstat:last-of-type{border-bottom:0}
+.groupstat-head{display:flex;justify-content:space-between;gap:10px;width:100%;min-height:44px;align-items:center;background:none;border:0;font:inherit;font-size:15px;cursor:pointer;color:inherit;text-align:left;padding:2px}
+.minibar2{display:grid;grid-template-columns:64px 1fr 92px;gap:8px;align-items:center;font-size:12px;color:#54432e;margin:3px 0}
+.minibar2 .track{height:9px;background:#e8dcc0;border-radius:4px;overflow:hidden}.minibar2 .track i{display:block;height:100%}
+.minibarval{font-weight:700;color:#7a1216;text-align:right}
+.histbar{border:0;background:none;font:inherit;cursor:pointer;padding:0}
+.statbtnrow{width:100%;background:none;border:0;border-bottom:1px solid #e3d3ae;font:inherit;cursor:pointer;color:inherit;text-align:left;min-height:44px}
+@media(max-width:430px){.stackrow{grid-template-columns:52px 1fr 38px}.minibar2{grid-template-columns:58px 1fr 84px}}
+
 </style></head><body>
 <header><h1>KINGDOM <span class="gold">LOG</span></h1>
 <div class="sub">漫画『キングダム』考察・振り返り — 戦国七雄人物録</div>
@@ -375,8 +395,8 @@ const BATTLES=[["王都奪還戦", 1, 5, ["shin", "ei", "yotan", "heki", "shobun
 const HISTORY=[["嬴政の即位と親政", 5, "史実：嬴政は13歳で秦王に即位し、22歳で冠礼を挙げて親政を始めたとされる。作中：成蟜の反乱を経て王としての道を歩み始める姿が描かれる。", "人物", "えいせい しんおう かんれい しんせい"], ["呂不韋と「奇貨居くべし」", 8, "史実：商人の呂不韋は、趙で人質だった秦の公子・子楚を見て「奇貨居くべし（珍しい品物だ、買い置くべきだ）」と投資し、やがて宰相となったとされる。作中：呂不韋派として嬴政と対立する権力者として描かれる。", "人物", "りょふい しかおくべし しそ しょうにん"], ["商鞅の変法と秦の強さ", 9, "史実：秦の孝公に仕えた商鞅は、軍功による爵位や県制、農戦の重視などの改革を行い、秦を強国へ押し上げたとされる。作中：秦軍の強さや制度の背景として、法と軍功の国という秦像につながる。", "制度・思想", "しょうおう へんぽう ほうか ぐんこう"], ["王騎と王齮", 8, "史実：王騎のモデルは『史記』に名が見える将軍・王齮とされる（王齕と同一人物とする説もある）。記録はわずかで、人物像はほぼ創作。作中：六大将軍の「怪鳥」として信に矛を託す。", "人物", "おうき おうぎ おうこつ ろくだいしょうぐん"], ["白起と長平の戦い", 11, "史実：前260年、秦の白起は長平で趙軍を包囲して大破し、降伏した兵数十万人を坑殺したと『史記』は伝える（人数には誇張の指摘もある）。作中：万極らの怨念や、戦争の惨さの象徴として語られる。", "戦い", "はくき ちょうへい こうさつ ちょうかつ"], ["李牧と匈奴", 16, "史実：李牧は趙の北辺で、数年かけて兵を鍛え、油断した匈奴を誘い込んで騎兵10万余りを討ち取ったとされる。作中：すでに匈奴を退けた英雄として登場し、知略の底知れなさが強調される。", "戦い", "りぼく きょうど ほくへん がんもん"], ["龐煖は史実にいない", 16, "史実：龐煖の名は『史記』になく、ほぼ作中の創作とされる。作中：「武神」を名乗り、王騎・麃公・信の前に立ちはだかる存在として描かれる。", "人物", "ほうけん ぶしん そうさく"], ["廉頗・藺相如と完璧帰趙", 24, "史実：藺相如は秦に渡した和氏の璧を取り戻す「完璧帰趙」や澠池の会で知られ、廉頗とは「刎頸の交わり」を結んだとされる。作中：二人は旧三大天とされるが、「三大天」は作中の設定で『史記』にこの称号はない。", "人物", "れんぱ りんしょうじょ かんぺききちょう ふんけい さんだいてん"], ["趙奢と閼与の戦い", 24, "史実：趙奢は趙の名将で、閼与の戦いで秦軍を破ったとされる。子の趙括は長平で敗れた。作中：旧三大天の一人として名が挙がる。", "戦い", "ちょうしゃ あつよ ちょうかつ さんだいてん"], ["合従と連衡", 25, "史実：六国が組んで秦に対抗する合従、秦と結んで他国を攻める連衡は、戦国時代の外交の軸だった。作中：合従軍が函谷関へ迫る大戦として描かれる。", "国・外交", "がっしょう れんこう がいこう"], ["蘇秦・張儀と縦横家", 25, "史実：蘇秦は合従、張儀は連衡を説いた縦横家として知られる（年代や事績には後世の粉飾の指摘もある）。作中：外交戦の背景として、言葉で国を動かす策士像につながる。", "国・外交", "そしん ちょうぎ じゅうおうか"], ["春申君と戦国四君", 25, "史実：楚の春申君は、斉の孟嘗君・趙の平原君・魏の信陵君と並ぶ「戦国四君」の一人とされる。作中：合従軍の総司令として登場する。", "人物", "しゅんしんくん せんごくしくん もうしょうくん へいげんくん しんりょうくん"], ["嫪毐の乱", 40, "史実：太后の寵愛を受けた嫪毐は長信侯となり、やがて反乱を起こして処刑されたとされる。作中：「毐国」を名乗る反乱として大きく描かれ、呂不韋失脚のきっかけになる。", "戦い", "ろうあい あいこく たいこう"], ["摎と六大将軍", 40, "史実：摎は『史記』に名が見える秦の将軍で、韓を攻めた記録などがある。作中：旧六大将軍の一人で、王騎の婚約者として悲劇的に描かれる（人物像は創作が大きい）。", "人物", "きょう ろくだいしょうぐん おうき"], ["郭開と趙の宮廷", 59, "史実：郭開は趙の宰相で、廉頗の復帰を妨げたとされるなど、宮廷の権力者として知られる。作中：李牧と対立する邯鄲の宰相として描かれる。", "人物", "かくかい さいしょう かんたん"], ["李信（信）の史実", 59, "史実：李信は秦の将軍で、燕や斉の攻略に参加したとされる。作中：下僕出身から将軍へ駆け上がる主人公・信として描かれ、生い立ちや飛信隊は創作が大きい。", "人物", "りしん しん ひしんたい"], ["楊端和・羌瘣の史実", 59, "史実：楊端和と羌瘣（羌廆とも）は、いずれも『史記』に名が見える秦の将軍とされる。作中：楊端和は山界の死王、羌瘣は蚩尤の剣士として描かれ、人物像は大きく膨らませてある。", "人物", "ようたんわ きょうかい きょうかい しゆう"], ["呂不韋の失脚", 60, "史実：呂不韋は嫪毐の乱を機に失脚し、後に自害したとされる。作中：自害は影武者による偽装と描かれ、呂不韋は表舞台を去る。", "人物", "りょふい しっきゃく じがい"], ["桓騎と史実の桓齮", 69, "史実：桓齮（桓騎）は秦の将軍として『史記』に名が見え、趙を攻めた記録がある。作中：残虐な戦術で知られる六大将軍の一人として描かれ、人物像は創作が大きい。", "人物", "かんき かんぎ ろくだいしょうぐん"], ["李斯と法家", 69, "史実：李斯は荀子に学び、秦に仕えて法家思想に基づく政治を進めた文官とされる。作中：昌平君のもとで働く策士として描かれる。", "制度・思想", "りし ほうか じゅんし"], ["韓非子と『韓非子』", 70, "史実：韓非は韓の公子で、法家の思想をまとめた『韓非子』を著したとされる。秦に使者として赴き、獄中で死んだと伝わる。作中：韓攻略に先立つ思想の対話として描かれる。", "制度・思想", "かんぴし かんぴ ほうか"], ["韓の滅亡（史実）", 77, "史実：韓は六国で最初に秦に滅ぼされた（前230年）。作中：77巻で新鄭が無血開城し、韓が滅亡した。", "国・外交", "かん めつぼう しんてい"], ["騰と内史騰", 77, "史実：内史騰は秦の将軍で、韓を滅ぼして潁川郡を置いたとされる。作中：騰が六大将軍を辞して新鄭の統治に回る形で描かれる。", "人物", "とう ないしとう しんてい"], ["始皇帝と中華統一（史実）", 999, "史実：嬴政は六国を滅ぼして中華を統一し、始皇帝を名乗ったとされる。作中：81巻時点で統一は未到達のため封印。", "統一後", "しこうてい ちゅうかとういつ"], ["李牧の最期（史実）", 999, "史実：李牧は趙王に疑われて処刑されたとされる。作中：81巻時点で未到達のため封印。", "人物", "りぼく さいご しょけい"], ["趙の滅亡（史実）", 999, "史実：趙は李牧の死後に秦に滅ぼされたとされる。作中：81巻時点で未到達のため封印。", "国・外交", "ちょう めつぼう かんたん"], ["楚の項燕（史実）", 999, "史実：楚の名将・項燕は、後の項羽の祖父とされる。作中：楚戦に到達するまで封印。", "人物", "こうえん こうう そ"], ["王翦の楚攻略と李信の20万（史実）", 999, "史実：楚攻略では、李信の20万の軍が敗れ、王翦が60万の大軍で楚を滅ぼしたとされる。作中：楚戦に到達するまで封印。", "戦い", "おうせん りしん そ こうりゃく"], ["燕太子丹と荊軻（史実）", 999, "史実：燕の太子丹は刺客・荊軻を秦王政のもとへ送り、暗殺を図ったが失敗したとされる。作中：燕戦に到達するまで封印。", "戦い", "えんたいしたん けいか しかく"], ["蒙恬と万里の長城（史実）", 999, "史実：蒙恬は統一後の北方防衛と長城建設で知られる。作中：81巻時点で未到達のため封印。", "統一後", "もうてん ばんりのちょうじょう きょうど"], ["文字・度量衡の統一（史実）", 999, "史実：統一後の秦は、文字や度量衡、車幅などをそろえる政策を進めたとされる。作中：81巻時点で未到達のため封印。", "統一後", "もじ どりょうこう とういつ"], ["焚書坑儒（史実）", 999, "史実：秦は書物を焼き、儒者を処刑したとされる焚書坑儒で知られる（規模や実態には議論がある）。作中：81巻時点で未到達のため封印。", "統一後", "ふんしょこうじゅ じゅきょう"], ["趙高と胡亥（史実）", 999, "史実：始皇帝の死後、趙高と胡亥が後継をめぐって権力を握り、秦の混乱を招いたとされる。作中：81巻時点で未到達のため封印。", "統一後", "ちょうこう こがい こうけい"], ["陳勝・呉広の乱（史実）", 999, "史実：秦末に陳勝と呉広が反乱を起こし、各地の蜂起の口火となったとされる。作中：81巻時点で未到達のため封印。", "統一後", "ちんしょう ごこう はんらん"], ["項羽と劉邦（史実）", 999, "史実：秦の滅亡後、項羽と劉邦が天下を争い、劉邦が漢を建てたとされる。作中：81巻時点で未到達のため封印。", "統一後", "こうう りゅうほう かん"]];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
-let store={read:40,tab:"chars",state:"全",q:"",titleFilter:"all",unitFilter:"all",typeFilter:"all",arc:"a4",pa:"shin",pb:"riboku",powerMode:"arc",powerDead:"include",powerQ:"",powerState:"全",powerLimit:50,powerAxis:"total",histQ:"",histCat:"all",memos:{},general:"",images:{}};
-function sanitizeStore(s){const d={read:40,tab:"chars",state:"全",q:"",titleFilter:"all",unitFilter:"all",typeFilter:"all",arc:"a4",pa:"shin",pb:"riboku",powerMode:"arc",powerDead:"include",powerQ:"",powerState:"全",powerLimit:50,powerAxis:"total",histQ:"",histCat:"all",memos:{},general:"",images:{}};
+let store={read:40,tab:"chars",state:"全",q:"",titleFilter:"all",unitFilter:"all",typeFilter:"all",arc:"a4",pa:"shin",pb:"riboku",powerMode:"arc",powerDead:"include",powerQ:"",powerState:"全",powerLimit:50,powerAxis:"total",histQ:"",histCat:"all",statScope:"all",statTitleAxis:"0",statTypeMode:"type",memos:{},general:"",images:{}};
+function sanitizeStore(s){const d={read:40,tab:"chars",state:"全",q:"",titleFilter:"all",unitFilter:"all",typeFilter:"all",arc:"a4",pa:"shin",pb:"riboku",powerMode:"arc",powerDead:"include",powerQ:"",powerState:"全",powerLimit:50,powerAxis:"total",histQ:"",histCat:"all",statScope:"all",statTitleAxis:"0",statTypeMode:"type",memos:{},general:"",images:{}};
  if(!s||typeof s!=="object"||Array.isArray(s))return d;
  const str=(k)=>typeof s[k]==="string"?s[k]:d[k];
  const obj=(k)=>s[k]&&typeof s[k]==="object"&&!Array.isArray(s[k])?Object.fromEntries(Object.entries(s[k]).filter(([,v])=>typeof v==="string")):d[k];
@@ -384,6 +404,7 @@ function sanitizeStore(s){const d={read:40,tab:"chars",state:"全",q:"",titleFil
  state:str("state"),q:str("q"),titleFilter:str("titleFilter"),unitFilter:str("unitFilter"),typeFilter:str("typeFilter"),arc:str("arc"),pa:str("pa"),pb:str("pb"),
  powerMode:s.powerMode==="all"?"all":"arc",powerDead:s.powerDead==="alive"?"alive":"include",powerQ:str("powerQ"),powerState:str("powerState"),powerLimit:Math.min(500,Math.max(10,parseInt(s.powerLimit,10)||50)),powerAxis:["total","0","1","2","3"].includes(String(s.powerAxis))?String(s.powerAxis):"total",
  histQ:str("histQ"),histCat:["all","人物","戦い","国・外交","制度・思想","統一後"].includes(s.histCat)?s.histCat:"all",
+ statScope:s.statScope==="alive"?"alive":"all",statTitleAxis:s.statTitleAxis==="1"?"1":"0",statTypeMode:s.statTypeMode==="weapon"?"weapon":"type",
  memos:obj("memos"),general:str("general"),images:obj("images")};}
 try{store=sanitizeStore(JSON.parse(localStorage.getItem("kingdomlog:v1")||"null"));}catch(e){store=sanitizeStore(null);}
 let saveWarned=false;
@@ -694,13 +715,22 @@ function renderMemo(){return `<h2>マイメモ</h2><div class="panel"><label>全
  <div class="rowbtns"><button class="btn" id="exportBtn">データを書き出す（JSON）</button>
  <label class="btn sub" style="display:inline-flex;align-items:center">読み込む<input type="file" id="importFile" accept="application/json" hidden></label></div>
  <div class="savedmsg" id="savedMsg" aria-live="polite"></div><p class="note">読了ライン・マイメモ・差し込み画像をJSONで保存／復元できます。メモは入力すると自動で保存されます。</p></div>`;}
-/* 統計タブ: すべて読了ライン時点で登場済みの人物だけを数える。数値は強さタブと同じ考察値。 */
+/* 統計タブ: すべて読了ライン時点で登場済みの人物だけを数える。数値は強さタブと同じ考察値。
+   マッピング: CHARS(state/debut/death/weapon/weaponHist/unitHist) / POWER(4軸) / TITLES(cat,members) / CHAR_TYPE / STATES(国色) */
+let STAT_TIPS={};
 function renderStats(){const v=read();const vis=visibleChars();
- const all=POWER.map(p=>powerAll(p)).filter(Boolean);
+ const scope=store.statScope==="alive"?"alive":"all";
+ const allAll=POWER.map(p=>powerAll(p)).filter(Boolean);
+ const all=scope==="alive"?allAll.filter(r=>aliveAt(r.c,v)):allAll;
  const arcs=ARCS.filter(a=>a.from<=v);
  const short=["王都","蛇甘・馬陽","山陽","合従軍","黒羊","鄴","宜安","番吾","韓攻略","趙完全"];
  const card=(t,d,body)=>`<div class="panel"><h3 class="stattitle">${t}</h3><p class="note" style="margin:2px 0 8px">${d}</p>${body}</div>`;
  const f1=x=>Math.round(x*10)/10;
+ const avg=rs=>rs.length?rs.reduce((a,b)=>a+b,0)/rs.length:0;
+ STAT_TIPS={};let tipSeq=0;
+ const tip=(title,body)=>{const id="t"+(++tipSeq);STAT_TIPS[id]=[title,body];return id;};
+ const nameList=rs=>rs.length?`<div class="statnames">${rs.map(r=>`<button class="chip statnamechip" data-char="${r.c.id}">${nameRuby(r.c,v)}<span class="statnameval">武${r.axes[0]} 知${r.axes[1]} 総${r.total}</span></button>`).join("")}</div>`:'<p class="note">該当する人物がいません。</p>';
+ const scopeChips=`<div class="chips" aria-label="統計の対象切り替え">${[["all","全員（故人含む）"],["alive","現役のみ（読了ライン時点で生存）"]].map(x=>`<button class="chip ${scope===x[0]?"on":""}" data-statscope="${x[0]}" aria-pressed="${scope===x[0]}">${x[1]}</button>`).join("")}</div>`;
  /* 1. 武力×知力 散布図 */
  const scatter=(()=>{const W=360,H=300,L=40,R=350,T=14,B=262;
   const X=val=>L+(R-L)*val/100,Y=val=>B-(B-T)*val/100;
@@ -710,7 +740,7 @@ function renderStats(){const v=read();const vis=visibleChars();
   s+=`<text x="${(L+R)/2}" y="${H-2}" text-anchor="middle" font-size="11" fill="#3a2a18">知力 →</text>`
    +`<text x="12" y="${(T+B)/2}" text-anchor="middle" font-size="11" fill="#3a2a18" transform="rotate(-90 12 ${(T+B)/2})">武力 →</text>`;
   for(const r of all){const st=STATES[r.c.state]||STATES["他"];
-   s+=`<circle cx="${X(r.axes[1]).toFixed(1)}" cy="${Y(r.axes[0]).toFixed(1)}" r="3.4" fill="${st.c}" fill-opacity=".72" stroke="#fffaf0" stroke-width=".7"><title>${esc(nameAt(r.c,v))} 武力${r.axes[0]} 知力${r.axes[1]}</title></circle>`;}
+   s+=`<circle cx="${X(r.axes[1]).toFixed(1)}" cy="${Y(r.axes[0]).toFixed(1)}" r="4" fill="${st.c}" fill-opacity=".72" stroke="#fffaf0" stroke-width=".7" data-char="${r.c.id}" style="cursor:pointer"><title>${esc(nameAt(r.c,v))} 武力${r.axes[0]} 知力${r.axes[1]}（タップで詳細）</title></circle>`;}
   const cand=[...all].sort((a,b)=>b.total-a.total).slice(0,16);
   for(const i of [0,1]){const m=[...all].sort((a,b)=>b.axes[i]-a.axes[i])[0];if(m&&!cand.includes(m))cand.push(m);}
   const placed=[];
@@ -721,11 +751,123 @@ function renderStats(){const v=read();const vis=visibleChars();
   s+="</svg>";
   const legend=`<div class="statlegend">${Object.keys(STATES).map(k=>`<span><i style="background:${STATES[k].c}"></i>${k==="他"?"その他":k}</span>`).join("")}</div>`;
   return s+legend;})();
- /* 2. 若手将軍の成長折れ線 */
+ /* 2. 国別・戦力の厚みと消耗度（武力の層別100%積み上げ横棒：累計と現役を並べる） */
+ const countryCard=(()=>{const tiers=[[95,100,"95以上","#7a1216"],[90,94,"90〜94","#c0392b"],[85,89,"85〜89","#d9a441"],[0,84,"84以下","#cbb98f"]];
+  const order=["秦","趙","魏","楚","韓","斉","燕","他"];
+  const bar=(rs,label,dim,state)=>{if(!rs.length)return `<div class="stackrow${dim?" dim":""}"><span class="stacklbl">${label}</span><span class="stackbar empty">対象なし</span><span class="stackn">0名</span></div>`;
+   const segs=tiers.map(t=>{const members=rs.filter(r=>r.axes[0]>=t[0]&&r.axes[0]<=t[1]).sort((a,b)=>b.axes[0]-a.axes[0]);
+    if(!members.length)return "";
+    const w=members.length/rs.length*100;
+    const id=tip(`${state==="他"?"その他":state}・${label} 武力${t[2]}（${members.length}名）`,nameList(members));
+    return `<button class="stackseg" data-stattip="${id}" style="width:${w.toFixed(1)}%;background:${t[3]}" aria-label="${esc(state)} ${label} 武力${t[2]} ${members.length}名">${w>=11?members.length:""}</button>`;}).join("");
+   return `<div class="stackrow${dim?" dim":""}"><span class="stacklbl">${label}</span><span class="stackbar">${segs}</span><span class="stackn">${rs.length}名</span></div>`;};
+  const rows=order.map(st=>{const cum=allAll.filter(r=>r.c.state===st);if(!cum.length)return "";
+   const act=cum.filter(r=>aliveAt(r.c,v));
+   const eliteCum=cum.filter(r=>r.axes[0]>=90).length,eliteAct=act.filter(r=>r.axes[0]>=90).length;
+   return `<div class="stackgroup"><div class="stackhead"><span class="dot" style="background:${STATES[st].c}"></span><b>${st==="他"?"その他":st}</b><span class="note">累計${cum.length}名 → 現役${act.length}名（精鋭・武力90以上 ${eliteCum}→${eliteAct}名）</span></div>`
+    +bar(act,"現役のみ",scope!=="alive",st)+bar(cum,"累計",scope==="alive",st)+`</div>`;}).join("");
+  const legend=`<div class="statlegend">${tiers.map(t=>`<span><i style="background:${t[3]}"></i>武力${t[2]}</span>`).join("")}</div>`;
+  return rows+legend;})();
+ /* 3. 精鋭（武力90以上）の世代交代推移（第1巻〜読了ライン） */
+ const eliteCard=(()=>{const order=["秦","趙","魏","楚","韓","斉","燕","他"];
+  const axesAtVol=(p,vol)=>{const c=BYID[p[0]];if(!c||c.debut>vol)return null;
+   const ai=ARCS.findIndex(a=>vol>=a.from&&vol<=a.to);if(ai<0)return null;
+   if(p[4]!=null&&ai>p[4])return null;if(p[5]!=null&&ai<p[5])return null;
+   const firstArc=Math.max(p[5]||0,ARCS.findIndex(a=>c.debut<=a.to));
+   const lastArc=c.death?ARCS.findIndex(a=>c.death<=a.to):ARCS.length-1;
+   const span=Math.max(1,(p[4]!=null?p[4]:lastArc)-firstArc);
+   const t=Math.min(1,Math.max(0,(ai-firstArc)/span));
+   const axes=p[1].map((a,i)=>Math.round(a+(p[2][i]-a)*t));
+   const wu=POWER_WU[p[0]];if(wu&&wu[ai]!=null)axes[0]=wu[ai];
+   return axes;};
+  const eliteAt=(vol,st)=>POWER.map(p=>{const c=BYID[p[0]];if(!c||c.state!==st||!aliveAt(c,vol))return null;
+   const axes=axesAtVol(p,vol);if(!axes||axes[0]<90)return null;
+   return {c,axes,total:axes.reduce((x,y)=>x+y,0)};}).filter(Boolean);
+  const series=order.map(st=>{const pts=[];for(let vol=1;vol<=v;vol++)pts.push(eliteAt(vol,st).length);
+   return {st,pts,max:Math.max(0,...pts)};}).filter(s=>s.max>0);
+  const cumPts=[];for(let vol=1;vol<=v;vol++)cumPts.push(POWER.filter(p=>{const c=BYID[p[0]];if(!c||c.debut>vol)return false;
+   const axes=axesAtVol(p,vol);return axes&&axes[0]>=90;}).length);
+  const ymax=Math.max(2,...series.flatMap(s=>s.pts),scope==="all"?Math.max(0,...cumPts):0);
+  const W=360,H=252,L=34,R=344,T=16,B=214;
+  const X=vol=>v<=1?(L+R)/2:L+(R-L)*(vol-1)/Math.max(1,v-1),Y=n=>B-(B-T)*n/ymax;
+  let s=`<svg class="statsvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="精鋭人数の推移">`;
+  for(let g=0;g<=ymax;g+=Math.max(1,Math.ceil(ymax/5))){s+=`<line x1="${L}" y1="${Y(g).toFixed(1)}" x2="${R}" y2="${Y(g).toFixed(1)}" stroke="#e0cfa5"/><text x="${L-5}" y="${(Y(g)+3).toFixed(1)}" text-anchor="end" font-size="10" fill="#6b5844">${g}</text>`;}
+  const ticks=[...new Set([1,10,20,30,40,50,60,70,80,v].filter(x=>x<=v))];
+  for(const t of ticks)s+=`<text x="${X(t).toFixed(1)}" y="${B+16}" text-anchor="middle" font-size="10" fill="#6b5844">${t}巻</text>`;
+  s+=`<text x="${(L+R)/2}" y="${H-4}" text-anchor="middle" font-size="11" fill="#3a2a18">巻数（読了ラインまで）→</text>`;
+  if(scope==="all"&&v>1){s+=`<polyline points="${cumPts.map((n,i)=>`${X(i+1).toFixed(1)},${Y(n).toFixed(1)}`).join(" ")}" fill="none" stroke="#8a7a5c" stroke-width="1.6" stroke-dasharray="5 4"><title>累計精鋭（故人含む）</title></polyline>`;}
+  for(const sr of series){const col=STATES[sr.st].c;
+   if(v>1)s+=`<polyline points="${sr.pts.map((n,i)=>`${X(i+1).toFixed(1)},${Y(n).toFixed(1)}`).join(" ")}" fill="none" stroke="${col}" stroke-width="2.2"/>`;
+   sr.pts.forEach((n,i)=>{const vol=i+1;if(vol!==1&&vol!==v&&vol%5!==0)return;
+    const members=eliteAt(vol,sr.st).sort((a,b)=>b.axes[0]-a.axes[0]);
+    const id=tip(`第${vol}巻 ${sr.st==="他"?"その他":sr.st}の精鋭（武力90以上・生存）${n}名`,nameList(members));
+    s+=`<circle cx="${X(vol).toFixed(1)}" cy="${Y(n).toFixed(1)}" r="5" fill="${col}" stroke="#fffaf0" stroke-width="1" data-stattip="${id}" style="cursor:pointer"><title>第${vol}巻 ${sr.st} ${n}名</title></circle>`;});
+   const last=sr.pts[sr.pts.length-1]||0;
+   s+=`<text x="${Math.min(R-2,X(v)+4).toFixed(1)}" y="${(Y(last)-6).toFixed(1)}" text-anchor="end" font-size="10.5" font-weight="700" fill="${col}" stroke="#f3ead8" stroke-width="2.5" paint-order="stroke">${sr.st==="他"?"他":sr.st}${last}</text>`;}
+  s+="</svg>";
+  const legend=`<div class="statlegend">${series.map(sr=>`<span><i style="background:${STATES[sr.st].c}"></i>${sr.st==="他"?"その他":sr.st}</span>`).join("")}${scope==="all"?'<span><i style="background:#8a7a5c"></i>累計精鋭（故人含む・全国家）</span>':""}</div>`;
+  return s+legend;})();
+ /* 4. 称号別の実力レンジ比較 */
+ const titleAxis=store.statTitleAxis==="1"?1:0;
+ const titleCard=(()=>{const catOf=c=>{let cat="none";
+   for(const g of TITLES){if(g.cat!=="major"&&g.cat!=="state")continue;
+    for(const m of g.members){if(m[2]>v)continue;
+     if(m[0]===c.id||m[0]===c.name||c.nameHist.some(h=>h[1]===m[0])){if(g.cat==="major")return "major";cat="state";}}}
+   return cat;};
+  const cats=[["major","六大将軍・三大天・火龍","#7a1216"],["state","各国大将軍級","#2456a6"],["none","称号なし","#8a5a2b"]];
+  const W=360,L=34,R=348,rowH=54,T=8,H=T+rowH*cats.length+26;
+  const X=val=>L+(R-L)*val/100;
+  let s=`<div class="chips" aria-label="称号レンジの軸">${[["0","武力"],["1","知力"]].map(x=>`<button class="chip ${String(titleAxis)===x[0]?"on":""}" data-stattitleaxis="${x[0]}" aria-pressed="${String(titleAxis)===x[0]}">${x[1]}で比較</button>`).join("")}</div>`;
+  s+=`<svg class="statsvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="称号別の${AXES[titleAxis][0]}分布">`;
+  for(const g of [0,25,50,75,100])s+=`<line x1="${X(g)}" y1="${T}" x2="${X(g)}" y2="${H-24}" stroke="#e0cfa5"/><text x="${X(g)}" y="${H-8}" text-anchor="middle" font-size="10" fill="#6b5844">${g}</text>`;
+  const summaries=[];
+  cats.forEach((cat,ci)=>{const rs=all.filter(r=>catOf(r.c)===cat[0]).sort((a,b)=>a.axes[titleAxis]-b.axes[titleAxis]);
+   const y=T+ci*rowH+22;
+   s+=`<text x="${L}" y="${y-12}" font-size="12" font-weight="700" fill="${cat[2]}">${cat[1]}（${rs.length}名）</text>`;
+   if(!rs.length){s+=`<text x="${L}" y="${y+8}" font-size="11" fill="#6b5844">対象なし</text>`;return;}
+   const vals=rs.map(r=>r.axes[titleAxis]),mn=Math.min(...vals),mx=Math.max(...vals),av=avg(vals);
+   summaries.push({cat,rs,mn,mx,av});
+   s+=`<line x1="${X(mn).toFixed(1)}" y1="${y}" x2="${X(mx).toFixed(1)}" y2="${y}" stroke="${cat[2]}" stroke-width="7" stroke-opacity=".28" stroke-linecap="round"/>`
+    +`<line x1="${X(av).toFixed(1)}" y1="${y-10}" x2="${X(av).toFixed(1)}" y2="${y+10}" stroke="${cat[2]}" stroke-width="2.4"/>`
+    +`<text x="${R}" y="${y-12}" text-anchor="end" font-size="10.5" fill="#54432e">最小${mn} 平均${f1(av)} 最大${mx}</text>`;
+   rs.forEach((r,i)=>{const jitter=((i*37)%5-2)*3.2;
+    s+=`<circle cx="${X(r.axes[titleAxis]).toFixed(1)}" cy="${(y+jitter).toFixed(1)}" r="4.2" fill="${cat[2]}" fill-opacity=".78" stroke="#fffaf0" stroke-width=".8" data-char="${r.c.id}" style="cursor:pointer"><title>${esc(nameAt(r.c,v))} ${AXES[titleAxis][0]}${r.axes[titleAxis]}（タップで詳細）</title></circle>`;});});
+  s+="</svg>";
+  const noneTop=(summaries.find(x=>x.cat[0]==="none")||{rs:[]}).rs.slice().sort((a,b)=>b.axes[titleAxis]-a.axes[titleAxis]).slice(0,5);
+  if(noneTop.length)s+=`<p class="note" style="margin:4px 0 2px">称号なしの上位（${AXES[titleAxis][0]}順）：</p><div class="statnames">${noneTop.map(r=>`<button class="chip statnamechip" data-char="${r.c.id}">${nameRuby(r.c,v)}<span class="statnameval">${AXES[titleAxis][0]}${r.axes[titleAxis]}</span></button>`).join("")}</div>`;
+  return s;})();
+ /* 5. 型×武器の能力傾向と生存率 */
+ const typeMode=store.statTypeMode==="weapon"?"weapon":"type";
+ const typeCard=(()=>{const weaponGroup=c=>{const w=weaponAt(c,v)||"";
+   if(/弓|吹き矢/.test(w))return "弓";if(/矛/.test(w))return "矛";if(/槍/.test(w))return "槍";
+   if(/斧/.test(w))return "斧";if(/剣/.test(w))return "剣";if(/盾/.test(w))return "盾";
+   if(/棍棒|槌/.test(w))return "棍棒・槌";return "その他・非武器";};
+  let groups=[];
+  if(typeMode==="type"){groups=["instinct","strategy","versatile","other"].map(t=>({key:t,label:TYPE_INFO[t][0],
+    rs:all.filter(r=>typeOf(r.c)[0]===t),allRs:allAll.filter(r=>typeOf(r.c)[0]===t)}));}
+  else{const map={};all.forEach(r=>{const g=weaponGroup(r.c);(map[g]=map[g]||[]).push(r);});
+   const mapAll={};allAll.forEach(r=>{const g=weaponGroup(r.c);(mapAll[g]=mapAll[g]||[]).push(r);});
+   groups=Object.entries(map).map(([g,rs])=>({key:g,label:g,rs,allRs:mapAll[g]||[]}))
+    .filter(g=>g.allRs.length>=3).sort((a,b)=>b.allRs.length-a.allRs.length).slice(0,8);}
+  groups=groups.filter(g=>g.allRs.length);
+  const barRow=(label,val,max,color,suffix)=>`<div class="minibar2"><span>${label}</span><span class="track"><i style="width:${max?Math.min(100,val/max*100):0}%;background:${color}"></i></span><span class="minibarval">${suffix}</span></div>`;
+  const body=groups.map(g=>{const wu=avg(g.rs.map(r=>r.axes[0]).filter(Number.isFinite));
+   const chi=avg(g.rs.map(r=>r.axes[1]).filter(Number.isFinite));
+   const aliveN=g.allRs.filter(r=>aliveAt(r.c,v)).length;
+   const rate=g.allRs.length?aliveN/g.allRs.length*100:0;
+   const id=tip(`${g.label}（対象${g.rs.length}名／登場${g.allRs.length}名）`,nameList([...g.rs].sort((a,b)=>b.total-a.total)));
+   return `<div class="groupstat"><button class="groupstat-head" data-stattip="${id}"><b>${esc(g.label)}</b><span class="note">${g.rs.length}名（登場${g.allRs.length}名）</span></button>`
+    +barRow("平均武力",wu,100,"#a31621",f1(wu))+barRow("平均知力",chi,100,"#2456a6",f1(chi))
+    +barRow("生存率",rate,100,"#2e7d4f",`${f1(rate)}%（${aliveN}/${g.allRs.length}）`)+`</div>`;}).join("");
+  return `<div class="chips" aria-label="型と武器の切り替え">${[["type","型で比較"],["weapon","武器で比較"]].map(x=>`<button class="chip ${typeMode===x[0]?"on":""}" data-stattype="${x[0]}" aria-pressed="${typeMode===x[0]}">${x[1]}</button>`).join("")}</div>`
+   +(body||'<p class="note">対象がありません。</p>')
+   +`<p class="note">平均は「${scope==="alive"?"現役のみ":"全員"}」で計算し、生存率は故人を含む登場人数を分母にしています。武器は読了時点の武器・得意技から大まかに分類し、登場3名以上の上位を表示します。</p>`;})();
+ /* 6. 若手将軍の成長折れ線 */
  const growth=(()=>{const series=[["shin","#a31621"],["moten","#2456a6"],["ouhon","#2e7d4f"],["kyo","#8a5a2b"]]
    .map(([id,col])=>{const p=POWER.find(x=>x[0]===id);
     const pts=arcs.map((a,i)=>{const d=powerAt(p,i);return d?{i,total:d.total}:null;}).filter(Boolean);
-    return {id,col,pts,name:nameAt(BYID[id],v)};}).filter(s=>s.pts.length);
+    return {id,col,pts,name:nameAt(BYID[id],v)};}).filter(s=>s.pts.length&&(scope!=="alive"||aliveAt(BYID[s.id],v)));
+  if(!series.length)return '<p class="note">対象がありません。</p>';
   const vals=series.flatMap(s=>s.pts.map(p=>p.total));
   const lo=Math.max(0,Math.floor((Math.min(...vals)-12)/10)*10),hi=Math.min(400,Math.ceil((Math.max(...vals)+8)/10)*10);
   const W=360,H=248,L=38,R=306,T=14,B=206;
@@ -738,32 +880,41 @@ function renderStats(){const v=read();const vis=visibleChars();
    const last=sr.pts[sr.pts.length-1];
    s+=`<text x="${R+6}" y="${Y(last.total)+3}" font-size="10.5" font-weight="700" fill="${sr.col}">${esc(sr.name)} ${last.total}</text>`;}
   return s+"</svg>";})();
- /* 3. 編ごとの最強 */
+ /* 7. 編ごとの最強 */
  const strongest=arcs.map((a,i)=>{const rows=POWER.map(p=>powerAt(p,i)).filter(Boolean)
-   .filter(r=>!r.c.death||r.c.death>r.c.debut).sort((x,y)=>y.total-x.total);
+   .filter(r=>!r.c.death||r.c.death>r.c.debut)
+   .filter(r=>scope!=="alive"||aliveAt(r.c,Math.min(a.to,v))).sort((x,y)=>y.total-x.total);
   const top=rows[0];if(!top)return "";
   return `<button class="statrow" data-char="${top.c.id}" aria-label="${esc(nameAt(top.c,v))}の人物詳細を開く"><span class="statrow-lbl">${esc(a.name)}${a.to>v?"（読了時点）":""}</span><span class="htrack"><i style="width:${top.total/4}%;background:#a31621"></i></span><span class="statrow-val">${nameRuby(top.c,v)} ${top.total}</span></button>`;}).join("");
- /* 4. 軸ごとの平均と分布 */
+ /* 8. 軸ごとの平均と分布 */
  const axisStats=AXES.map((ax,i)=>{const vals=all.map(r=>r.axes[i]);
-  const avg=vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:0;
+  const av=avg(vals);
   const bins=Array(10).fill(0);vals.forEach(x=>bins[Math.min(9,Math.floor(x/10))]++);
   const max=Math.max(1,...bins);
-  const bars=bins.map((n,b)=>`<span class="histbar" title="${b*10}〜${b===9?100:b*10+9}：${n}名"><i style="height:${Math.max(3,n/max*44)}px;background:${ax[1]}"></i><em>${n||""}</em></span>`).join("");
-  return `<div class="histpanel"><b style="color:${ax[1]}">${ax[0]}</b> <span class="note">平均 ${f1(avg)}</span><div class="hist">${bars}</div><div class="histaxis"><span>0</span><span>50</span><span>100</span></div></div>`;}).join("");
- /* 5. 部隊ごとの平均総合（生存人物のみ・2名以上） */
+  const bars=bins.map((n,b)=>{const members=all.filter(r=>Math.min(9,Math.floor(r.axes[i]/10))===b).sort((x,y)=>y.axes[i]-x.axes[i]);
+   const id=tip(`${ax[0]} ${b*10}〜${b===9?100:b*10+9}（${n}名）`,nameList(members));
+   return `<button class="histbar" data-stattip="${id}" aria-label="${ax[0]} ${b*10}から${b===9?100:b*10+9} ${n}名"><i style="height:${Math.max(3,n/max*44)}px;background:${ax[1]}"></i><em>${n||""}</em></button>`;}).join("");
+  return `<div class="histpanel"><b style="color:${ax[1]}">${ax[0]}</b> <span class="note">平均 ${f1(av)}（${vals.length}名）</span><div class="hist">${bars}</div><div class="histaxis"><span>0</span><span>50</span><span>100</span></div></div>`;}).join("");
+ /* 9. 部隊ごとの平均総合（2名以上） */
  const unitGroups={};
- all.filter(r=>!r.dead).forEach(r=>{const g=unitGroup(unitAt(r.c,v));(unitGroups[g]=unitGroups[g]||[]).push(r);});
+ all.forEach(r=>{const g=unitGroup(unitAt(r.c,v));(unitGroups[g]=unitGroups[g]||[]).push(r);});
  const unitRows=Object.entries(unitGroups).filter(([,rs])=>rs.length>=2)
-  .map(([g,rs])=>({g,n:rs.length,avg:rs.reduce((s,r)=>s+r.total,0)/rs.length}))
+  .map(([g,rs])=>({g,rs,n:rs.length,avg:avg(rs.map(r=>r.total))}))
   .sort((a,b)=>b.avg-a.avg)
-  .map(u=>`<div class="hrow"><span>${esc(u.g)}</span><span class="htrack"><i style="width:${u.avg/4}%;background:#8a5a2b"></i></span><span class="statrow-val">平均 ${f1(u.avg)}（${u.n}名）</span></div>`).join("");
+  .map(u=>{const id=tip(`${u.g}（${u.n}名）平均総合${f1(u.avg)}`,nameList([...u.rs].sort((a,b)=>b.total-a.total)));
+   return `<button class="hrow statbtnrow" data-stattip="${id}"><span>${esc(u.g)}</span><span class="htrack"><i style="width:${u.avg/4}%;background:#8a5a2b"></i></span><span class="statrow-val">平均 ${f1(u.avg)}（${u.n}名）</span></button>`;}).join("");
  return `<h2>統計</h2><div class="charpos" aria-live="polite">第${v}巻まで読了 ／ ${esc(arcPosLabel(v))}</div>
- <p class="note">第${v}巻時点で登場済みの${vis.length}名が対象です。数値は強さタブと同じ考察値で、公式の順位ではありません。故人は死亡時点の値で数えています。</p>`
- +card("武力 × 知力の分布",`登場済み${all.length}名の散布図。右上ほど武力と知力を兼ね、右下は知力型、左上は武力型です。色は国を表します。`,scatter)
+ <p class="note">第${v}巻時点で登場済みの${vis.length}名が対象です（表示中${all.length}名）。数値は強さタブと同じ考察値で、公式の順位ではありません。故人は死亡時点の値で数えています。各グラフのバー・ドット・ポイントをタップすると内訳が開きます。</p>`
+ +scopeChips
+ +card("武力 × 知力の分布",`${scope==="alive"?"現役":"登場済み"}${all.length}名の散布図。右上ほど武力と知力を兼ね、右下は知力型、左上は武力型です。色は国を表し、点をタップで人物詳細が開きます。`,scatter)
+ +card("国別・戦力の厚みと消耗度",`国ごとに武力の層（95以上／90〜94／85〜89／84以下）を100%積み上げで比べます。「現役のみ」と「累計（故人含む）」を並べ、累計では厚くても現役戦力が削られている国が分かります。切り替えで選んだ側を濃く表示します。`,countryCard)
+ +card("精鋭（武力90以上）の世代交代推移",`第1巻から第${v}巻まで、各巻時点で生存している武力90以上の人数を国ごとに描きます。読了ラインより先は描きません。武力は編時点の値で、登場・戦死の巻で人数が変わります。${scope==="all"?"破線は故人を含む累計精鋭（全国家）です。":"現役のみ表示のため、生存している精鋭だけを描いています。"}` ,eliteCard)
+ +card("称号別の実力レンジ比較",`読了時点までに判明した称号のカテゴリごとに、分布帯（最小〜最大）・平均（縦線）・各人物のドットを表示します。ドットをタップで人物詳細が開きます。`,titleCard)
+ +card("型・武器の能力傾向と生存率",`型別／武器別に平均武力・平均知力・生存率を比べます。見出しをタップで対象人物が開きます。`,typeCard)
  +card("若手将軍の成長",`若手将軍の総合値（400点満点）の編ごとの推移です。登場前の人物は表示されません。`,growth)
- +card("編ごとの最強",`各編で総合値が最も高かった人物です。回想・言及のみの故人は除いています。行をタップで人物詳細が開きます。`,strongest)
- +card("軸ごとの平均と分布",`武力・知力・指揮力・経験値の平均と、10点刻みの人数分布です。`, `<div class="statgrid">${axisStats}</div>`)
- +card("部隊ごとの平均総合",`読了時点で生存し、その部隊に所属する2名以上の部隊の平均総合値です。`,unitRows||'<p class="note">対象の部隊がありません。</p>');
+ +card("編ごとの最強",`各編で総合値が最も高かった人物です。回想・言及のみの故人は除いています。${scope==="alive"?"現役のみ表示では、その編時点で生存していた人物から選びます。":""}行をタップで人物詳細が開きます。`,strongest||'<p class="note">対象がありません。</p>')
+ +card("軸ごとの平均と分布",`武力・知力・指揮力・経験値の平均と、10点刻みの人数分布です。棒をタップで該当人物が開きます。`, `<div class="statgrid">${axisStats}</div>`)
+ +card("部隊ごとの平均総合",`${scope==="alive"?"読了時点で生存し、その部隊に所属する":"登場済みで、その部隊に所属していた"}2名以上の部隊の平均総合値です。行をタップで対象人物が開きます。`,unitRows||'<p class="note">対象の部隊がありません。</p>');
 }
 const TABS=[["chars","人物","将"],["titles","称号","印"],["power","強さ","力"],["battles","合戦","戦"],["history","史実","史"],["stats","統計","統"],["memo","マイメモ","筆"]];
 const scrollPos={};let lastTab=null;
@@ -823,6 +974,10 @@ function bind(){
  document.querySelectorAll("[data-powerstate]").forEach(b=>b.onclick=()=>{store.powerState=b.dataset.powerstate;store.powerLimit=50;save();render();});
  const pm=$("#powerMore");if(pm)pm.onclick=()=>{store.powerLimit=(store.powerLimit||50)+50;save();render();};
  document.querySelectorAll("[data-histcat]").forEach(b=>b.onclick=()=>{store.histCat=b.dataset.histcat;save();render();});
+ document.querySelectorAll("[data-statscope]").forEach(b=>b.onclick=()=>{store.statScope=b.dataset.statscope;save();render();});
+ document.querySelectorAll("[data-stattitleaxis]").forEach(b=>b.onclick=()=>{store.statTitleAxis=b.dataset.stattitleaxis;save();render();});
+ document.querySelectorAll("[data-stattype]").forEach(b=>b.onclick=()=>{store.statTypeMode=b.dataset.stattype;save();render();});
+ document.querySelectorAll("[data-stattip]").forEach(el=>el.onclick=e=>{e.stopPropagation();const t=STAT_TIPS[el.dataset.stattip];if(t)openSheet(`<h3>${esc(t[0])}</h3>${t[1]}`);});
  const hq=$("#histQ");if(hq)hq.oninput=()=>{store.histQ=hq.value;save();const pos=hq.selectionStart,sy=window.scrollY;render();window.scrollTo(0,sy);const nq=$("#histQ");nq.focus();try{nq.setSelectionRange(pos,pos);}catch(e){}};
  const chq=$("#clearHistQ");if(chq)chq.onclick=()=>{store.histQ="";save();render();const nq=$("#histQ");if(nq)nq.focus();};
  const rh=$("#resetHist");if(rh)rh.onclick=()=>{store.histQ="";store.histCat="all";save();render();};
