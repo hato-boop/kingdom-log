@@ -18,6 +18,9 @@ h2{font-size:20px;border-left:6px solid #a31621;padding-left:8px;margin:18px 0 1
 .chips{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px}
 .chip{flex:0 0 auto;min-height:44px;padding:8px 14px;border-radius:999px;border:1.5px solid #8a6d3b;background:#fffaf0;font:inherit;font-size:14px;cursor:pointer}
 .chip.on{background:#7a1216;color:#f7e8c8;border-color:#7a1216}
+.chip.hasread{box-shadow:inset 0 0 0 2px #b08a3e}
+.chip .readbadge{display:inline-block;margin-left:7px;padding:1px 7px;border-radius:999px;background:#d9b36a;color:#3d090c;font-size:11px;font-weight:700;vertical-align:1px}
+.readpos{font-size:13.5px;color:#f0d9a0;font-weight:700;margin:2px 0 6px;line-height:1.5}
 .chip .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
 input[type=search],select,textarea{font-size:16px;font-family:inherit;width:100%;padding:11px;border:1.5px solid #b39b6d;border-radius:10px;background:#fffdf6}
 .grid{display:grid;grid-template-columns:1fr;gap:10px}
@@ -62,6 +65,7 @@ textarea{min-height:110px;line-height:1.6}
 <div class="sub">漫画『キングダム』考察・振り返り — 戦国七雄人物録</div>
 <div class="readbar"><label><span>読了ライン</span><b id="readLabel"></b></label>
 <input type="range" id="readRange" min="1" max="81" step="1" aria-label="読了巻数">
+<div class="readpos" id="readArc" aria-live="polite"></div>
 <div class="note" style="color:#e8d5ae">情報範囲は単行本81巻まで。読了ラインより先の人物・階級・生死・合戦結果は表示されません。巻数は目安です。</div></div></header>
 <main id="app"></main>
 <nav id="tabs" aria-label="タブ"></nav>
@@ -112,6 +116,8 @@ function powerAt(p,arcIdx){const c=BYID[p[0]];const arc=ARCS[arcIdx];const v=rea
  const axes=p[1].map((a,i)=>Math.round(a+(p[2][i]-a)*t));
  return {c,axes,total:axes.reduce((x,y)=>x+y,0),memo:p[3]};}
 function arcIdx(){return Math.max(0,ARCS.findIndex(a=>a.id===store.arc));}
+function arcOfVol(vol){return ARCS.find(a=>vol>=a.from&&vol<=a.to)||ARCS[ARCS.length-1];}
+function arcPosLabel(vol){const a=arcOfVol(vol);const pos=vol>=a.to?"の終わりまで":vol<=a.from?"の始まり":"の途中";return `${a.name}（第${a.from}〜${a.to}巻）${pos}`;}
 function radar(A,B){const labels=["武力","知略","統率","経験","カリスマ","政治力"];const cx=160,cy=150,R=105;
  const pt=(i,val)=>{const ang=-Math.PI/2+i*Math.PI/3;return [cx+Math.cos(ang)*R*val/100,cy+Math.sin(ang)*R*val/100];};
  let s=`<svg viewBox="0 0 320 300" style="width:100%;max-width:520px;display:block;margin:auto" role="img" aria-label="強さレーダーチャート">`;
@@ -131,8 +137,8 @@ function renderPower(){const ai=arcIdx(),arc=ARCS[ai],v=read();
  if(!ids.includes(store.pa))store.pa=ids[0];if(!ids.includes(store.pb)||store.pb===store.pa)store.pb=ids.find(i=>i!==store.pa)||ids[0];
  const A=rows.find(r=>r.c.id===store.pa),B=rows.find(r=>r.c.id===store.pb);
  const opts=sel=>rows.map(r=>`<option value="${r.c.id}" ${r.c.id===sel?"selected":""}>${esc(nameAt(r.c,Math.min(arc.to,v)))}（${esc(r.c.state)}）</option>`).join("");
- return `<h2>強さチャート</h2><p class="note">数値は作中の描写をもとにした考察値で、公式の強さ順位ではありません。総合値は政治力を含む6軸の合計（総合力）です。編ごとに変わり、その編に登場した人物の編時点の値を示します。</p>
- <div class="chips">${arcs.map(a=>`<button class="chip ${store.arc===a.id?"on":""}" data-arc="${a.id}">${a.name}</button>`).join("")}</div>
+ return `<h2>強さチャート</h2><p class="note">数値は作中の描写をもとにした考察値で、公式の強さ順位ではありません。総合値は政治力を含む6軸の合計（総合力）です。編ごとに変わり、その編に登場した人物の編時点の値を示します。金色の「読了ライン」印は、読了巻数が含まれる編です。</p>
+ <div class="chips">${arcs.map(a=>{const isRead=a.id===arcOfVol(v).id;return `<button class="chip ${store.arc===a.id?"on":""}${isRead?" hasread":""}" data-arc="${a.id}"${isRead?` aria-label="${a.name}（読了ラインの編）"`:""}>${a.name}${isRead?'<span class="readbadge">読了ライン</span>':""}</button>`;}).join("")}</div>
  <div class="panel"><div class="selrow"><select id="pa" aria-label="比較A">${opts(store.pa)}</select><button class="swap" id="swap" aria-label="入れ替え">⇄</button><select id="pb" aria-label="比較B">${opts(store.pb)}</select></div>
  ${radar(A,B)}<p class="note" style="text-align:center"><span style="color:#a31621">■</span> ${esc(A?nameAt(A.c,Math.min(arc.to,v)):"")} 総合 ${A?A.total:"-"}　<span style="color:#2456a6">■</span> ${esc(B?nameAt(B.c,Math.min(arc.to,v)):"")} 総合 ${B?B.total:"-"}</p></div>
  ${infoPanel(A,Math.min(arc.to,v))}${infoPanel(B,Math.min(arc.to,v))}
@@ -150,7 +156,7 @@ function renderMemo(){return `<h2>マイメモ</h2><div class="panel"><label>全
  <label class="btn sub" style="display:inline-flex;align-items:center">読み込む<input type="file" id="importFile" accept="application/json" hidden></label></div>
  <p class="note">読了ライン・マイメモ・差し込み画像をJSONで保存／復元できます。</p></div>`;}
 const TABS=[["chars","人物","将"],["power","強さ","力"],["battles","合戦","戦"],["history","史実","史"],["memo","マイメモ","筆"]];
-function render(){const v=read();$("#readLabel").textContent=`第${v}巻まで読了`;$("#readRange").value=v;
+function render(){const v=read();$("#readLabel").textContent=`第${v}巻まで読了`;$("#readRange").value=v;$("#readArc").textContent=`現在地：${arcPosLabel(v)}`;
  $("#tabs").innerHTML=TABS.map(t=>`<button data-tab="${t[0]}" class="${store.tab===t[0]?"on":""}"><span class="ic">${t[2]}</span>${t[1]}</button>`).join("");
  $("#app").innerHTML=store.tab==="power"?renderPower():store.tab==="battles"?renderBattles():store.tab==="history"?renderHistory():store.tab==="memo"?renderMemo():renderChars();
  bind();}
