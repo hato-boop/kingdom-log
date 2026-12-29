@@ -154,38 +154,107 @@ function renderPower(){const ai=arcIdx(),arc=ARCS[ai],v=read();
  <div class="panel">${rows.map((r,i)=>`<div class="rankrow" data-rank="${r.c.id}" role="button" tabindex="0"><span class="no">${i+1}</span>${embHTML(r.c)}<span class="grow"><span class="nm">${esc(nameAt(r.c,Math.min(arc.to,v)))}</span> <span class="note">${esc(r.c.state)}・${esc(roleAt(r.c,Math.min(arc.to,v)))}</span><span class="bar"><i style="width:${Math.round(r.total/6)}%"></i></span></span><span class="tot">${r.total}</span><button class="infoBtn" data-info="${r.c.id}" aria-label="人物情報">ⓘ</button></div>`).join("")}</div>`;}
 /* 戦場マップ（模式図）: BATTLESと同順。e=敵軍名, terr=地形名, deco=[種類,x,y,ラベル], units=[陣営q/e,部隊名,将名,x,y,w,h,印], arrows=[x1,y1,x2,y2,陣営], note=陣形の要点 */
 const BMAPS=[
-{e:"成蟜軍",terr:"咸陽・王都",deco:[["castle",180,42,"王宮"]],units:[["e","成蟜軍","成蟜",132,74,96,34,"★"],["e","王都守備軍","",238,96,96,34,""],["q","嬴政・昌文君","嬴政",24,182,104,34,"★"],["q","山の民","楊端和",140,182,96,34,""],["q","信・河了貂","",248,182,96,34,""]],arrows:[[72,180,120,112,"q"],[188,180,180,112,"q"],[296,180,262,134,"q"]],note:"山の民が王都へ突入して守りが崩れ、嬴政が王位を取り戻した。"},
-{e:"魏軍",terr:"蛇甘平原",deco:[["plain",60,110,"平原"]],units:[["e","魏軍本隊","宮元",126,28,104,34,"★"],["e","麻鬼隊","麻鬼",244,52,88,34,""],["q","壁軍","壁",24,158,88,34,""],["q","麃公本隊","麃公",126,176,104,34,"★"],["q","信の伍","信",244,158,88,34,""]],arrows:[[178,174,178,66,"q"],[286,156,292,90,"q"],[68,156,120,70,"q"]],note:"麃公の中央突破で魏軍の陣が崩れ、信が麻鬼を討って戦局を決めた。"},
-{e:"趙軍",terr:"馬陽",deco:[["hill",56,96,"丘"]],units:[["e","趙荘軍","趙荘",116,28,96,34,""],["e","龐煖","武神",232,48,88,34,""],["e","李牧別働隊","李牧",252,118,96,34,"★"],["q","蒙武軍","蒙武",16,148,88,34,""],["q","王騎本隊","王騎",116,176,104,34,"★"],["q","信百人隊","信",116,128,96,32,""]],arrows:[[168,174,252,86,"q"],[160,126,150,66,"q"],[250,136,196,168,"e"]],note:"王騎が龐煖を追い詰めたが、李牧の別働隊が側面を突いて包囲。王騎は戦死し、矛を信へ託した。"},
-{e:"魏軍",terr:"山陽",deco:[["hill",316,104,"丘"],["river",180,108,"川"]],units:[["e","廉頗本隊","廉頗",128,26,104,34,"★"],["e","輪虎隊","輪虎",24,52,88,34,""],["e","介子坊隊","介子坊",244,52,96,34,""],["q","桓騎軍","桓騎",16,172,88,34,""],["q","秦軍本隊","蒙驁",128,182,104,34,"★"],["q","王翦軍","王翦",244,172,88,34,""],["q","信・蒙恬・王賁","若手三人",128,136,104,32,""]],arrows:[[60,170,150,64,"q"],[180,134,180,64,"q"],[288,170,286,90,"q"]],note:"廉頗の布陣に若手三人が切り込み、桓騎が魏軍本陣を奇襲。廉頗は撤退した。"},
+{e:"成蟜軍",terr:"咸陽・王都",deco:[["castle",180,42,"王宮"],["forest",42,48,""],["forest",322,52,""]],units:[["e","成蟜軍","成蟜",132,74,96,34,"★"],["e","王都守備軍","",238,96,96,34,""],["q","嬴政・昌文君","嬴政",24,182,104,34,"★"],["q","山の民","楊端和",140,182,96,34,""],["q","信・河了貂","",248,182,96,34,""]],arrows:[[72,180,120,112,"q"],[188,180,180,112,"q"],[296,180,262,134,"q"]],note:"山の民が王都へ突入して守りが崩れ、嬴政が王位を取り戻した。"},
+{e:"魏軍",terr:"蛇甘平原",deco:[["plain",60,110,"平原"],["forest",320,118,"林"],["hill",52,44,"丘"]],units:[["e","魏軍本隊","宮元",126,28,104,34,"★"],["e","麻鬼隊","麻鬼",244,52,88,34,""],["q","壁軍","壁",24,158,88,34,""],["q","麃公本隊","麃公",126,176,104,34,"★"],["q","信の伍","信",244,158,88,34,""]],arrows:[[178,174,178,66,"q"],[286,156,292,90,"q"],[68,156,120,70,"q"]],note:"麃公の中央突破で魏軍の陣が崩れ、信が麻鬼を討って戦局を決めた。"},
+{e:"趙軍",terr:"馬陽",deco:[["hill",56,96,"丘"],["forest",322,208,"林"],["mountain",44,40,"山"]],units:[["e","趙荘軍","趙荘",116,28,96,34,""],["e","龐煖","武神",232,48,88,34,""],["e","李牧別働隊","李牧",252,118,96,34,"★"],["q","蒙武軍","蒙武",16,148,88,34,""],["q","王騎本隊","王騎",116,176,104,34,"★"],["q","信百人隊","信",116,128,96,32,""]],arrows:[[168,174,252,86,"q"],[160,126,150,66,"q"],[250,136,196,168,"e"]],note:"王騎が龐煖を追い詰めたが、李牧の別働隊が側面を突いて包囲。王騎は戦死し、矛を信へ託した。"},
+{e:"魏軍",terr:"山陽",deco:[["hill",316,104,"丘"],["river",180,108,"川"],["forest",46,124,"林"]],units:[["e","廉頗本隊","廉頗",128,26,104,34,"★"],["e","輪虎隊","輪虎",24,52,88,34,""],["e","介子坊隊","介子坊",244,52,96,34,""],["q","桓騎軍","桓騎",16,172,88,34,""],["q","秦軍本隊","蒙驁",128,182,104,34,"★"],["q","王翦軍","王翦",244,172,88,34,""],["q","信・蒙恬・王賁","若手三人",128,136,104,32,""]],arrows:[[60,170,150,64,"q"],[180,134,180,64,"q"],[288,170,286,90,"q"]],note:"廉頗の布陣に若手三人が切り込み、桓騎が魏軍本陣を奇襲。廉頗は撤退した。"},
 {e:"合従軍",terr:"函谷関",deco:[["wall",180,120,"函谷関"]],units:[["q","蒙武・騰軍","",28,36,110,34,""],["q","桓騎・王翦軍","",28,104,110,34,""],["q","麃公・張唐軍","",28,172,110,34,""],["e","楚軍","汗明・媧燐",222,30,110,34,"★"],["e","趙軍","李牧・慶舎",222,104,110,34,""],["e","魏・燕・韓軍","五国連合",222,172,110,34,""]],arrows:[[220,47,192,60,"e"],[220,121,192,120,"e"],[220,189,192,180,"e"],[140,53,168,66,"q"]],note:"五国合従軍が函谷関を攻めたが秦軍が防衛。李牧の別働隊は蕞へ向かい、嬴政の演説と山の民の援軍で退けられた（図は函谷関中心）。"},
-{e:"魏軍",terr:"著雍",deco:[["plain",56,108,"平原"]],units:[["e","魏軍本隊","呉鳳明",124,24,104,34,"★"],["e","霊凰の布陣","霊凰",124,66,104,34,"◆"],["e","凱孟隊","凱孟",16,52,88,34,""],["e","紫伯隊","紫伯",248,52,88,34,""],["q","騰本隊","騰",124,182,104,34,"★"],["q","玉鳳隊","王賁",248,158,88,34,""],["q","飛信隊","信",16,158,88,34,""]],arrows:[[60,156,140,104,"q"],[292,156,292,90,"q"],[176,180,176,104,"q"]],note:"霊凰の布陣の要を信が突いて霊凰を討ち、王賁が紫伯を討った。騰軍が魏火龍を破った。"},
-{e:"趙軍",terr:"黒羊丘",deco:[["hill",70,96,"丘"],["hill",180,84,"丘"],["hill",292,96,"丘"]],units:[["e","慶舎本隊","慶舎",128,26,104,34,"★"],["e","紀彗・離眼軍","紀彗",240,60,104,34,""],["q","桓騎本隊","桓騎",16,178,104,34,"★"],["q","飛信隊","信",128,150,96,34,""],["q","雷土・ゼノウ隊","",232,178,112,34,""]],arrows:[[176,148,180,64,"q"],[288,176,292,98,"q"],[68,176,120,70,"q"]],note:"丘の奪い合いの中、信が慶舎を討伐。桓騎は離眼の民を人質に紀彗を撤退させた。"},
-{e:"趙軍",terr:"朱海平原・鄴",deco:[["castle",312,36,"鄴"],["plain",48,104,"平原"]],units:[["e","李牧本隊","李牧",128,26,104,34,"★"],["e","紀彗軍","紀彗",16,52,88,34,""],["e","馬南慈軍","馬南慈",232,66,96,34,""],["q","楽華隊","蒙恬",16,158,88,34,""],["q","王翦本隊","王翦",128,182,104,34,"★"],["q","飛信隊","信",232,150,88,34,""],["q","玉鳳隊","王賁",128,136,96,32,""]],arrows:[[60,156,60,90,"q"],[176,134,176,64,"q"],[276,148,280,104,"q"]],note:"王翦は鄴の兵糧を断つ策を進めつつ朱海平原で李牧と対峙。信が龐煖を討ち、鄴は陥落した。"},
-{e:"趙軍",terr:"武城・平陽",deco:[["castle",84,40,"武城"],["castle",276,40,"平陽"]],units:[["e","扈輒本隊","扈輒",128,72,104,34,"★"],["e","趙軍守備隊","",16,96,104,32,""],["q","楊端和・山の民","楊端和",16,178,112,34,""],["q","桓騎軍","桓騎",140,160,88,34,""],["q","王翦軍","王翦",244,178,88,34,""],["q","飛信隊","信",244,132,88,32,""]],arrows:[[184,158,184,110,"q"],[72,176,84,80,"q"],[288,130,280,80,"q"]],note:"桓騎が影丘を突破して扈輒を討ち、武城・平陽を攻略した。"},
-{e:"趙軍",terr:"宜安・肥下",deco:[["plain",180,116,"平原"]],units:[["e","李牧本隊","李牧",128,22,104,34,"★"],["e","趙軍包囲網","",16,84,104,32,""],["e","趙軍包囲網","",240,84,104,32,""],["e","趙軍包囲網","",128,196,104,32,""],["q","桓騎本隊","桓騎",128,104,104,34,"★"],["q","飛信隊","信",16,150,88,34,""],["q","楽華隊","蒙恬",256,150,88,34,""]],arrows:[[68,118,120,118,"e"],[292,118,240,118,"e"],[180,194,180,142,"e"],[180,60,180,100,"e"]],note:"李牧の大包囲網に桓騎軍が孤立し桓騎は戦死。信と蒙恬は包囲を破って脱出した。"},
-{e:"趙軍",terr:"番吾",deco:[["plain",52,112,"平原"]],units:[["e","李牧本隊","李牧",116,26,104,34,"★"],["e","司馬尚・青歌軍","司馬尚",16,64,118,34,""],["e","趙軍","",248,52,88,34,""],["q","王翦本隊","王翦",116,182,104,34,"★"],["q","玉鳳隊","王賁",16,158,88,34,""],["q","飛信隊","信",248,150,88,34,""]],arrows:[[292,148,292,90,"q"],[75,100,130,178,"e"],[168,180,168,64,"q"]],note:"李牧が信を引き離し、司馬尚の青歌軍が王翦本隊を襲撃。亜光・田里弥が戦死し秦軍は敗れた。"},
-{e:"韓軍",terr:"英呈平原・新鄭",deco:[["castle",180,36,"新鄭"],["plain",52,116,"平原"]],units:[["e","洛亜完軍","洛亜完",36,72,104,34,"★"],["e","博王谷軍","博王谷",220,72,104,34,""],["q","騰本隊","騰",128,186,104,34,"★"],["q","飛信隊","信",16,152,88,34,""],["q","羌瘣隊","羌瘣",256,152,88,34,""]],arrows:[[60,150,80,110,"q"],[300,150,282,110,"q"],[180,184,180,80,"q"]],note:"英呈・東砂平原で韓軍を破り、寧公主らの働きで新鄭は無血開城。韓は滅亡した。"},
+{e:"魏軍",terr:"著雍",deco:[["plain",56,108,"平原"],["forest",322,118,"林"]],units:[["e","魏軍本隊","呉鳳明",124,24,104,34,"★"],["e","霊凰の布陣","霊凰",124,66,104,34,"◆"],["e","凱孟隊","凱孟",16,52,88,34,""],["e","紫伯隊","紫伯",248,52,88,34,""],["q","騰本隊","騰",124,182,104,34,"★"],["q","玉鳳隊","王賁",248,158,88,34,""],["q","飛信隊","信",16,158,88,34,""]],arrows:[[60,156,140,104,"q"],[292,156,292,90,"q"],[176,180,176,104,"q"]],note:"霊凰の布陣の要を信が突いて霊凰を討ち、王賁が紫伯を討った。騰軍が魏火龍を破った。"},
+{e:"趙軍",terr:"黒羊丘",deco:[["hill",70,96,"丘"],["hill",180,84,"丘"],["hill",292,96,"丘"],["forest",38,56,"林"]],units:[["e","慶舎本隊","慶舎",128,26,104,34,"★"],["e","紀彗・離眼軍","紀彗",240,60,104,34,""],["q","桓騎本隊","桓騎",16,178,104,34,"★"],["q","飛信隊","信",128,150,96,34,""],["q","雷土・ゼノウ隊","",232,178,112,34,""]],arrows:[[176,148,180,64,"q"],[288,176,292,98,"q"],[68,176,120,70,"q"]],note:"丘の奪い合いの中、信が慶舎を討伐。桓騎は離眼の民を人質に紀彗を撤退させた。"},
+{e:"趙軍",terr:"朱海平原・鄴",deco:[["castle",312,36,"鄴"],["plain",48,104,"平原"],["granary",330,126,"兵糧庫"]],units:[["e","李牧本隊","李牧",128,26,104,34,"★"],["e","紀彗軍","紀彗",16,52,88,34,""],["e","馬南慈軍","馬南慈",232,66,96,34,""],["q","楽華隊","蒙恬",16,158,88,34,""],["q","王翦本隊","王翦",128,182,104,34,"★"],["q","飛信隊","信",232,150,88,34,""],["q","玉鳳隊","王賁",128,136,96,32,""]],arrows:[[60,156,60,90,"q"],[176,134,176,64,"q"],[276,148,280,104,"q"]],note:"王翦は鄴の兵糧を断つ策を進めつつ朱海平原で李牧と対峙。信が龐煖を討ち、鄴は陥落した。"},
+{e:"趙軍",terr:"武城・平陽",deco:[["castle",84,40,"武城"],["castle",276,40,"平陽"],["hill",180,134,"影丘"]],units:[["e","扈輒本隊","扈輒",128,72,104,34,"★"],["e","趙軍守備隊","",16,96,104,32,""],["q","楊端和・山の民","楊端和",16,178,112,34,""],["q","桓騎軍","桓騎",140,160,88,34,""],["q","王翦軍","王翦",244,178,88,34,""],["q","飛信隊","信",244,132,88,32,""]],arrows:[[184,158,184,110,"q"],[72,176,84,80,"q"],[288,130,280,80,"q"]],note:"桓騎が影丘を突破して扈輒を討ち、武城・平陽を攻略した。"},
+{e:"趙軍",terr:"宜安・肥下",deco:[["plain",180,116,"平原"],["forest",42,216,"林"],["forest",320,216,"林"]],units:[["e","李牧本隊","李牧",128,22,104,34,"★"],["e","趙軍包囲網","",16,84,104,32,""],["e","趙軍包囲網","",240,84,104,32,""],["e","趙軍包囲網","",128,196,104,32,""],["q","桓騎本隊","桓騎",128,104,104,34,"★"],["q","飛信隊","信",16,150,88,34,""],["q","楽華隊","蒙恬",256,150,88,34,""]],arrows:[[68,118,120,118,"e"],[292,118,240,118,"e"],[180,194,180,142,"e"],[180,60,180,100,"e"]],note:"李牧の大包囲網に桓騎軍が孤立し桓騎は戦死。信と蒙恬は包囲を破って脱出した。"},
+{e:"趙軍",terr:"番吾",deco:[["plain",52,112,"平原"],["forest",182,118,"林"],["hill",318,116,"丘"]],units:[["e","李牧本隊","李牧",116,26,104,34,"★"],["e","司馬尚・青歌軍","司馬尚",16,64,118,34,""],["e","趙軍","",248,52,88,34,""],["q","王翦本隊","王翦",116,182,104,34,"★"],["q","玉鳳隊","王賁",16,158,88,34,""],["q","飛信隊","信",248,150,88,34,""]],arrows:[[292,148,292,90,"q"],[75,100,130,178,"e"],[168,180,168,64,"q"]],note:"李牧が信を引き離し、司馬尚の青歌軍が王翦本隊を襲撃。亜光・田里弥が戦死し秦軍は敗れた。"},
+{e:"韓軍",terr:"英呈平原・新鄭",deco:[["castle",180,36,"新鄭"],["plain",52,116,"平原"],["forest",324,124,"林"]],units:[["e","洛亜完軍","洛亜完",36,72,104,34,"★"],["e","博王谷軍","博王谷",220,72,104,34,""],["q","騰本隊","騰",128,186,104,34,"★"],["q","飛信隊","信",16,152,88,34,""],["q","羌瘣隊","羌瘣",256,152,88,34,""]],arrows:[[60,150,80,110,"q"],[300,150,282,110,"q"],[180,184,180,80,"q"]],note:"英呈・東砂平原で韓軍を破り、寧公主らの働きで新鄭は無血開城。韓は滅亡した。"},
 null];
-function decoSVG(d){const[t,x,y,label]=d;
- if(t==="castle")return `<g><rect x="${x-26}" y="${y-12}" width="52" height="26" fill="#d8c49a" stroke="#8a6d3b"/><path d="M${x-32} ${y-12} L${x} ${y-28} L${x+32} ${y-12} Z" fill="#5d4a2f"/><text x="${x}" y="${y+26}" text-anchor="middle" font-size="12" font-weight="700" fill="#3a2a18">${esc(label)}</text></g>`;
- if(t==="wall")return `<g><rect x="${x-7}" y="14" width="14" height="212" fill="#a08b62" stroke="#6b5844"/><text x="${x}" y="238" text-anchor="middle" font-size="12" font-weight="700" fill="#3a2a18">${esc(label)}</text></g>`;
- if(t==="hill")return `<g fill="none" stroke="#8a9a5b" stroke-width="2"><path d="M${x-30} ${y+12} Q${x} ${y-22} ${x+30} ${y+12}"/><path d="M${x-18} ${y+12} Q${x} ${y-10} ${x+18} ${y+12}"/></g><text x="${x}" y="${y+26}" text-anchor="middle" font-size="11" fill="#5a6b3a">${esc(label)}</text>`;
- if(t==="river")return `<path d="M0 ${y} Q90 ${y-14} 180 ${y} T360 ${y}" fill="none" stroke="#7aa7c7" stroke-width="7" opacity=".65"/><text x="${x+150}" y="${y-8}" font-size="11" fill="#3a5a7a">${esc(label)}</text>`;
- return `<text x="${x}" y="${y}" font-size="11" fill="#8a7a5a">${esc(label)}</text>`;}
+function treeSVG(x,y,s,c){return `<g><rect x="${(x-1.3*s).toFixed(1)}" y="${y}" width="${(2.6*s).toFixed(1)}" height="${(7*s).toFixed(1)}" fill="#6b4a2f"/><circle cx="${x}" cy="${(y-4*s).toFixed(1)}" r="${(7*s).toFixed(1)}" fill="${c||"#56743a"}"/><circle cx="${(x-5*s).toFixed(1)}" cy="${(y-1*s).toFixed(1)}" r="${(5*s).toFixed(1)}" fill="${c||"#56743a"}" opacity=".85"/><circle cx="${(x+5*s).toFixed(1)}" cy="${(y-1*s).toFixed(1)}" r="${(5*s).toFixed(1)}" fill="#68864a" opacity=".9"/><circle cx="${(x-2*s).toFixed(1)}" cy="${(y-7.5*s).toFixed(1)}" r="${(3.4*s).toFixed(1)}" fill="#7d9c52"/></g>`;}
+function labelSVG(x,y,t,size,fill,anchor){if(!t)return "";return `<text x="${x}" y="${y}" text-anchor="${anchor||"middle"}" font-size="${size||11}" font-weight="700" fill="${fill||"#4a3a22"}" style="paint-order:stroke;stroke:#f7efdb;stroke-width:3.5px;stroke-linejoin:round">${esc(t)}</text>`;}
+function decoSVG(d,i){const[t,x,y,label]=d;
+ if(t==="castle"){const cren=Array.from({length:7},(_,k)=>`<rect x="${-30+k*9}" y="${-16}" width="5" height="6" fill="#c9b183" stroke="#8a6d3b" stroke-width=".6"/>`).join("");
+  return `<g transform="translate(${x} ${y+5}) scale(.78)"><ellipse cx="${0}" cy="${+17}" rx="40" ry="6" fill="#000" opacity=".14"/>
+  <rect x="${-34}" y="${-10}" width="68" height="26" fill="url(#stone${i})" stroke="#8a6d3b"/>${cren}
+  <rect x="${-40}" y="${-18}" width="13" height="34" fill="url(#stone${i})" stroke="#8a6d3b"/><rect x="${+27}" y="${-18}" width="13" height="34" fill="url(#stone${i})" stroke="#8a6d3b"/>
+  <path d="M${-44} ${-18} L${-33.5} ${-29} L${-23} ${-18} Z" fill="url(#roof${i})" stroke="#46351f" stroke-width=".8"/>
+  <path d="M${+23} ${-18} L${+33.5} ${-29} L${+44} ${-18} Z" fill="url(#roof${i})" stroke="#46351f" stroke-width=".8"/>
+  <rect x="${-19}" y="${-26}" width="38" height="17" fill="#e6d3a8" stroke="#8a6d3b"/>
+  <path d="M${-26} ${-26} Q${0} ${-40} ${+26} ${-26} L${+19} ${-21} L${-19} ${-21} Z" fill="url(#roof${i})" stroke="#46351f" stroke-width=".8"/>
+  <path d="M${-9} ${-33} Q${0} ${-41} ${+9} ${-33} L${+5} ${-30} L${-5} ${-30} Z" fill="url(#roof${i})" stroke="#46351f" stroke-width=".7"/>
+  <line x1="${0}" y1="${-40}" x2="${0}" y2="${-50}" stroke="#46351f" stroke-width="1.6"/><path d="M${0} ${-50} L${+13} ${-46} L${0} ${-42} Z" fill="#a31621"/>
+  <path d="M${-7} ${+16} L${-7} ${+2} Q${0} ${-5} ${+7} ${+2} L${+7} ${+16} Z" fill="#4a3520"/>
+  <line x1="${-14}" y1="${-4}" x2="${-14}" y2="${+3}" stroke="#6b5844"/><line x1="${+14}" y1="${-4}" x2="${+14}" y2="${+3}" stroke="#6b5844"/>
+  </g>${labelSVG(x,y+31,label,12.5,"#3a2a18")}`;}
+ if(t==="wall"){const ridge=(yy,flip)=>`<path d="M${x-52} ${yy} L${x-30} ${yy+(flip?34:-34)} L${x-12} ${yy+(flip?10:-10)} L${x+4} ${yy+(flip?40:-40)} L${x+24} ${yy+(flip?12:-12)} L${x+52} ${yy} Z" fill="url(#mtn${i})" stroke="#6b7a52" stroke-width="1.2"/>`;
+  const towers=[34,74,166,206].map(yy=>`<g><rect x="${x-13}" y="${yy-11}" width="26" height="22" fill="url(#stone${i})" stroke="#6b5844"/><path d="M${x-17} ${yy-11} L${x} ${yy-22} L${x+17} ${yy-11} Z" fill="url(#roof${i})" stroke="#46351f" stroke-width=".8"/></g>`).join("");
+  return `<g>${ridge(96,false)}${ridge(144,true)}
+  <rect x="${x-8}" y="14" width="16" height="90" fill="url(#stone${i})" stroke="#6b5844"/><rect x="${x-8}" y="136" width="16" height="90" fill="url(#stone${i})" stroke="#6b5844"/>
+  ${[20,44,68,142,166,190,214].map(yy=>`<rect x="${x-11}" y="${yy}" width="5" height="7" fill="#c9b183" stroke="#6b5844" stroke-width=".6"/><rect x="${x+6}" y="${yy}" width="5" height="7" fill="#c9b183" stroke="#6b5844" stroke-width=".6"/>`).join("")}
+  ${towers}
+  <path d="M${x-58} 128 Q${x} 116 ${x+58} 128 L${x+58} 136 Q${x} 126 ${x-58} 136 Z" fill="#d9c49a" opacity=".85"/>
+  <rect x="${x-10}" y="104" width="20" height="32" fill="none" stroke="#46351f" stroke-width="2"/>
+  ${labelSVG(x,238,label,12.5,"#3a2a18")}</g>`;}
+ if(t==="hill")return `<g><ellipse cx="${x}" cy="${y+15}" rx="38" ry="6" fill="#000" opacity=".10"/>
+  <path d="M${x-38} ${y+14} Q${x-20} ${y-20} ${x} ${y-24} Q${x+22} ${y-20} ${x+38} ${y+14} Z" fill="url(#hill${i})" stroke="#7a8a52" stroke-width="1.2"/>
+  <g fill="none" stroke="#7a8a52" stroke-width="1.1" opacity=".75"><path d="M${x-28} ${y+10} Q${x} ${y-16} ${x+28} ${y+10}"/><path d="M${x-19} ${y+8} Q${x} ${y-9} ${x+19} ${y+8}"/><path d="M${x-10} ${y+6} Q${x} ${y-3} ${x+10} ${y+6}"/></g>
+  <path d="M${x} ${y-24} Q${x+22} ${y-20} ${x+38} ${y+14} L${x+8} ${y+14} Q${x+14} ${y-6} ${x} ${y-24} Z" fill="#5f7038" opacity=".28"/>
+  ${treeSVG(x-24,y-2,.8)}${treeSVG(x+25,y+1,.7)}${treeSVG(x+6,y-14,.6)}
+  ${labelSVG(x,y+29,label,11.5,"#4c5c2e")}</g>`;
+ if(t==="mountain")return `<g><path d="M${x-34} ${y+16} L${x-12} ${y-22} L${x-2} ${y-6} L${x+10} ${y-28} L${x+34} ${y+16} Z" fill="url(#mtn${i})" stroke="#66744e" stroke-width="1.2"/>
+  <path d="M${x+10} ${y-28} L${x+34} ${y+16} L${x+12} ${y+16} L${x+6} ${y-8} Z" fill="#54663e" opacity=".35"/>
+  <g fill="none" stroke="#66744e" stroke-width="1" opacity=".7"><path d="M${x-24} ${y+8} Q${x} ${y-8} ${x+24} ${y+8}"/><path d="M${x-16} ${y+14} Q${x} ${y+2} ${x+16} ${y+14}"/></g>
+  ${treeSVG(x-20,y+12,.7)}${treeSVG(x+22,y+13,.6)}${labelSVG(x,y+30,label,11.5,"#4c5c2e")}</g>`;
+ if(t==="river")return `<g><path d="M-4 ${y} Q60 ${y-16} 120 ${y-4} T244 ${y+2} T364 ${y-8}" fill="none" stroke="#cbb98f" stroke-width="13" opacity=".8"/>
+  <path d="M-4 ${y} Q60 ${y-16} 120 ${y-4} T244 ${y+2} T364 ${y-8}" fill="none" stroke="url(#water${i})" stroke-width="8.5"/>
+  <path d="M-4 ${y-2} Q60 ${y-18} 120 ${y-6} T244 ${y} T364 ${y-10}" fill="none" stroke="#eaf4fb" stroke-width="1.6" stroke-dasharray="7 9" opacity=".9"/>
+  <g><rect x="171" y="${y-13}" width="18" height="26" rx="2" fill="#a9825a" stroke="#6b4a2f"/>${[-8,-3,2,7].map(o=>`<line x1="${180+o}" y1="${y-13}" x2="${180+o}" y2="${y+13}" stroke="#6b4a2f" stroke-width="1"/>`).join("")}</g>
+  ${labelSVG(x+148,y-12,label,11.5,"#33506e")}</g>`;
+ if(t==="forest")return `<g><ellipse cx="${x}" cy="${y+13}" rx="30" ry="7" fill="#7a8a52" opacity=".30"/>
+  ${treeSVG(x-16,y+4,1)}${treeSVG(x+2,y-4,1.15)}${treeSVG(x+17,y+5,.95)}${treeSVG(x-6,y+9,.85)}${treeSVG(x+11,y+11,.8)}
+  ${labelSVG(x,y+27,label,11,"#41562a")}</g>`;
+ if(t==="granary")return `<g><ellipse cx="${x}" cy="${y+15}" rx="24" ry="5" fill="#000" opacity=".12"/>
+  ${[-15,0,15].map(o=>`<g><rect x="${x+o-8}" y="${y-4}" width="16" height="17" fill="#d8c49a" stroke="#8a6d3b"/><path d="M${x+o-11} ${y-4} L${x+o} ${y-15} L${x+o+11} ${y-4} Z" fill="url(#roof${i})" stroke="#46351f" stroke-width=".7"/><rect x="${x+o-3}" y="${y+4}" width="6" height="9" fill="#6b4a2f"/></g>`).join("")}
+  ${labelSVG(x,y+29,label,11,"#5d4a2f")}</g>`;
+ if(t==="plain")return `<g><ellipse cx="${x+14}" cy="${y}" rx="52" ry="30" fill="url(#grass${i})" opacity=".55"/>
+  <ellipse cx="${x+14}" cy="${y}" rx="52" ry="30" fill="none" stroke="#a9b878" stroke-width="1.2" stroke-dasharray="4 5" opacity=".8"/>
+  ${labelSVG(x,y+4,label,11.5,"#6b7a44")}</g>`;
+ return labelSVG(x,y,label,11.5,"#6b7a44");}
+function terrainBG(i){let seed=i*131+17;const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648;};
+ let g=`<rect x="1" y="1" width="358" height="238" fill="url(#bg${i})"/><rect x="1" y="1" width="358" height="238" fill="url(#grass${i})" opacity=".35"/>`;
+ const fields=[[8,86,86,52],[262,86,90,52],[8,196,104,36],[248,196,104,36]].map((f,k)=>`<rect x="${f[0]}" y="${f[1]}" width="${f[2]}" height="${f[3]}" fill="${k%2?"#dcc794":"#c4cf96"}" opacity=".34" stroke="#b3a06e" stroke-width=".8"/>`).join("");
+ if(i===0)g+=`<g stroke="#c4ab7c" stroke-width="5" opacity=".55"><path d="M0 132 H360"/><path d="M180 60 V240"/><path d="M60 60 V240"/><path d="M300 60 V240"/></g><g fill="#b89a68" opacity=".5">${Array.from({length:14},(_,k)=>`<rect x="${14+(k%7)*50}" y="${k<7?76:140}" width="26" height="13" rx="2"/>`).join("")}</g>`;
+ else if(i===3||i===7||i===8||i===11)g+=fields;
+ else if(i===4)g+=`<path d="M0 14 L70 44 L130 18 L180 52 L236 16 L300 46 L360 14 L360 1 L0 1 Z" fill="url(#mtn${i})" opacity=".55"/><path d="M0 226 L66 198 L128 224 L184 192 L240 226 L302 198 L360 226 L360 239 L0 239 Z" fill="url(#mtn${i})" opacity=".55"/>`;
+ else if(i===6)g+=`<g fill="none" stroke="#93a562" stroke-width="1.3" opacity=".55"><path d="M0 70 Q90 44 180 66 T360 58"/><path d="M0 128 Q90 104 180 124 T360 116"/><path d="M0 186 Q90 164 180 182 T360 176"/></g>`;
+ else if(i===9)g+=`<ellipse cx="180" cy="120" rx="128" ry="86" fill="none" stroke="#2456a6" stroke-width="2.4" stroke-dasharray="8 6" opacity=".45"/><ellipse cx="180" cy="120" rx="104" ry="66" fill="none" stroke="#2456a6" stroke-width="1.4" stroke-dasharray="4 6" opacity=".35"/>`;
+ let tufts="";for(let k=0;k<46;k++){const x=8+rnd()*344,y=30+rnd()*200;tufts+=`<path d="M${x.toFixed(0)} ${y.toFixed(0)} l2 -5 M${(x+3).toFixed(0)} ${y.toFixed(0)} l-1 -6 M${(x+6).toFixed(0)} ${y.toFixed(0)} l3 -4" stroke="#7d9c52" stroke-width="1.1" fill="none" opacity=".45"/>`;}
+ let peb="";for(let k=0;k<26;k++){const x=8+rnd()*344,y=30+rnd()*200;peb+=`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(1+rnd()*1.6).toFixed(1)}" fill="#b3a06e" opacity=".4"/>`;}
+ return g+tufts+peb;}
 function battleMapSVG(i){const m=BMAPS[i];if(!m)return "";
  const unit=u=>{const[side,label,gen,x,y,w,h,mark]=u;const q=side==="q";
-  return `<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${q?"#7a1216":"#2456a6"}" stroke="${mark==="★"?"#d9b36a":"#3a2a18"}" stroke-width="${mark==="★"?3:1.2}"/>
-  <text x="${x+w/2}" y="${y+(gen?15:h/2+4)}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff7e0">${mark?mark+" ":""}${esc(label)}</text>
-  ${gen?`<text x="${x+w/2}" y="${y+29}" text-anchor="middle" font-size="10.5" fill="#f0d9a0">${esc(gen)}</text>`:""}</g>`;};
- const arrow=(a,j)=>{const[x1,y1,x2,y2,side]=a;return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${side==="q"?"#a31621":"#2456a6"}" stroke-width="3" marker-end="url(#ah${i}${side})" opacity=".85"/>`;};
+  return `<g><rect x="${x+2.5}" y="${y+3.5}" width="${w}" height="${h}" rx="6" fill="#000" opacity=".22"/>
+  <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="url(#${q?"q":"e"}${i})" stroke="${mark==="★"?"#d9b36a":"#2e1f10"}" stroke-width="${mark==="★"?3:1.4}"/>
+  <rect x="${x+3}" y="${y+3}" width="${w-6}" height="${h-6}" rx="4" fill="none" stroke="#fff7e0" stroke-width=".8" opacity=".45"/>
+  <path d="M${x+4} ${y+2} L${x+16} ${y+2} L${x+4} ${y+13} Z" fill="${q?"#d9b36a":"#9fc0e8"}"/>
+  <text x="${x+w/2}" y="${y+(gen?15.5:h/2+4.5)}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff7e0" style="paint-order:stroke;stroke:rgba(0,0,0,.4);stroke-width:2.5px">${mark?mark+" ":""}${esc(label)}</text>
+  ${gen?`<text x="${x+w/2}" y="${y+29.5}" text-anchor="middle" font-size="10.5" fill="#f0d9a0" style="paint-order:stroke;stroke:rgba(0,0,0,.4);stroke-width:2px">${esc(gen)}</text>`:""}</g>`;};
+ const road=a=>{const[x1,y1,x2,y2]=a;return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#dcc79c" stroke-width="8" stroke-linecap="round" opacity=".75"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#b89a68" stroke-width="1.4" stroke-dasharray="5 5" opacity=".8"/>`;};
+ const arrow=a=>{const[x1,y1,x2,y2,side]=a;return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#fff7e0" stroke-width="5.5" opacity=".55"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${side==="q"?"#a31621":"#2456a6"}" stroke-width="3" marker-end="url(#ah${i}${side})" opacity=".92"/>`;};
  return `<svg viewBox="0 0 360 240" role="img" aria-label="戦場マップ（模式図）">
  <defs><marker id="ah${i}q" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#a31621"/></marker>
- <marker id="ah${i}e" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2456a6"/></marker></defs>
- <rect x="1" y="1" width="358" height="238" fill="#f7efdb" stroke="#c9ae7c"/>
- <text x="10" y="20" font-size="13" font-weight="700" fill="#5d4a2f">${esc(m.terr)}</text>
- <text x="350" y="20" text-anchor="end" font-size="11" fill="#8a7a5a">模式図</text>
- ${m.deco.map(decoSVG).join("")}${m.arrows.map(arrow).join("")}${m.units.map(unit).join("")}</svg>`;}
+ <marker id="ah${i}e" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2456a6"/></marker>
+ <linearGradient id="bg${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3e7c8"/><stop offset=".55" stop-color="#eeddb4"/></linearGradient>
+ <linearGradient id="hill${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b7c483"/><stop offset="1" stop-color="#82955a"/></linearGradient>
+ <linearGradient id="mtn${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9b183"/><stop offset="1" stop-color="#6f7f52"/></linearGradient>
+ <linearGradient id="roof${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a5f3d"/><stop offset="1" stop-color="#46351f"/></linearGradient>
+ <linearGradient id="water${i}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5d8fb8"/><stop offset=".5" stop-color="#8fb8d4"/><stop offset="1" stop-color="#5d8fb8"/></linearGradient>
+ <linearGradient id="q${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9c1a20"/><stop offset="1" stop-color="#5d0d11"/></linearGradient>
+ <linearGradient id="e${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#35619f"/><stop offset="1" stop-color="#1d3d68"/></linearGradient>
+ <pattern id="grass${i}" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M4 22 l2 -6 M9 23 l-1 -7 M15 22 l3 -5 M21 23 l-2 -6" stroke="#8aa45e" stroke-width="1.2" fill="none" opacity=".7"/><circle cx="12" cy="8" r="1.3" fill="#a9b878" opacity=".7"/><circle cx="23" cy="14" r="1" fill="#c4cf96" opacity=".8"/></pattern>
+ <pattern id="stone${i}" width="16" height="11" patternUnits="userSpaceOnUse"><rect width="16" height="11" fill="#d8c49a"/><path d="M0 5.5 H16 M8 0 V5.5 M3 5.5 V11 M12 5.5 V11" stroke="#a98f5f" stroke-width="1"/></pattern>
+ </defs>
+ ${terrainBG(i)}
+ ${m.deco.map(d=>decoSVG(d,i)).join("")}${m.arrows.map(road).join("")}${m.arrows.map(arrow).join("")}${m.units.map(unit).join("")}
+ <rect x="1" y="1" width="358" height="238" fill="none" stroke="#a98f5f" stroke-width="2"/><rect x="5" y="5" width="350" height="230" fill="none" stroke="#c9ae7c" stroke-width="1"/>
+ ${labelSVG(11,21,m.terr,13.5,"#5d4a2f","start")}${labelSVG(349,21,"模式図",11,"#8a7a5a","end")}</svg>`;}
 function battleMapHTML(i){const m=BMAPS[i];if(!m)return "";
  return `<div class="bmap"><b>戦場マップ・陣形</b>${battleMapSVG(i)}
  <div class="legend"><span style="color:#7a1216">■</span> 秦軍（嬴政側）　<span style="color:#2456a6">■</span> ${esc(m.e)}　★大将　◆軍師　矢印は進軍・攻勢の方向。配置は作中の描写をもとにした模式図で、正確な位置・距離ではありません。</div>
