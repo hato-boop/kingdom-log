@@ -82,10 +82,13 @@ textarea{min-height:110px;line-height:1.6}
 .tb{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;margin:2px 4px 2px 0;background:linear-gradient(180deg,#e8c87a,#b08a3e);color:#3d2405;border:1px solid #8a6d3b;vertical-align:1px}
 .tb.former{background:#e9dfc9;color:#6b5844;border-color:#c9ae7c;font-weight:400}
 .tb.unit{background:#efe3c8;color:#5d0d11}
-.titlerow{display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid #e3d3ae;min-height:52px}
+.titlerow{display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid #e3d3ae;min-height:60px}
 .titlerow .seat{flex:0 0 74px;font-size:12.5px;color:#6b5844}
 .titlerow .who{flex:1;min-width:0}
-.titlerow .who button{background:none;border:0;font:inherit;font-weight:700;font-size:16.5px;cursor:pointer;padding:6px 2px;color:#7a1216;text-align:left}
+.titlerow .who button{background:none;border:0;font:inherit;font-weight:700;font-size:16.5px;cursor:pointer;padding:6px 2px;color:#7a1216;text-align:left;line-height:1.9}
+ruby{ruby-align:center}rt{font-size:.52em;font-weight:400;color:#6b5844;letter-spacing:.02em;line-height:1.2}
+.tb.namechip{font-size:13px;line-height:2.1;padding:4px 10px}.tb.namechip rt{font-size:8.5px;color:#5d4310}
+.card .nm{line-height:2}.sheet h3{line-height:1.9}
 .titlerow .st{flex:0 0 auto;font-size:12px;font-weight:700}
 .st.on{color:#2e7d4f}.st.off{color:#8c161b}.st.vac{color:#8a5a12}
 nav button{font-size:12.5px}
@@ -176,6 +179,12 @@ function save(){try{localStorage.setItem("kingdomlog:v1",JSON.stringify(store));
 const MAXVOL=81;const read=()=>Math.min(MAXVOL,Math.max(1,store.read|0||1));
 function roleAt(c,vol){let r=c.role;for(const h of c.hist){if(h[0]<=vol)r=h[1];}return r;}
 function nameAt(c,vol){let n=c.name;for(const h of c.nameHist){if(h[0]<=vol)n=h[1];}return n;}
+/* ルビ: 人物データの読み（カタカナ）をひらがな化して使い、人物データにない旧六将などは読み表で補う */
+const RUBY_EXTRA={"白起":"はくき","王齕":"おうこつ","胡傷":"こしょう","司馬錯":"しばさく","趙奢":"ちょうしゃ","呉慶":"ごけい","太呂慈":"たいろじ","晶仙":"しょうせん","馬統":"ばとう","輪虎":"りんこ","玄峰":"げんぽう","介子坊":"かいしぼう","姜燕":"きょうえん","李信":"りしん"};
+function kataToHira(t){return String(t).replace(/[ァ-ヶ]/g,ch=>String.fromCharCode(ch.charCodeAt(0)-0x60));}
+function rubyHTML(name,reading){if(!reading||!/[一-龯々]/.test(name))return esc(name);return `<ruby>${esc(name)}<rt>${esc(reading)}</rt></ruby>`;}
+function nameRuby(c,vol){const n=nameAt(c,vol);return rubyHTML(n,RUBY_EXTRA[n]||kataToHira(c.reading));}
+function plainNameRuby(name){return String(name).split("・").map(x=>rubyHTML(x,RUBY_EXTRA[x]||"")).join("・");}
 function weaponAt(c,vol){let w=c.weapon;for(const h of c.weaponHist){if(h[0]<=vol)w=h[1];}return w;}
 function aliveAt(c,vol){return !c.death||vol<c.death;}
 function emblem(c,size){const st=STATES[c.state]||STATES["他"];
@@ -183,7 +192,7 @@ function emblem(c,size){const st=STATES[c.state]||STATES["他"];
 function embHTML(c){const img=store.images[c.id];return `<span class="emb">${img?`<img src="${img}" alt="">`:emblem(c)}</span>`;}
 function badge(c){const st=STATES[c.state]||STATES["他"];return `<span class="badge" style="background:${st.c}">${esc(c.state)}</span>`;}
 function debutLabel(c){return `${arcOfVol(c.debut).name}（第${c.debut}巻ごろ）`;}
-function charCard(c){const v=read();return `<button class="card" data-char="${c.id}">${embHTML(c)}<span><span class="nm">${esc(nameAt(c,v))}</span><span class="rd">${esc(c.reading)}</span><div class="meta">${badge(c)}${esc(roleAt(c,v))}${aliveAt(c,v)?"":' <span class="dead">故人</span>'}${titleBadges(c,v,true)?`<br>${titleBadges(c,v,true)}`:""}<br>${esc(weaponAt(c,v))}<br>初登場：${esc(debutLabel(c))}</div></span></button>`;}
+function charCard(c){const v=read();return `<button class="card" data-char="${c.id}">${embHTML(c)}<span><span class="nm">${nameRuby(c,v)}</span><div class="meta">${badge(c)}${esc(roleAt(c,v))}${aliveAt(c,v)?"":' <span class="dead">故人</span>'}${titleBadges(c,v,true)?`<br>${titleBadges(c,v,true)}`:""}<br>${esc(weaponAt(c,v))}<br>初登場：${esc(debutLabel(c))}</div></span></button>`;}
 function visibleChars(){const v=read();return CHARS.filter(c=>c.debut<=v);}
 function renderChars(){const v=read();const states=["全","秦","趙","魏","韓","楚","燕","斉","他"];
  const tf=store.titleFilter||"all";
@@ -233,7 +242,7 @@ function segBar(d){return `<span class="bar" role="img" aria-label="総合値の
 function axisLegend(){return `<div class="axislegend">${AXES.map(ax=>`<span><i style="background:${ax[1]}"></i>${ax[0]}</span>`).join("")}<span>バーの色分け＝総合値の内訳</span></div>`;}
 function infoPanel(d,vol){if(!d)return '<div class="panel">この編には登場していません。</div>';const c=d.c;
  const top=d.axes.map((v,i)=>[v,AXES[i][0]]).sort((x,y)=>y[0]-x[0]).slice(0,2).map(x=>`${x[1]}${x[0]}`).join("・");
- return `<div class="panel"><div style="display:flex;gap:12px;align-items:center">${embHTML(c)}<div><b style="font-size:20px">${esc(nameAt(c,vol))}</b> <span class="note">${esc(c.reading)}</span><div>${badge(c)}${esc(roleAt(c,vol))}${aliveAt(c,vol)?"":' <span class="dead">故人</span>'}${titleBadges(c,vol,true)?`<div>${titleBadges(c,vol,true)}</div>`:""}</div></div></div>
+ return `<div class="panel"><div style="display:flex;gap:12px;align-items:center">${embHTML(c)}<div><b style="font-size:20px;line-height:1.9">${nameRuby(c,vol)}</b><div>${badge(c)}${esc(roleAt(c,vol))}${aliveAt(c,vol)?"":' <span class="dead">故人</span>'}${titleBadges(c,vol,true)?`<div>${titleBadges(c,vol,true)}</div>`:""}</div></div></div>
  <dl class="kv" style="margin-top:10px"><dt>初登場</dt><dd>${esc(debutLabel(c))}</dd><dt>武器・得意技</dt><dd>${esc(weaponAt(c,vol))}</dd><dt>総合値</dt><dd><span class="bigtotal">${d.total}</span> / 400（得意軸：${esc(top)}）</dd><dt>根拠メモ</dt><dd>${esc(d.memo)}</dd><dt>説明</dt><dd>${esc(c.desc)}</dd></dl>
  <div class="minibars" aria-label="軸別内訳">${d.axes.map((v,i)=>`<div class="mb"><span>${AXES[i][0]}</span><span class="track"><i style="width:${v}%;background:${AXES[i][1]}"></i></span><span>${v}</span></div>`).join("")}</div>
  <div class="rowbtns"><button class="btn sub" data-char="${c.id}">人物詳細を開く</button></div></div>`;}
@@ -364,12 +373,12 @@ function battleMapHTML(i){const m=BMAPS[i];if(!m)return "";
 function renderTitles(){const v=read();
  const active=TITLES.filter(g=>g.cat==="major").flatMap(g=>g.members.filter(m=>m[0]&&BYID[m[0]]&&v>=m[2]&&(!m[3]||v<m[3])&&aliveAt(BYID[m[0]],v)).map(m=>({g,m})));
  let h=`<h2>大将軍の称号</h2><p class="note">第${v}巻時点で判明している称号だけを表示します。就任していない称号や、先の退任・戦死は出しません。巻数は目安です。</p>`;
- if(active.length)h+=`<div class="panel"><b>いま称号を持つ将（第${v}巻時点）</b><div style="margin-top:8px">${active.map(({g,m})=>`<span class="tb">${esc(nameAt(BYID[m[0]],v))}・${esc(m[1])}</span>`).join("")}</div></div>`;
+ if(active.length)h+=`<div class="panel"><b>いま称号を持つ将（第${v}巻時点）</b><div style="margin-top:8px">${active.map(({g,m})=>`<span class="tb namechip">${nameRuby(BYID[m[0]],v)}・${esc(m[1])}</span>`).join("")}</div></div>`;
  for(const g of TITLES){
   if(v<g.reveal){h+=`<div class="panel locked"><b>🔒 未判明の称号</b><p class="note">読了ラインを進めると表示されます。</p></div>`;continue;}
   const rows=g.members.filter(m=>v>=m[2]).map(m=>{
    const c=BYID[m[0]];const ended=m[3]&&v>=m[3];
-   const who=m[0]===""?'<span class="note">—</span>':c&&c.debut<=v?`<button data-char="${c.id}">${esc(nameAt(c,v))}</button>`:`<b>${esc(m[0])}</b>`;
+   const who=m[0]===""?'<span class="note">—</span>':c&&c.debut<=v?`<button data-char="${c.id}">${nameRuby(c,v)}</button>`:`<b style="line-height:1.9">${plainNameRuby(m[0])}</b>`;
    const st=m[0]===""?'<span class="st vac">空席</span>':ended?`<span class="st off">${c&&c.death&&v>=c.death?"故人":"元・退任"}</span>`:'<span class="st on">現役</span>';
    return `<div class="titlerow"><span class="seat">${esc(m[1])}</span><span class="who">${who}${m[4]?`<div class="note">${esc(m[4])}</div>`:""}</span>${st}</div>`;}).join("");
   h+=`<div class="panel"><b style="font-size:18px">${esc(g.state)}・${esc(g.name)}</b><p class="note" style="margin:6px 0">${esc(g.desc)}</p>${rows||'<p class="note">この時点ではまだ誰も判明していません。</p>'}</div>`;}
@@ -395,7 +404,7 @@ function openSheet(html){$("#sheet").innerHTML=html+`<div class="rowbtns"><butto
  $("#sheetWrap").classList.add("open");$("#closeSheet").onclick=closeSheet;bindSheet();}
 function closeSheet(){$("#sheetWrap").classList.remove("open");}
 function openChar(id){const c=BYID[id];if(!c)return;const v=read();
- openSheet(`<div style="display:flex;gap:14px;align-items:center">${embHTML(c)}<div><h3>${esc(nameAt(c,v))}</h3><div class="note">${esc(c.reading)}・${esc(c.state)}国</div></div></div>
+ openSheet(`<div style="display:flex;gap:14px;align-items:center">${embHTML(c)}<div><h3>${nameRuby(c,v)}</h3><div class="note">${esc(c.state)}国</div></div></div>
  <dl class="kv" style="margin-top:12px"><dt>肩書</dt><dd>${badge(c)}${esc(roleAt(c,v))}${aliveAt(c,v)?"":' <span class="dead">故人</span>'}</dd>
  ${titlesFor(c,v).length?`<dt>称号</dt><dd>${titleBadges(c,v,true)}<div class="note">${titlesFor(c,v).map(t=>`${esc(t.g.name)}「${esc(t.seat)}」${t.active?"（現役）":"（元）"}`).join("／")}</div></dd>`:""}
  <dt>初登場</dt><dd>${esc(debutLabel(c))}</dd><dt>武器・得意技</dt><dd><span class="movechip">${esc(weaponAt(c,v))}</span></dd>
