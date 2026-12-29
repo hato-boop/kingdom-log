@@ -5,7 +5,7 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
-body{margin:0;font-family:"Hiragino Mincho ProN","Yu Mincho",serif;background:#f3ead8;color:#241a12;padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+body{margin:0;line-height:1.6;-webkit-tap-highlight-color:transparent;touch-action:manipulation;font-family:"Hiragino Mincho ProN","Yu Mincho",serif;background:#f3ead8;color:#241a12;padding-bottom:calc(72px + env(safe-area-inset-bottom))}
 header{background:linear-gradient(160deg,#8c161b,#5d0d11 60%,#3d090c);color:#f7e8c8;padding:calc(14px + env(safe-area-inset-top)) 16px 12px;border-bottom:4px solid #b08a3e}
 h1{margin:0;font-size:30px;letter-spacing:.14em}h1 .gold{color:#d9b36a}
 .sub{font-size:12px;opacity:.9;margin-top:2px}
@@ -14,8 +14,8 @@ h1{margin:0;font-size:30px;letter-spacing:.14em}h1 .gold{color:#d9b36a}
 .readbar input[type=range]{width:100%;height:32px;accent-color:#d9b36a}
 main{max-width:760px;margin:0 auto;padding:14px 14px 24px}
 h2{font-size:20px;border-left:6px solid #a31621;padding-left:8px;margin:18px 0 10px}
-.note{font-size:12px;color:#6b5844;line-height:1.6}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px}
+.note{font-size:13px;color:#5d4a33;line-height:1.65}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}.chips::-webkit-scrollbar{display:none}
 .chip{flex:0 0 auto;min-height:44px;padding:8px 14px;border-radius:999px;border:1.5px solid #8a6d3b;background:#fffaf0;font:inherit;font-size:14px;cursor:pointer}
 .chip.on{background:#7a1216;color:#f7e8c8;border-color:#7a1216}
 .chip.hasread{box-shadow:inset 0 0 0 2px #b08a3e}
@@ -23,7 +23,7 @@ h2{font-size:20px;border-left:6px solid #a31621;padding-left:8px;margin:18px 0 1
 .readpos{font-size:13.5px;color:#f0d9a0;font-weight:700;margin:2px 0 6px;line-height:1.5}
 .charpos{font-size:13.5px;color:#8a5a12;font-weight:700;line-height:1.6;margin:2px 0 4px;overflow-wrap:anywhere}
 .chip .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
-input[type=search],select,textarea{font-size:16px;font-family:inherit;width:100%;padding:11px;border:1.5px solid #b39b6d;border-radius:10px;background:#fffdf6}
+input[type=search],select,textarea{font-size:16px;min-height:48px;font-family:inherit;width:100%;padding:11px;border:1.5px solid #b39b6d;border-radius:10px;background:#fffdf6}
 .grid{display:grid;grid-template-columns:1fr;gap:10px}
 @media(min-width:620px){.grid{grid-template-columns:1fr 1fr}}
 .card{background:#fffaf0;border:1.5px solid #c9ae7c;border-radius:12px;padding:10px;display:flex;gap:12px;align-items:center;cursor:pointer;min-height:76px;text-align:left;font:inherit;width:100%}
@@ -85,7 +85,7 @@ textarea{min-height:110px;line-height:1.6}
 .titlerow{display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid #e3d3ae;min-height:60px}
 .titlerow .seat{flex:0 0 74px;font-size:12.5px;color:#6b5844}
 .titlerow .who{flex:1;min-width:0}
-.titlerow .who button{background:none;border:0;font:inherit;font-weight:700;font-size:16.5px;cursor:pointer;padding:6px 2px;color:#7a1216;text-align:left;line-height:1.9}
+.titlerow .who button{background:none;border:0;font:inherit;font-weight:700;font-size:16.5px;cursor:pointer;padding:6px 2px;min-height:44px;color:#7a1216;text-align:left;line-height:1.9}
 ruby{ruby-align:center}rt{font-size:.52em;font-weight:400;color:#6b5844;letter-spacing:.02em;line-height:1.2}
 .tb.namechip{font-size:13px;line-height:2.1;padding:4px 10px}.tb.namechip rt{font-size:8.5px;color:#5d4310}
 .card .nm{line-height:2}.sheet h3{line-height:1.9}
@@ -110,15 +110,32 @@ nav button{font-size:12.5px}
 .rankrow .tot .tmax{display:block;font-size:10.5px;color:#6b5844}
 .rankrow.top3 .tot .tnum{color:#8a5a12}
 .bigtotal{font-size:22px;font-weight:800;color:#7a1216}
+
+.readstep{display:flex;gap:8px;align-items:center}.readstep input[type=range]{flex:1;min-width:0}
+.stepbtn{flex:0 0 48px;height:48px;border-radius:50%;border:1.5px solid #b08a3e;background:rgba(0,0,0,.3);color:#f7e8c8;font-size:22px;cursor:pointer;line-height:1}
+.stepbtn:disabled{opacity:.35}
+.searchwrap{position:relative}.searchwrap input{padding-right:52px}
+.clearq{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;border-radius:50%;background:none;font-size:18px;color:#6b5844;cursor:pointer}
+details.about{margin:6px 0 10px}details.about summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:13.5px;color:#7a1216;font-weight:700}
+.abtag{display:inline-block;min-width:22px;text-align:center;font-size:11px;font-weight:800;color:#fff;border-radius:6px;padding:1px 5px;margin-left:6px;vertical-align:2px}
+.abtag.a{background:#a31621}.abtag.b{background:#2456a6}
+.rankrow.selA{box-shadow:inset 4px 0 0 #a31621;background:#fdf3e3}.rankrow.selB{box-shadow:inset 4px 0 0 #2456a6;background:#eef2fa}
+.card:active,.chip:active,.btn:active{transform:translateY(1px)}
+#toTop{position:fixed;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));width:48px;height:48px;border-radius:50%;border:1.5px solid #b08a3e;background:#7a1216;color:#f7e8c8;font-size:20px;cursor:pointer;z-index:29;display:none;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+#toTop.show{display:block}
+.savedmsg{font-size:12px;color:#2e7d4f;min-height:18px;margin-top:4px}
+body.sheetopen{overflow:hidden}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head><body>
 <header><h1>KINGDOM <span class="gold">LOG</span></h1>
 <div class="sub">漫画『キングダム』考察・振り返り — 戦国七雄人物録</div>
 <div class="readbar"><label><span>読了ライン</span><b id="readLabel"></b></label>
-<input type="range" id="readRange" min="1" max="81" step="1" aria-label="読了巻数">
+<div class="readstep"><button class="stepbtn" id="readMinus" aria-label="読了ラインを1巻戻す">−</button><input type="range" id="readRange" min="1" max="81" step="1" aria-label="読了巻数"><button class="stepbtn" id="readPlus" aria-label="読了ラインを1巻進める">＋</button></div>
 <div class="readpos" id="readArc" aria-live="polite"></div>
 <div class="note" style="color:#e8d5ae">情報範囲は単行本81巻まで。読了ラインより先の人物・階級・生死・合戦結果は表示されません。巻数は目安です。</div></div></header>
 <main id="app"></main>
 <nav id="tabs" aria-label="タブ"></nav>
+<button id="toTop" aria-label="ページの先頭へ戻る">↑</button>
 <div class="sheetwrap" id="sheetWrap" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
 <script>
 "use strict";
@@ -174,8 +191,17 @@ const HISTORY=[["嬴政と始皇帝", 1, "秦王・嬴政は史実では後に�
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
 let store={read:40,tab:"chars",state:"全",q:"",titleFilter:"all",arc:"a4",pa:"shin",pb:"riboku",memos:{},general:"",images:{}};
-try{const s=JSON.parse(localStorage.getItem("kingdomlog:v1")||"null");if(s&&typeof s==="object")store=Object.assign(store,s);}catch(e){}
-function save(){try{localStorage.setItem("kingdomlog:v1",JSON.stringify(store));}catch(e){alert("保存できませんでした（容量不足の可能性があります）");}}
+function sanitizeStore(s){const d={read:40,tab:"chars",state:"全",q:"",titleFilter:"all",arc:"a4",pa:"shin",pb:"riboku",memos:{},general:"",images:{}};
+ if(!s||typeof s!=="object"||Array.isArray(s))return d;
+ const str=(k)=>typeof s[k]==="string"?s[k]:d[k];
+ const obj=(k)=>s[k]&&typeof s[k]==="object"&&!Array.isArray(s[k])?Object.fromEntries(Object.entries(s[k]).filter(([,v])=>typeof v==="string")):d[k];
+ return {read:Math.min(81,Math.max(1,parseInt(s.read,10)||40)),tab:["chars","titles","power","battles","history","memo"].includes(s.tab)?s.tab:"chars",
+ state:str("state"),q:str("q"),titleFilter:str("titleFilter"),arc:str("arc"),pa:str("pa"),pb:str("pb"),
+ memos:obj("memos"),general:str("general"),images:obj("images")};}
+try{store=sanitizeStore(JSON.parse(localStorage.getItem("kingdomlog:v1")||"null"));}catch(e){store=sanitizeStore(null);}
+let saveWarned=false;
+function save(){try{localStorage.setItem("kingdomlog:v1",JSON.stringify(store));return true;}
+ catch(e){if(!saveWarned){saveWarned=true;alert("保存できませんでした（容量不足の可能性があります）。マイメモからデータを書き出して保管してください。");}return false;}}
 const MAXVOL=81;const read=()=>Math.min(MAXVOL,Math.max(1,store.read|0||1));
 function roleAt(c,vol){let r=c.role;for(const h of c.hist){if(h[0]<=vol)r=h[1];}return r;}
 function nameAt(c,vol){let n=c.name;for(const h of c.nameHist){if(h[0]<=vol)n=h[1];}return n;}
@@ -194,16 +220,17 @@ function badge(c){const st=STATES[c.state]||STATES["他"];return `<span class="b
 function debutLabel(c){return `${arcOfVol(c.debut).name}（第${c.debut}巻ごろ）`;}
 function charCard(c){const v=read();return `<button class="card" data-char="${c.id}">${embHTML(c)}<span><span class="nm">${nameRuby(c,v)}</span><div class="meta">${badge(c)}${esc(roleAt(c,v))}${aliveAt(c,v)?"":' <span class="dead">故人</span>'}${titleBadges(c,v,true)?`<br>${titleBadges(c,v,true)}`:""}<br>${esc(weaponAt(c,v))}<br>初登場：${esc(debutLabel(c))}</div></span></button>`;}
 function visibleChars(){const v=read();return CHARS.filter(c=>c.debut<=v);}
+function normQ(t){return kataToHira(String(t||"").toLowerCase()).replace(/[\s　・]/g,"");}
 function renderChars(){const v=read();const states=["全","秦","趙","魏","韓","楚","燕","斉","他"];
  const tf=store.titleFilter||"all";
  let list=visibleChars().filter(c=>(store.state==="全"||c.state===store.state)
   &&(tf==="all"||titlesFor(c,v).some(t=>tf==="major"?t.g.cat==="major":tf==="state"?t.g.cat==="state":t.g.cat==="unit"))
-  &&(!store.q||(nameAt(c,v)+c.reading+weaponAt(c,v)+roleAt(c,v)+titleText(c,v)).includes(store.q)));
+  &&(!store.q||normQ(nameAt(c,v)+c.reading+kataToHira(c.reading)+weaponAt(c,v)+roleAt(c,v)+titleText(c,v)).includes(normQ(store.q))));
  return `<h2>戦国七雄人物録</h2><div class="charpos" aria-live="polite">第${v}巻まで読了 ／ ${esc(arcPosLabel(v))}</div><p class="note">第${v}巻時点で登場している人物 ${list.length}名（全${visibleChars().length}名）。国で絞り込めます。</p>
- <input type="search" id="q" placeholder="名前・肩書・称号・武器で検索" value="${esc(store.q)}" aria-label="人物検索">
- <div class="chips">${states.map(s=>`<button class="chip ${store.state===s?"on":""}" data-state="${s}">${s==="全"?"すべて":`<span class="dot" style="background:${STATES[s].c}"></span>${s}`}</button>`).join("")}</div>
- <div class="chips" aria-label="称号で絞り込み">${[["all","称号：すべて"],["major","六大将軍・三大天・火龍"],["state","各国の大将軍級"],["unit","部隊・その他"]].map(x=>`<button class="chip ${(store.titleFilter||"all")===x[0]?"on":""}" data-titlefilter="${x[0]}">${x[1]}</button>`).join("")}</div>
- <div class="grid">${list.map(charCard).join("")||'<p class="note">該当する人物がいません。</p>'}</div>`;}
+ <div class="searchwrap"><input type="search" id="q" placeholder="名前・肩書・称号・武器で検索（かな可）" value="${esc(store.q)}" aria-label="人物検索" enterkeyhint="search" autocomplete="off">${store.q?'<button class="clearq" id="clearQ" aria-label="検索を消す">✕</button>':""}</div>
+ <div class="chips">${states.map(s=>`<button class="chip ${store.state===s?"on":""}" data-state="${s}" aria-pressed="${store.state===s}">${s==="全"?"すべて":`<span class="dot" style="background:${STATES[s].c}"></span>${s}`}</button>`).join("")}</div>
+ <div class="chips" aria-label="称号で絞り込み">${[["all","称号：すべて"],["major","六大将軍・三大天・火龍"],["state","各国の大将軍級"],["unit","部隊・その他"]].map(x=>`<button class="chip ${(store.titleFilter||"all")===x[0]?"on":""}" data-titlefilter="${x[0]}" aria-pressed="${(store.titleFilter||"all")===x[0]}">${x[1]}</button>`).join("")}</div>
+ <div class="grid">${list.map(charCard).join("")||'<p class="note">該当する人物がいません。</p><div class="rowbtns"><button class="btn sub" id="resetFilter">絞り込みをリセット</button></div>'}</div>`;}
 function powerAt(p,arcIdx){const c=BYID[p[0]];const arc=ARCS[arcIdx];const v=read();
  if(!c||c.debut>Math.min(arc.to,v))return null;
  if(c.death&&c.death<arc.from)return null;
@@ -254,13 +281,13 @@ function renderPower(){const ai=arcIdx(),arc=ARCS[ai],v=read();
  if(!ids.includes(store.pa))store.pa=ids[0];if(!ids.includes(store.pb)||store.pb===store.pa)store.pb=ids.find(i=>i!==store.pa)||ids[0];
  const A=rows.find(r=>r.c.id===store.pa),B=rows.find(r=>r.c.id===store.pb);
  const opts=sel=>rows.map(r=>`<option value="${r.c.id}" ${r.c.id===sel?"selected":""}>${esc(nameAt(r.c,Math.min(arc.to,v)))}（${esc(r.c.state)}）</option>`).join("");
- return `<h2>強さチャート</h2><p class="note">武力・知力・指揮力・経験値の4軸で比べます。武力・知力・指揮力は、公式ガイドブック等の公式パラメータの相対関係を参考にした考察値です（公式数値そのものではなく、作中の描写や編ごとの成長に合わせて調整しています）。経験値は作中の戦歴・年齢からの考察値で、公式の強さ順位ではありません。総合値は4軸（各100点満点）の合計400点満点で、武将だけでなく文官・王族も同じ物差しで比べています。編ごとに変わり、その編に登場した人物の編時点の値を示します。死亡・退場した人物はその編を最後に表示されません。金色の「読了ライン」印は、読了巻数が含まれる編です。</p>
- <div class="chips">${arcs.map(a=>{const isRead=a.id===arcOfVol(v).id;return `<button class="chip ${store.arc===a.id?"on":""}${isRead?" hasread":""}" data-arc="${a.id}"${isRead?` aria-label="${a.name}（読了ラインの編）"`:""}>${a.name}${isRead?'<span class="readbadge">読了ライン</span>':""}</button>`;}).join("")}</div>
+ return `<h2>強さチャート</h2><details class="about"><summary>数値の見方</summary><p class="note">武力・知力・指揮力・経験値の4軸で比べます。武力・知力・指揮力は、公式ガイドブック等の公式パラメータの相対関係を参考にした考察値です（公式数値そのものではなく、作中の描写や編ごとの成長に合わせて調整しています）。経験値は作中の戦歴・年齢からの考察値で、公式の強さ順位ではありません。総合値は4軸（各100点満点）の合計400点満点で、武将だけでなく文官・王族も同じ物差しで比べています。編ごとに変わり、その編に登場した人物の編時点の値を示します。死亡・退場した人物はその編を最後に表示されません。金色の「読了ライン」印は、読了巻数が含まれる編です。</p></details>
+ <div class="chips">${arcs.map(a=>{const isRead=a.id===arcOfVol(v).id;return `<button class="chip ${store.arc===a.id?"on":""}${isRead?" hasread":""}" data-arc="${a.id}" aria-pressed="${store.arc===a.id}"${isRead?` aria-label="${a.name}（読了ラインの編）"`:""}>${a.name}${isRead?'<span class="readbadge">読了ライン</span>':""}</button>`;}).join("")}</div>
  <div class="panel"><div class="selrow"><select id="pa" aria-label="比較A">${opts(store.pa)}</select><button class="swap" id="swap" aria-label="入れ替え">⇄</button><select id="pb" aria-label="比較B">${opts(store.pb)}</select></div>
  ${radar(A,B)}${totalScore(A,B,Math.min(arc.to,v))}${cmpTable(A,B,Math.min(arc.to,v))}</div>
  ${infoPanel(A,Math.min(arc.to,v))}${infoPanel(B,Math.min(arc.to,v))}
  <h2>総合力ランキング — ${arc.name}</h2><p class="note">行をタップで比較Bにセット、ⓘで人物情報が開きます。</p>${axisLegend()}
- <div class="panel">${rows.map((r,i)=>`<div class="rankrow${i<3?" top3":""}" data-rank="${r.c.id}" role="button" tabindex="0"><span class="no">${i+1}</span>${embHTML(r.c)}<span class="grow"><span class="nm">${esc(nameAt(r.c,Math.min(arc.to,v)))}</span> <span class="note">${esc(r.c.state)}・${esc(roleAt(r.c,Math.min(arc.to,v)))}</span>${titleBadges(r.c,Math.min(arc.to,v),false)}${segBar(r)}</span><span class="tot"><span class="tnum">${r.total}</span><span class="tmax">/ 400</span></span><button class="infoBtn" data-info="${r.c.id}" aria-label="人物情報">ⓘ</button></div>`).join("")}</div>`;}
+ <div class="panel">${rows.map((r,i)=>`<div class="rankrow${i<3?" top3":""}${r.c.id===store.pa?" selA":r.c.id===store.pb?" selB":""}" data-rank="${r.c.id}" role="button" tabindex="0" aria-label="${esc(nameAt(r.c,Math.min(arc.to,v)))}を比較にセット"><span class="no">${i+1}</span>${embHTML(r.c)}<span class="grow"><span class="nm">${esc(nameAt(r.c,Math.min(arc.to,v)))}</span>${r.c.id===store.pa?'<span class="abtag a">A</span>':r.c.id===store.pb?'<span class="abtag b">B</span>':""} <span class="note">${esc(r.c.state)}・${esc(roleAt(r.c,Math.min(arc.to,v)))}</span>${titleBadges(r.c,Math.min(arc.to,v),false)}${segBar(r)}</span><span class="tot"><span class="tnum">${r.total}</span><span class="tmax">/ 400</span></span><button class="infoBtn" data-info="${r.c.id}" aria-label="人物情報">ⓘ</button></div>`).join("")}</div>`;}
 /* 戦場マップ（模式図）: BATTLESと同順。e=敵軍名, terr=地形名, deco=[種類,x,y,ラベル], units=[陣営q/e,部隊名,将名,x,y,w,h,印], arrows=[x1,y1,x2,y2,陣営], note=陣形の要点 */
 const BMAPS=[
 {e:"成蟜軍",terr:"咸陽・王都",deco:[["castle",180,42,"王宮"],["forest",42,48,""],["forest",322,52,""]],units:[["e","成蟜軍","成蟜",132,74,96,34,"★"],["e","王都守備軍","",238,96,96,34,""],["q","嬴政・昌文君","嬴政",24,182,104,34,"★"],["q","山の民","楊端和",140,182,96,34,""],["q","信・河了貂","",248,182,96,34,""]],arrows:[[72,180,120,112,"q"],[188,180,180,112,"q"],[296,180,262,134,"q"]],note:"山の民が王都へ突入して守りが崩れ、嬴政が王位を取り戻した。"},
@@ -394,15 +421,29 @@ function renderHistory(){const v=read();return `<h2>史実メモ</h2><p class="n
 function renderMemo(){return `<h2>マイメモ</h2><div class="panel"><label>全体メモ<textarea id="generalMemo" placeholder="考察や感想を自由に">${esc(store.general)}</textarea></label>
  <div class="rowbtns"><button class="btn" id="exportBtn">データを書き出す（JSON）</button>
  <label class="btn sub" style="display:inline-flex;align-items:center">読み込む<input type="file" id="importFile" accept="application/json" hidden></label></div>
- <p class="note">読了ライン・マイメモ・差し込み画像をJSONで保存／復元できます。</p></div>`;}
+ <div class="savedmsg" id="savedMsg" aria-live="polite"></div><p class="note">読了ライン・マイメモ・差し込み画像をJSONで保存／復元できます。メモは入力すると自動で保存されます。</p></div>`;}
 const TABS=[["chars","人物","将"],["titles","称号","印"],["power","強さ","力"],["battles","合戦","戦"],["history","史実","史"],["memo","マイメモ","筆"]];
-function render(){const v=read();$("#readLabel").textContent=`第${v}巻まで読了`;$("#readRange").value=v;$("#readArc").textContent=`現在地：${arcPosLabel(v)}`;
- $("#tabs").innerHTML=TABS.map(t=>`<button data-tab="${t[0]}" class="${store.tab===t[0]?"on":""}"><span class="ic">${t[2]}</span>${t[1]}</button>`).join("");
+const scrollPos={};let lastTab=null;
+function render(keepScroll){const v=read();$("#readLabel").textContent=`第${v}巻まで読了`;const rr=$("#readRange");rr.value=v;rr.setAttribute("aria-valuetext",`第${v}巻まで読了、${arcPosLabel(v)}`);
+ $("#readArc").textContent=`現在地：${arcPosLabel(v)}`;
+ const rm=$("#readMinus"),rp=$("#readPlus");if(rm)rm.disabled=v<=1;if(rp)rp.disabled=v>=MAXVOL;
+ if(lastTab&&lastTab!==store.tab)scrollPos[lastTab]=window.scrollY;
+ $("#tabs").innerHTML=TABS.map(t=>`<button data-tab="${t[0]}" class="${store.tab===t[0]?"on":""}" aria-current="${store.tab===t[0]?"page":"false"}"><span class="ic" aria-hidden="true">${t[2]}</span>${t[1]}</button>`).join("");
  $("#app").innerHTML=store.tab==="titles"?renderTitles():store.tab==="power"?renderPower():store.tab==="battles"?renderBattles():store.tab==="history"?renderHistory():store.tab==="memo"?renderMemo():renderChars();
- bind();}
-function openSheet(html){$("#sheet").innerHTML=html+`<div class="rowbtns"><button class="btn sub" id="closeSheet">閉じる</button></div>`;
- $("#sheetWrap").classList.add("open");$("#closeSheet").onclick=closeSheet;bindSheet();}
-function closeSheet(){$("#sheetWrap").classList.remove("open");}
+ bind();
+ if(lastTab!==store.tab){window.scrollTo(0,scrollPos[store.tab]||0);lastTab=store.tab;}
+ document.querySelectorAll(".chips .chip.on").forEach(ch=>{const box=ch.parentElement;
+  box.scrollLeft=Math.max(0,ch.offsetLeft-box.clientWidth/2+ch.clientWidth/2);});}
+let sheetReturnFocus=null;
+function openSheet(html){if(!$("#sheetWrap").classList.contains("open"))sheetReturnFocus=document.activeElement;
+ $("#sheet").innerHTML=html+`<div class="rowbtns"><button class="btn sub" id="closeSheet">閉じる</button></div>`;
+ $("#sheetWrap").classList.add("open");document.body.classList.add("sheetopen");
+ $("#sheet").scrollTop=0;$("#closeSheet").onclick=closeSheet;bindSheet();
+ const first=$("#sheet").querySelector("textarea,button:not(#closeSheet)")||$("#closeSheet");
+ if(first&&window.matchMedia("(pointer:fine)").matches)first.focus();}
+function closeSheet(){if(!$("#sheetWrap").classList.contains("open"))return;
+ $("#sheetWrap").classList.remove("open");document.body.classList.remove("sheetopen");
+ if(sheetReturnFocus&&sheetReturnFocus.focus)sheetReturnFocus.focus();sheetReturnFocus=null;}
 function openChar(id){const c=BYID[id];if(!c)return;const v=read();
  openSheet(`<div style="display:flex;gap:14px;align-items:center">${embHTML(c)}<div><h3>${nameRuby(c,v)}</h3><div class="note">${esc(c.state)}国</div></div></div>
  <dl class="kv" style="margin-top:12px"><dt>肩書</dt><dd>${badge(c)}${esc(roleAt(c,v))}${aliveAt(c,v)?"":' <span class="dead">故人</span>'}</dd>
@@ -414,35 +455,49 @@ function openChar(id){const c=BYID[id];if(!c)return;const v=read();
  ${store.images[id]?`<button class="btn sub" id="imgClear">画像を外す</button>`:""}</div>`);
  const ta=$("#charMemo");ta.oninput=()=>{store.memos[id]=ta.value;save();};
  const f=$("#imgFile");f.onchange=()=>{const file=f.files[0];if(!file)return;const r=new FileReader();
-  r.onload=()=>{store.images[id]=r.result;save();render();openChar(id);};r.readAsDataURL(file);};
+  r.onload=()=>{const im=new Image();im.onload=()=>{try{const sc=Math.min(1,512/Math.max(im.width,im.height));
+     const cv=document.createElement("canvas");cv.width=Math.max(1,Math.round(im.width*sc));cv.height=Math.max(1,Math.round(im.height*sc));
+     cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);store.images[id]=cv.toDataURL("image/jpeg",.85);}
+     catch(e){store.images[id]=r.result;}save();render();openChar(id);};
+    im.onerror=()=>{store.images[id]=r.result;save();render();openChar(id);};im.src=r.result;};r.readAsDataURL(file);};
  const cl=$("#imgClear");if(cl)cl.onclick=()=>{delete store.images[id];save();render();openChar(id);};}
 function bindSheet(){document.querySelectorAll("[data-char]").forEach(el=>el.onclick=e=>{e.stopPropagation();openChar(el.dataset.char);});}
 function bind(){
- document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{store.tab=b.dataset.tab;save();render();window.scrollTo(0,0);});
+ document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{if(store.tab===b.dataset.tab){window.scrollTo({top:0,behavior:"smooth"});return;}scrollPos[store.tab]=window.scrollY;store.tab=b.dataset.tab;save();render();});
  document.querySelectorAll("[data-state]").forEach(b=>b.onclick=()=>{store.state=b.dataset.state;save();render();});
  document.querySelectorAll("[data-titlefilter]").forEach(b=>b.onclick=()=>{store.titleFilter=b.dataset.titlefilter;save();render();});
  document.querySelectorAll("[data-arc]").forEach(b=>b.onclick=()=>{store.arc=b.dataset.arc;save();render();});
  document.querySelectorAll("[data-bmap]").forEach(b=>b.onclick=()=>{const i=+b.dataset.bmap;
    openSheet(`<h3>${esc(BATTLES[i][0])}</h3><div class="bmapbig">${battleMapSVG(i)}</div><p class="formation" style="line-height:1.65">${esc(BMAPS[i].note)}</p><p class="note">配置は作中の描写をもとにした模式図です。★大将　◆軍師　矢印は進軍・攻勢の方向。</p>`);});
  document.querySelectorAll("[data-char]").forEach(el=>el.onclick=()=>openChar(el.dataset.char));
- document.querySelectorAll("[data-rank]").forEach(el=>{el.onclick=e=>{if(e.target.closest("[data-info]"))return;
+ document.querySelectorAll("[data-rank]").forEach(el=>{el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();el.click();}};
+   el.onclick=e=>{if(e.target.closest("[data-info]"))return;
    if(el.dataset.rank===store.pa){const t=store.pa;store.pa=store.pb;store.pb=t;}else store.pb=el.dataset.rank;save();render();window.scrollTo(0,0);};});
  document.querySelectorAll("[data-info]").forEach(b=>b.onclick=e=>{e.stopPropagation();const ai=arcIdx();
    const p=POWER.find(x=>x[0]===b.dataset.info);const d=powerAt(p,ai);
    openSheet(infoPanel(d,Math.min(ARCS[ai].to,read()))+`<div class="rowbtns"><button class="btn" id="setB">比較Bにセット</button></div>`);
    $("#setB").onclick=()=>{store.pb=b.dataset.info;save();closeSheet();render();window.scrollTo(0,0);};});
- const q=$("#q");if(q)q.oninput=()=>{store.q=q.value;save();const pos=q.selectionStart;render();const nq=$("#q");nq.focus();nq.setSelectionRange(pos,pos);};
+ const q=$("#q");if(q)q.oninput=()=>{store.q=q.value;save();const pos=q.selectionStart,sy=window.scrollY;render();window.scrollTo(0,sy);const nq=$("#q");nq.focus();try{nq.setSelectionRange(pos,pos);}catch(e){}};
+ const cq=$("#clearQ");if(cq)cq.onclick=()=>{store.q="";save();render();const nq=$("#q");if(nq)nq.focus();};
+ const rf=$("#resetFilter");if(rf)rf.onclick=()=>{store.q="";store.state="全";store.titleFilter="all";save();render();};
  const pa=$("#pa"),pb=$("#pb");if(pa)pa.onchange=()=>{store.pa=pa.value;save();render();};
  if(pb)pb.onchange=()=>{store.pb=pb.value;save();render();};
  const sw=$("#swap");if(sw)sw.onclick=()=>{const t=store.pa;store.pa=store.pb;store.pb=t;save();render();};
- const gm=$("#generalMemo");if(gm)gm.oninput=()=>{store.general=gm.value;save();};
+ const gm=$("#generalMemo");if(gm)gm.oninput=()=>{store.general=gm.value;const ok=save();const sm=$("#savedMsg");if(sm)sm.textContent=ok?"保存しました":"保存できませんでした";};
  const ex=$("#exportBtn");if(ex)ex.onclick=()=>{const blob=new Blob([JSON.stringify(store,null,2)],{type:"application/json"});
-  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="kingdom-log-data.json";a.click();URL.revokeObjectURL(a.href);};
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`kingdom-log-data-${new Date().toISOString().slice(0,10)}.json`;a.click();URL.revokeObjectURL(a.href);};
  const im=$("#importFile");if(im)im.onchange=()=>{const f=im.files[0];if(!f)return;f.text().then(t=>{try{const s=JSON.parse(t);
-   if(s&&typeof s==="object"){store=Object.assign(store,s);save();render();alert("読み込みました");}}catch(e){alert("読み込めませんでした");}});};}
+   if(s&&typeof s==="object"&&!Array.isArray(s)){store=sanitizeStore(s);save();render();alert("読み込みました");}else alert("読み込めませんでした");}catch(e){alert("読み込めませんでした");}});};}
 $("#readRange").oninput=e=>{store.read=+e.target.value;save();render();};
+$("#readMinus").onclick=()=>{store.read=Math.max(1,read()-1);save();render();};
+$("#readPlus").onclick=()=>{store.read=Math.min(MAXVOL,read()+1);save();render();};
 $("#sheetWrap").addEventListener("click",e=>{if(e.target.id==="sheetWrap")closeSheet();});
-document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet();
+ if(e.key==="/"&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){const q=$("#q");if(q){e.preventDefault();q.focus();}}});
+const toTop=$("#toTop");addEventListener("scroll",()=>{toTop.classList.toggle("show",window.scrollY>600);},{passive:true});
+toTop.onclick=()=>window.scrollTo({top:0,behavior:"smooth"});
 render();
-if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+if("serviceWorker" in navigator){const hadController=!!navigator.serviceWorker.controller;let reloaded=false;
+ navigator.serviceWorker.addEventListener("controllerchange",()=>{if(hadController&&!reloaded){reloaded=true;location.reload();}});
+ navigator.serviceWorker.register("sw.js").then(r=>r.update()).catch(()=>{});}
 </script></body></html>
