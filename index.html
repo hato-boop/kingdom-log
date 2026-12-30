@@ -1580,10 +1580,105 @@ function mapTroopsAt(state,v){const list=MAP_TROOPS[state]||MAP_TROOPS["他"];le
 const MAP_TROOP_POS={"他":[140,168],"秦":[150,398],"趙":[460,98],"燕":[638,172],"斉":[645,330],"魏":[490,292],"韓":[368,452],"楚":[398,528]};
 /* 兵力ピルと重なる国の国名位置（領土モードで兵力表示中だけずらす。韓はピル自体が国名を兼ねる） */
 const MAP_TROOP_NAME_POS={"燕":[600,150],"斉":[585,315],"楚":[398,502]};
-function mapMountains(){const chains=[];
- const chain=(x1,y1,x2,y2,n)=>{for(let i=0;i<n;i++){const t=n===1?0:i/(n-1);chains.push([x1+(x2-x1)*t,y1+(y2-y1)*t]);}};
- chain(402,92,410,252,9);chain(95,440,295,430,10);chain(300,76,520,64,9);chain(252,138,296,242,6);chain(520,432,640,472,6);
- return chains.map(p=>`<path d="M${p[0]-8} ${p[1]+6} L${p[0]} ${p[1]-8} L${p[0]+8} ${p[1]+6} M${p[0]} ${p[1]-8} L${p[0]-2.5} ${p[1]+6}" fill="none" stroke="#6f5a38" stroke-width="1.4" opacity=".5"/>`).join("");}
+/* 地図イラストの精緻化: 静的な地形・枠飾りは一度だけ組み立ててキャッシュし、再描画の重さを抑える。
+   パターンと <use> の再利用でノード数を抑え、フィルター（ぼかし等）は使わない。 */
+function mapMountainIcon(x,y,sc,seed){const rot=((seed*37)%7-3)*2,sx=sc*(0.9+((seed*13)%4)*0.09);
+ return `<use href="#mapMtn" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot}) scale(${sx.toFixed(2)} ${sc.toFixed(2)})"/>`;}
+function mapMountains(){const pts=[];
+ const chain=(x1,y1,x2,y2,n,sc)=>{for(let i=0;i<n;i++){const t=n===1?0:i/(n-1);
+  const bow=Math.sin(t*Math.PI)*6,dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy)||1;
+  pts.push([x1+dx*t-dy/len*bow,y1+dy*t+dx/len*bow,sc*(0.82+((i*29)%5)*0.11)]);}};
+ /* 太行・秦嶺・陰山・燕山・呂梁・中条・嵩山・泰山・大別・巫山・巴山ほか（二列目を小さく重ねて奥行きを出す） */
+ chain(402,92,410,252,11,1);chain(388,100,396,244,9,.72);
+ chain(95,440,295,430,12,1);chain(110,452,285,444,9,.7);
+ chain(300,76,520,64,11,.95);chain(545,66,720,58,9,.85);
+ chain(252,138,296,242,7,.9);chain(322,118,352,232,7,.68);
+ chain(300,318,352,352,5,.62);chain(356,382,402,408,4,.6);
+ chain(628,238,690,262,5,.8);chain(520,432,640,472,7,.85);
+ chain(120,470,210,512,6,.9);chain(210,512,300,548,6,.8);
+ chain(86,250,120,420,8,.85);chain(560,392,640,430,5,.65);
+ return pts.map((p,i)=>mapMountainIcon(p[0],p[1],p[2],i+3)).join("");}
+const MAP_STATE_TEX={"他":"mapTexCross","秦":"mapTexDiag","趙":"mapTexDot","燕":"mapTexWave","斉":"mapTexDot","魏":"mapTexCross","韓":"mapTexDiag","楚":"mapTexWave"};
+let MAP_TERRAIN_CACHE=null,MAP_FRAME_CACHE="";
+function mapTerrainSVG(part){
+ if(!MAP_TERRAIN_CACHE){
+  const tree=(x,y,sc)=>`<use href="#mapTree" transform="translate(${x} ${y}) scale(${sc})"/>`;
+  const forest=(cx,cy,n,rx,ry)=>{let out="";for(let i=0;i<n;i++){const a=i*2.39996,r=Math.sqrt((i+.5)/n);
+   out+=tree((cx+Math.cos(a)*rx*r).toFixed(1),(cy+Math.sin(a)*ry*r).toFixed(1),(.75+((i*17)%4)*.14).toFixed(2));}return out;};
+  const trib=d=>`<path d="${d}" fill="none" stroke="#f3ead8" stroke-width="5" stroke-linecap="round" opacity=".45"/><path d="${d}" fill="none" stroke="#4d83ad" stroke-width="2.6" stroke-linecap="round" opacity=".75"/>`;
+  const road=d=>`<path d="${d}" fill="none" stroke="#8a6d3b" stroke-width="2" stroke-dasharray="1.5 6" stroke-linecap="round" opacity=".55"/>`;
+  const wall=pts=>`<polyline points="${pts}" fill="none" stroke="#5d4a2f" stroke-width="2.6" stroke-linejoin="round" opacity=".7"/>`
+   +pts.split(" ").map(q=>{const a=q.split(",");return `<rect x="${+a[0]-3.5}" y="${+a[1]-3.5}" width="7" height="7" fill="#e8d5a8" stroke="#5d4a2f" stroke-width="1.1" opacity=".9"/>`;}).join("");
+  const lake=(cx,cy,rx,ry,label,ly)=>`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#7fa8c9" fill-opacity=".6" stroke="#4d83ad" stroke-width="1.6"/><path d="M${cx-rx*.55} ${cy} q${rx*.28} ${-ry*.7} ${rx*.55} 0 t${rx*.55} 0" fill="none" stroke="#2f5b8f" stroke-width="1.2" opacity=".6"/>`
+   +(label?`<text x="${cx}" y="${ly}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2f5b8f" style="paint-order:stroke;stroke:#f3ead8;stroke-width:3px">${label}</text>`:"");
+  const back=`
+  <polygon points="735,40 800,40 800,620 745,620 720,480 740,370 775,270 735,200 765,110" fill="#7fa8c9" fill-opacity=".20"/>
+  <polygon points="735,40 800,40 800,620 745,620 720,480 740,370 775,270 735,200 765,110" fill="url(#mapSea)"/>
+  <polygon points="30,55 260,45 300,120 210,150 60,140" fill="url(#mapDesert)"/>
+  <polygon points="300,40 760,35 765,75 520,70 340,80" fill="url(#mapDesert)" opacity=".7"/>
+  <polygon points="330,270 560,260 575,380 430,405 330,380" fill="url(#mapField)" opacity=".55"/>
+  <polygon points="120,270 300,260 310,420 150,440 90,360" fill="url(#mapField)" opacity=".45"/>
+  <polygon points="430,430 660,420 700,520 560,575 430,540" fill="url(#mapField)" opacity=".35"/>`;
+  const front=`
+  <ellipse cx="405" cy="172" rx="27" ry="96" fill="#b08a3e" opacity=".10"/>
+  <ellipse cx="195" cy="440" rx="108" ry="21" fill="#b08a3e" opacity=".10"/>
+  <ellipse cx="580" cy="452" rx="72" ry="24" fill="#b08a3e" opacity=".09"/>
+  ${trib("M95,352 C150,338 195,336 235,330 C268,325 292,338 312,356")}
+  ${trib("M352,150 C360,205 372,252 398,292")}
+  ${trib("M438,150 C445,190 452,215 470,238")}
+  ${trib("M300,430 C360,415 430,425 500,442 C560,455 640,448 720,428")}
+  ${trib("M215,445 C235,478 285,500 350,498")}
+  ${trib("M545,300 C600,285 655,282 720,292")}
+  ${trib("M600,182 C640,158 690,152 738,172")}
+  ${trib("M455,505 C470,470 482,455 500,442")}
+  ${lake(525,535,42,13,"雲夢沢",562)}${lake(405,552,36,11,"洞庭湖",580)}
+  ${lake(665,492,30,12,"彭蠡沢",520)}${lake(592,332,20,9,"",0)}${lake(558,302,15,7,"",0)}
+  ${forest(95,145,11,42,30)}${forest(185,108,8,34,20)}${forest(612,92,8,36,16)}
+  ${forest(692,88,7,30,15)}${forest(715,338,8,26,30)}${forest(132,415,7,26,26)}
+  ${forest(250,532,10,44,20)}${forest(562,522,9,40,18)}${forest(652,545,7,34,16)}
+  ${road("M235,330 L300,360 L345,392 L455,325 L575,300 L690,285")}
+  ${road("M235,330 L298,418 L400,455 L500,480")}
+  ${road("M465,230 L455,325 L500,480")}
+  ${road("M665,120 L690,285")}
+  ${road("M235,330 L315,300 L360,215 L465,230")}
+  ${wall("330,78 430,68 545,64 700,50")}
+  ${wall("62,285 78,365 105,442")}
+  ${mapMountains()}
+  <text x="786" y="190" font-size="14" font-weight="700" fill="#2f5b8f" opacity=".85" transform="rotate(90 786 190)" text-anchor="middle" style="paint-order:stroke;stroke:#f3ead8;stroke-width:3px">東海</text>
+  <text x="76" y="84" font-size="11" font-weight="700" fill="#8a6d3b" transform="rotate(-6 76 84)" style="paint-order:stroke;stroke:#f3ead8;stroke-width:3px">黄土高原</text>
+  <text x="560" y="50" font-size="11" font-weight="700" fill="#5d4a2f" style="paint-order:stroke;stroke:#f3ead8;stroke-width:3px">長城</text>
+  <text x="158" y="314" font-size="11.5" font-weight="700" fill="#2f5b8f" transform="rotate(-7 158 314)" style="paint-order:stroke;stroke:#f3ead8;stroke-width:3px">渭水</text>
+  <text x="545" y="428" font-size="11.5" font-weight="700" fill="#2f5b8f" transform="rotate(3 545 428)" style="paint-order:stroke;stroke:#f3ead8;stroke-width:3px">淮水</text>
+  <text x="242" y="494" font-size="11.5" font-weight="700" fill="#2f5b8f" transform="rotate(16 242 494)" style="paint-order:stroke;stroke:#f3ead8;stroke-width:3px">漢水</text>
+  <text x="602" y="264" font-size="11.5" font-weight="700" fill="#2f5b8f" transform="rotate(8 602 264)" style="paint-order:stroke;stroke:#f3ead8;stroke-width:3px">済水</text>`;
+  MAP_TERRAIN_CACHE={back,front};}
+ return MAP_TERRAIN_CACHE[part]||"";}
+function mapFrameSVG(){
+ if(MAP_FRAME_CACHE)return MAP_FRAME_CACHE;
+ let ticks="";
+ for(let x=56;x<800;x+=50)ticks+=`<line x1="${x}" y1="13" x2="${x}" y2="19"/><line x1="${x}" y1="601" x2="${x}" y2="607"/>`;
+ for(let y=56;y<620;y+=50)ticks+=`<line x1="13" y1="${y}" x2="19" y2="${y}"/><line x1="781" y1="${y}" x2="787" y2="${y}"/>`;
+ const corner=(x,y,dx,dy)=>`<path d="M${x+dx*26} ${y} L${x} ${y} L${x} ${y+dy*26}" fill="none" stroke="#7a1216" stroke-width="3"/><path d="M${x+dx*13} ${y+dy*13} l${dx*6} ${dy*6} l${-dx*6} ${dy*6} l${-dx*6} ${-dy*6} Z" fill="#b08a3e" stroke="#7a1216" stroke-width="1"/>`;
+ const rose=(()=>{let pts="";for(let i=0;i<8;i++){const a=i*Math.PI/4-Math.PI/2,r=i%2?13:27;
+   const x=58+Math.cos(a)*r,y=560+Math.sin(a)*r,a2=a+.32;
+   pts+=`<path d="M58,560 L${(58+Math.cos(a2)*9).toFixed(1)},${(560+Math.sin(a2)*9).toFixed(1)} L${x.toFixed(1)},${y.toFixed(1)} Z" fill="${i%2?"#b08a3e":"#7a1216"}" opacity=".9"/>`;}
+  return `<circle cx="58" cy="560" r="34" fill="#f7ecd2" fill-opacity=".92" stroke="#b08a3e" stroke-width="1.6"/><circle cx="58" cy="560" r="29" fill="none" stroke="#b08a3e" stroke-width=".9" stroke-dasharray="3 3"/>${pts}<circle cx="58" cy="560" r="3.4" fill="#2b1a10"/><text x="58" y="518" text-anchor="middle" font-size="13" font-weight="700" fill="#7a1216" style="paint-order:stroke;stroke:#f3ead8;stroke-width:3px">北</text>`;})();
+ MAP_FRAME_CACHE=`<g pointer-events="none">
+  <rect x="6" y="6" width="788" height="608" fill="none" stroke="#7a1216" stroke-width="2.4"/>
+  <rect x="13" y="13" width="774" height="594" fill="none" stroke="#b08a3e" stroke-width="1.2"/>
+  <g stroke="#8a6d3b" stroke-width="1.4" opacity=".75">${ticks}</g>
+  ${corner(13,13,1,1)}${corner(787,13,-1,1)}${corner(13,607,1,-1)}${corner(787,607,-1,-1)}
+  <g><rect x="18" y="16" width="122" height="38" fill="#f7ecd2" fill-opacity=".94" stroke="#7a1216" stroke-width="2"/>
+  <rect x="22" y="20" width="114" height="30" fill="none" stroke="#b08a3e" stroke-width="1"/>
+  <text x="79" y="42" text-anchor="middle" font-size="17" font-weight="700" letter-spacing="3" fill="#2b1a10">戦国七雄之図</text></g>
+  ${rose}
+  <g><text x="575" y="584" font-size="11" font-weight="700" fill="#5d4a2f">縮尺（模式）</text>
+  <rect x="575" y="590" width="80" height="7" fill="#2b1a10"/><rect x="655" y="590" width="80" height="7" fill="#f7ecd2" stroke="#2b1a10" stroke-width="1.2"/>
+  <text x="575" y="610" font-size="10.5" fill="#5d4a2f">0</text>
+  <text x="655" y="610" text-anchor="middle" font-size="10.5" fill="#5d4a2f">約250km</text>
+  <text x="735" y="610" text-anchor="end" font-size="10.5" fill="#5d4a2f">約500km</text></g>
+ </g>`;
+ return MAP_FRAME_CACHE;}
 function mapRoutePoints(c,v){const home=MAP_HOME_OVERRIDE[c.id]||MAP_HOME[c.state]||MAP_HOME["他"];
  const pts=[{x:home[0],y:home[1],label:`拠点：${home[2]}`,vol:c.debut}];
  BATTLES.forEach((b,i)=>{if(b[1]<=v&&b[3].includes(c.id)){const p=MAP_BATTLE_POS[i];pts.push({x:p[0],y:p[1],label:b[0],vol:b[1]});}});
@@ -1605,25 +1700,45 @@ function renderMap(){const v=read();const mode=store.mapMode==="heat"?"heat":"te
  let svg=`<svg id="mapSvg" viewBox="${mapView.join(" ")}" role="group" aria-label="中華地図（模式図）。番号ピンを選ぶと合戦の詳細を表示します">
  <title>中華地図（模式図）</title>
  <defs><pattern id="mapHatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="9" height="9" fill="rgba(163,22,33,.10)"/><line x1="0" y1="0" x2="0" y2="9" stroke="#a31621" stroke-width="2" opacity=".55"/></pattern>
+ <pattern id="mapFiber" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M2 7 l9 -2 M14 19 l10 -3 M5 23 l7 -2" stroke="#b08a3e" stroke-width=".8" opacity=".20"/></pattern>
+ <pattern id="mapSea" width="34" height="18" patternUnits="userSpaceOnUse"><path d="M0 6 Q8.5 -1 17 6 T34 6 M-8 15 Q0 8 9 15 T26 15 T43 15" fill="none" stroke="#4d83ad" stroke-width="1.4" opacity=".5"/></pattern>
+ <pattern id="mapDesert" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="5" cy="6" r="1.4" fill="#b98a4a" opacity=".55"/><circle cx="16" cy="15" r="1.4" fill="#b98a4a" opacity=".55"/><path d="M2 19 q5 -3 10 0" fill="none" stroke="#b98a4a" stroke-width="1" opacity=".45"/></pattern>
+ <pattern id="mapField" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M0 0 H24 M0 12 H24 M0 24 H24 M0 0 V24 M12 0 V24 M24 0 V24" stroke="#7a8a4a" stroke-width=".9" opacity=".32"/></pattern>
+ <pattern id="mapTexDot" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1.4" fill="#2b1a10" opacity=".16"/><circle cx="12" cy="12" r="1.4" fill="#2b1a10" opacity=".16"/></pattern>
+ <pattern id="mapTexDiag" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M-2 14 L14 -2" stroke="#2b1a10" stroke-width="1.1" opacity=".13"/></pattern>
+ <pattern id="mapTexCross" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M9 3 V15 M3 9 H15" stroke="#2b1a10" stroke-width="1" opacity=".11"/></pattern>
+ <pattern id="mapTexWave" width="20" height="10" patternUnits="userSpaceOnUse"><path d="M0 5 Q5 0 10 5 T20 5" fill="none" stroke="#2b1a10" stroke-width="1" opacity=".15"/></pattern>
+ <g id="mapMtn"><path d="M-11 7 L0 -13 L11 7 Z" fill="#d9c49a" fill-opacity=".55" stroke="#6f5a38" stroke-width="1.2" stroke-linejoin="round"/><path d="M0 -13 L-3.8 7 M0 -13 L3.3 2.6 M-6 1.3 l3.2 2.6 M5 .7 l-3 3" fill="none" stroke="#6f5a38" stroke-width=".9" opacity=".65"/></g>
+ <g id="mapTree"><path d="M0 7 L0 -2" stroke="#6b4a2f" stroke-width="2.2" stroke-linecap="round"/><circle cx="0" cy="-7" r="6.5" fill="#5d7a45" fill-opacity=".55" stroke="#47603a" stroke-width="1"/><circle cx="-4.5" cy="-3" r="4.2" fill="#5d7a45" fill-opacity=".5" stroke="#47603a" stroke-width=".9"/><circle cx="4.5" cy="-3" r="4.2" fill="#5d7a45" fill-opacity=".5" stroke="#47603a" stroke-width=".9"/></g>
  <marker id="mapArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#a31621"/></marker>
- <radialGradient id="mapPaper" cx="50%" cy="42%"><stop offset="0%" stop-color="#f7ecd2"/><stop offset="100%" stop-color="#e9d7ae"/></radialGradient></defs>
- <rect x="0" y="0" width="800" height="620" fill="url(#mapPaper)"/>`;
+ <radialGradient id="mapPaper" cx="50%" cy="42%"><stop offset="0%" stop-color="#f7ecd2"/><stop offset="100%" stop-color="#e9d7ae"/></radialGradient>
+ <radialGradient id="mapVignette" cx="50%" cy="46%" r="72%"><stop offset="62%" stop-color="rgba(90,60,20,0)"/><stop offset="100%" stop-color="rgba(90,60,20,.30)"/></radialGradient></defs>
+ <rect x="0" y="0" width="800" height="620" fill="url(#mapPaper)"/>
+ <rect x="0" y="0" width="800" height="620" fill="url(#mapFiber)"/>
+ <ellipse cx="150" cy="90" rx="90" ry="42" fill="#b08a3e" opacity=".08"/>
+ <ellipse cx="680" cy="540" rx="110" ry="52" fill="#b08a3e" opacity=".08"/>
+ <ellipse cx="430" cy="330" rx="150" ry="80" fill="#fff6df" opacity=".20"/>`;
  /* 塗り → 秦領 → 河川 → 山脈 → 防衛ライン → 国境 → ラベル の順に重ね、境界と文字が埋もれないようにする */
+ svg+=mapTerrainSVG("back");
  svg+=MAP_STATES.map(st=>{const col=(STATES[st.state]||STATES["他"]).c;
   const op=elite?(.16+.48*(elite[st.state].index/maxIndex)):.42;
-  return `<polygon points="${st.pts}" fill="${col}" fill-opacity="${op.toFixed(2)}"/>`;}).join("");
- svg+=flipped.map(r=>`<polygon points="${r[4]}" fill="#26221f" fill-opacity="${elite?.38:.50}"/>`).join("");
+  return `<polygon points="${st.pts}" fill="${col}" fill-opacity="${op.toFixed(2)}"/><polygon points="${st.pts}" fill="url(#${MAP_STATE_TEX[st.state]||"mapTexDot"})"/>`;}).join("");
+ svg+=flipped.map(r=>`<polygon points="${r[4]}" fill="#26221f" fill-opacity="${elite?.38:.50}"/><polygon points="${r[4]}" fill="url(#mapTexDiag)"/>`).join("");
  if(v>=78)svg+=`<polygon points="430,185 520,180 535,250 470,275 425,245" fill="url(#mapHatch)"/>`;
  const riverY="M40,365 C150,335 215,300 262,252 C302,212 292,152 342,122 C402,86 472,96 522,132 C562,160 556,222 602,262 C652,302 722,302 792,286";
  const riverC="M40,525 C180,485 300,515 420,490 C540,465 645,505 792,472";
- svg+=`<path d="${riverY}" fill="none" stroke="#f3ead8" stroke-width="10" stroke-linecap="round" opacity=".5"/>
- <path d="${riverC}" fill="none" stroke="#f3ead8" stroke-width="10" stroke-linecap="round" opacity=".5"/>
- <path d="${riverY}" fill="none" stroke="#4d83ad" stroke-width="5.5" stroke-linecap="round" opacity=".8"/>
- <path d="${riverC}" fill="none" stroke="#4d83ad" stroke-width="5.5" stroke-linecap="round" opacity=".8"/>`;
- svg+=mapMountains();
+ svg+=`<path d="${riverY}" fill="none" stroke="#f3ead8" stroke-width="11" stroke-linecap="round" opacity=".5"/>
+ <path d="${riverC}" fill="none" stroke="#f3ead8" stroke-width="11" stroke-linecap="round" opacity=".5"/>
+ <path d="${riverY}" fill="none" stroke="#4d83ad" stroke-width="6" stroke-linecap="round" opacity=".82"/>
+ <path d="${riverC}" fill="none" stroke="#4d83ad" stroke-width="6" stroke-linecap="round" opacity=".82"/>
+ <path d="${riverY}" fill="none" stroke="#bcd6ea" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="16 11" opacity=".75"/>
+ <path d="${riverC}" fill="none" stroke="#bcd6ea" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="16 11" opacity=".75"/>`;
+ svg+=mapTerrainSVG("front");
  if(v>=25)svg+=`<path d="M300,360 L298,418" fill="none" stroke="#a31621" stroke-width="3" stroke-dasharray="8 5" opacity=".85"/>`;
  if(v>=66)svg+=`<path d="M390,95 L485,150 L465,230" fill="none" stroke="#2456a6" stroke-width="3" stroke-dasharray="8 5" opacity=".85"/>`;
- svg+=MAP_STATES.map(st=>`<polygon points="${st.pts}" fill="none" stroke="#5d4a2f" stroke-width="2.2" stroke-linejoin="round"/>`).join("");
+ svg+=MAP_STATES.map(st=>{const inner=st.pts.split(" ").map(q=>{const a=q.split(",").map(Number);
+   return (st.cx+(a[0]-st.cx)*.982).toFixed(1)+","+(st.cy+(a[1]-st.cy)*.982).toFixed(1);}).join(" ");
+  return `<polygon points="${st.pts}" fill="none" stroke="#f3ead8" stroke-width="4.6" stroke-linejoin="round" opacity=".5"/><polygon points="${st.pts}" fill="none" stroke="#5d4a2f" stroke-width="2.2" stroke-linejoin="round"/><polygon points="${inner}" fill="none" stroke="#5d4a2f" stroke-width=".9" stroke-dasharray="5 4" opacity=".45" stroke-linejoin="round"/>`;}).join("");
  svg+=flipped.map(r=>`<polygon points="${r[4]}" fill="none" stroke="#b08a3e" stroke-width="2.2" stroke-dasharray="6 3" stroke-linejoin="round"/>`).join("");
  if(v>=78)svg+=`<polygon points="430,185 520,180 535,250 470,275 425,245" fill="none" stroke="#a31621" stroke-width="2" stroke-dasharray="7 4" stroke-linejoin="round"/>`;
  if(!elite)svg+=MAP_STATES.map(st=>{
@@ -1644,12 +1759,21 @@ function renderMap(){const v=read();const mode=store.mapMode==="heat"?"heat":"te
  svg+=MAP_PASSES.map((p,i)=>{const L=MAP_PASS_LABEL[i];
   /* 函谷関は合戦ピンが出たら地名が重複するので、関所ラベルはピンのない時期だけ出す */
   const showLabel=!(p[0]==="函谷関"&&v>=25);
-  return `<g><rect x="${p[1]-8}" y="${p[2]-3}" width="16" height="11" fill="#fffaf0" stroke="#5d4a2f" stroke-width="1.5"/>
-  <path d="M${p[1]-11} ${p[2]-3} L${p[1]} ${p[2]-12} L${p[1]+11} ${p[2]-3} Z" fill="#7a5f3d" stroke="#5d4a2f" stroke-width="1.1"/>
+  return `<g><rect x="${p[1]-21}" y="${p[2]-1}" width="13" height="10" fill="#cbb27f" stroke="#5d4a2f" stroke-width="1.2"/>
+  <rect x="${p[1]+8}" y="${p[2]-1}" width="13" height="10" fill="#cbb27f" stroke="#5d4a2f" stroke-width="1.2"/>
+  <path d="M${p[1]-21} ${p[2]-1} h3 v-3 h3.5 v3 h3.5 v-3 h3 M${p[1]+8} ${p[2]-1} h3 v-3 h3.5 v3 h3.5 v-3 h3" fill="none" stroke="#5d4a2f" stroke-width="1.1"/>
+  <rect x="${p[1]-12}" y="${p[2]-13}" width="8" height="22" fill="#e8d5a8" stroke="#5d4a2f" stroke-width="1.3"/>
+  <rect x="${p[1]+4}" y="${p[2]-13}" width="8" height="22" fill="#e8d5a8" stroke="#5d4a2f" stroke-width="1.3"/>
+  <path d="M${p[1]-14.5} ${p[2]-13} L${p[1]-8} ${p[2]-20} L${p[1]-1.5} ${p[2]-13} Z" fill="#7a5f3d" stroke="#5d4a2f" stroke-width="1.1"/>
+  <path d="M${p[1]+1.5} ${p[2]-13} L${p[1]+8} ${p[2]-20} L${p[1]+14.5} ${p[2]-13} Z" fill="#7a5f3d" stroke="#5d4a2f" stroke-width="1.1"/>
+  <path d="M${p[1]-4} ${p[2]+9} L${p[1]-4} ${p[2]-2} Q${p[1]} ${p[2]-7} ${p[1]+4} ${p[2]-2} L${p[1]+4} ${p[2]+9} Z" fill="#3a2a18"/>
+  <path d="M${p[1]} ${p[2]-14} V${p[2]-26} M${p[1]} ${p[2]-26} l9 3 l-9 3" fill="#a31621" stroke="#7a1216" stroke-width="1.2"/>
   ${showLabel?`<text x="${p[1]+L[0]}" y="${p[2]+L[1]}" text-anchor="${L[2]}" font-size="12.5" font-weight="700" fill="#3a2a18" ${halo}>${p[0]}</text>`:""}</g>`;}).join("");
  svg+=MAP_CAPITALS.map((c,i)=>{const L=MAP_CAPITAL_LABEL[i];
-  return `<g><circle cx="${c[1]}" cy="${c[2]}" r="5" fill="#f7e8c8" stroke="#2b1a10" stroke-width="2"/>
-  <circle cx="${c[1]}" cy="${c[2]}" r="1.7" fill="#2b1a10"/>
+  return `<g><path d="M${c[1]-13} ${c[2]+9} L${c[1]-13} ${c[2]-4} L${c[1]-9} ${c[2]-4} L${c[1]-9} ${c[2]-8} L${c[1]-4.5} ${c[2]-8} L${c[1]-4.5} ${c[2]-4} L${c[1]+4.5} ${c[2]-4} L${c[1]+4.5} ${c[2]-8} L${c[1]+9} ${c[2]-8} L${c[1]+9} ${c[2]-4} L${c[1]+13} ${c[2]-4} L${c[1]+13} ${c[2]+9} Z" fill="#e8d5a8" stroke="#2b1a10" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M${c[1]-16} ${c[2]-8} L${c[1]} ${c[2]-17} L${c[1]+16} ${c[2]-8} L${c[1]+11} ${c[2]-8} L${c[1]} ${c[2]-13.5} L${c[1]-11} ${c[2]-8} Z" fill="#7a1216" stroke="#2b1a10" stroke-width="1.1" stroke-linejoin="round"/>
+  <path d="M${c[1]-3.5} ${c[2]+9} L${c[1]-3.5} ${c[2]+1} Q${c[1]} ${c[2]-3} ${c[1]+3.5} ${c[2]+1} L${c[1]+3.5} ${c[2]+9} Z" fill="#2b1a10"/>
+  <circle cx="${c[1]-8}" cy="${c[2]+2}" r="1.3" fill="#2b1a10"/><circle cx="${c[1]+8}" cy="${c[2]+2}" r="1.3" fill="#2b1a10"/>
   <text x="${c[1]+L[0]}" y="${c[2]+L[1]}" text-anchor="${L[2]}" font-size="14" font-weight="700" fill="#2b1a10" opacity="${modern?.5:1}" ${halo}>${c[0]}</text></g>`;}).join("");
  if(modern){svg+=`<g pointer-events="none">`+MAP_MODERN_PROV.map(p=>`<polygon points="${p[1]}" fill="rgba(36,86,166,.07)" stroke="#2456a6" stroke-width="1.8" stroke-dasharray="7 5" stroke-linejoin="round"/>
   <text x="${p[2]}" y="${p[3]}" text-anchor="middle" font-size="14" font-weight="700" fill="#2456a6" opacity=".88" ${halo}>${p[0]}</text>`).join("")
@@ -1679,7 +1803,7 @@ function renderMap(){const v=read();const mode=store.mapMode==="heat"?"heat":"te
   <text x="${p[0]+L[0]}" y="${p[1]+L[1]}" text-anchor="${L[2]}" font-size="${sel?15:14}" font-weight="700" fill="#7a1216" pointer-events="none" ${halo}>${esc(p[2])}</text></g>`;}).join("");
  if(routePts.length)svg+=routePts.map((p,i)=>`<g pointer-events="none"><circle cx="${p.x-16}" cy="${p.y-16}" r="10" fill="#b08a3e" stroke="#fffaf0" stroke-width="2.5"/>
   <text x="${p.x-16}" y="${p.y-11.5}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2b1a10">${i+1}</text></g>`).join("");
- svg+=`</svg>`;
+ svg+=`<rect x="0" y="0" width="800" height="620" fill="url(#mapVignette)" pointer-events="none"/>`+mapFrameSVG()+`</svg>`;
  let mini="";
  if(mapSelBattle>=0){const b=BATTLES[mapSelBattle],done=v>=b[2];
   const parts=b[3].filter(id=>BYID[id]&&BYID[id].debut<=v);
@@ -1745,7 +1869,7 @@ function renderMap(){const v=read();const mode=store.mapMode==="heat"?"heat":"te
   <span><i class="pin ongoing"></i>進行中の合戦</span>
   <span><i class="sw"></i>秦領化した地域</span>
   <span><i class="line"></i>防衛ライン</span>
-  <span>城門＝関所</span><span>○＝都</span><span>山の記号＝山脈</span>
+  <span>城門＝関所</span><span>城の記号＝都</span><span>山の記号＝山脈</span><span>木の記号＝森</span><span>点線＝古道</span>
   ${troopsOn?'<span><i class="sw troops"></i>兵力（推定・万人）</span>':""}
  </div>
  ${troopList}
