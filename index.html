@@ -147,7 +147,7 @@ body.sheetopen{overflow:hidden}body.sheetopen #scroller{overflow:hidden}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .stattitle{margin:0;font-size:17px;color:#7a1216}
 .statsvg{width:100%;height:auto;display:block}
-.statlegend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:#54432e;margin-top:6px}
+.statlegend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:#54432e;margin-top:6px}.statlegend span{white-space:nowrap}
 .statlegend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .hrow{display:grid;grid-template-columns:82px 1fr 118px;gap:8px;align-items:center;margin:7px 0;font-size:13px}
 .htrack{display:flex;height:16px;background:#efe3c8;border-radius:4px;overflow:hidden}
@@ -162,12 +162,13 @@ body.sheetopen{overflow:hidden}body.sheetopen #scroller{overflow:hidden}
 .histbar i{display:block;width:100%;border-radius:3px 3px 0 0}
 .histbar em{font-style:normal;font-size:9.5px;color:#6b5844;line-height:1.3;min-height:12px}
 .histaxis{display:flex;justify-content:space-between;font-size:10px;color:#6b5844}
-@media(max-width:430px){.hrow{grid-template-columns:70px 1fr 104px}.statrow{grid-template-columns:96px 1fr 96px}}
+.statrow>*,.hrow>*,.minibar2>*{min-width:0}.statrow-lbl,.hrow>span:first-child{overflow-wrap:anywhere}
+@media(max-width:430px){.hrow{grid-template-columns:76px 1fr 100px}.statrow{grid-template-columns:88px 1fr 94px}}
 .stackgroup{padding:8px 0;border-bottom:1px solid #e3d3ae}.stackgroup:last-of-type{border-bottom:0}
 .stackhead{display:flex;gap:7px;align-items:baseline;flex-wrap:wrap;margin-bottom:5px}.stackhead .dot{display:inline-block;width:10px;height:10px;border-radius:50%}
 .stackrow{display:grid;grid-template-columns:58px 1fr 42px;gap:7px;align-items:center;margin:4px 0;font-size:12px}
-.stackrow.dim{opacity:.42}.stacklbl{color:#54432e;text-align:right}.stackn{font-weight:700;color:#7a1216}
-.stackbar{display:flex;height:22px;border:1px solid #c9ae7c;border-radius:5px;overflow:hidden;background:#efe3c8}
+.stackrow.dim{opacity:.58}.stacklbl{color:#54432e;text-align:right}.stackn{font-weight:700;color:#7a1216}
+.stackbar{display:flex;height:26px;border:1px solid #c9ae7c;border-radius:5px;overflow:hidden;background:#efe3c8}
 .stackbar.empty{align-items:center;padding-left:8px;color:#6b5844;font-size:11px}
 .stackseg{border:0;border-right:1px solid rgba(255,250,240,.75);color:#fff;font:inherit;font-size:11px;font-weight:700;cursor:pointer;min-width:0;padding:0}
 .stackseg:last-child{border-right:0}
@@ -179,7 +180,7 @@ body.sheetopen{overflow:hidden}body.sheetopen #scroller{overflow:hidden}
 .minibar2{display:grid;grid-template-columns:64px 1fr 92px;gap:8px;align-items:center;font-size:12px;color:#54432e;margin:3px 0}
 .minibar2 .track{height:9px;background:#e8dcc0;border-radius:4px;overflow:hidden}.minibar2 .track i{display:block;height:100%}
 .minibarval{font-weight:700;color:#7a1216;text-align:right}
-.histbar{border:0;background:none;font:inherit;cursor:pointer;padding:0}
+.histbar{border:0;background:none;font:inherit;cursor:pointer;padding:0}.histbar:disabled{cursor:default;opacity:.5}
 .statbtnrow{width:100%;background:none;border:0;border-bottom:1px solid #e3d3ae;font:inherit;cursor:pointer;color:inherit;text-align:left;min-height:44px}
 @media(max-width:430px){.stackrow{grid-template-columns:52px 1fr 38px}.minibar2{grid-template-columns:58px 1fr 84px}}
 
@@ -201,7 +202,7 @@ body.sheetopen{overflow:hidden}body.sheetopen #scroller{overflow:hidden}
 /* 統計再生の軽量化: 点はクラスで描き、再生中は画面外カードのレイアウト・描画を省く */
 .scdot{fill-opacity:.72;stroke:#fffaf0;stroke-width:.7;cursor:pointer}
 .tdot{fill-opacity:.78;stroke:#fffaf0;stroke-width:.8;cursor:pointer}
-.edot{stroke:#fffaf0;stroke-width:1;cursor:pointer}
+.edot{stroke:#fffaf0;stroke-width:1;cursor:pointer;pointer-events:none}.edot-hit{fill:transparent;cursor:pointer}
 .statsec{min-width:0}
 body.statplaying .statreadbar{box-shadow:none}
 body.statplaying #statBody .statsec-card{content-visibility:auto;contain-intrinsic-size:auto 320px}
@@ -964,7 +965,7 @@ function renderStatsSections(omitTitles){const v=read();const vis=visibleChars()
  const tip=(title,body)=>{const id="t"+(++tipSeq);tips[id]=[title,body];return id;};
  const tipList=(title,members,sortFn)=>tip(title,()=>nameList(sortFn?[...members].sort(sortFn):members));
  const nameList=rs=>rs.length?`<div class="statnames">${rs.map(r=>`<button class="chip statnamechip" data-char="${r.c.id}">${nameRuby(r.c,v)}<span class="statnameval">武${r.axes[0]} 知${r.axes[1]} 総${r.total}</span></button>`).join("")}</div>`:'<p class="note">該当する人物がいません。</p>';
- const scopeChips=`<div class="chips" aria-label="統計の対象切り替え">${[["all","全員（故人含む）"],["alive","現役のみ（読了ライン時点で生存）"]].map(x=>`<button class="chip ${scope===x[0]?"on":""}" data-statscope="${x[0]}" aria-pressed="${scope===x[0]}">${x[1]}</button>`).join("")}</div>`;
+ const scopeChips=`<div class="chips" role="group" aria-label="統計の対象切り替え">${[["all","全員（故人含む）"],["alive","現役のみ（読了ライン時点で生存）"]].map(x=>`<button class="chip ${scope===x[0]?"on":""}" data-statscope="${x[0]}" aria-pressed="${scope===x[0]}">${x[1]}</button>`).join("")}</div>`;
  /* 1. 武力×知力 散布図 */
  const scatter=(()=>{const W=360,H=300,L=40,R=350,T=14,B=262;
   const X=val=>L+(R-L)*val/100,Y=val=>B-(B-T)*val/100;
@@ -980,6 +981,9 @@ function renderStatsSections(omitTitles){const v=read();const vis=visibleChars()
   for(const i of [0,1]){let m=null;for(const r of all)if(!m||r.axes[i]>m.axes[i])m=r;
    if(m&&!cand.includes(m))cand.push(m);}
   const placed=[];const overlaps=(a,b)=>a.x1<b.x2+2&&a.x2>b.x1-2&&a.y1<b.y2+2&&a.y2>b.y1-2;
+  const you=diagScatterPos();
+  if(you){const yx=X(you.chi),yy=Y(you.bu);
+   placed.push({x1:Math.max(L,yx-46),x2:Math.min(R,yx+46),y1:yy-13,y2:yy+13});}
   for(const r of cand){const x=X(r.axes[1]),y=Y(r.axes[0]),name=nameAt(r.c,v);
    const tw=Math.max(18,name.length*10.5),th=12;
    const tries=[];
@@ -998,16 +1002,16 @@ function renderStatsSections(omitTitles){const v=read();const vis=visibleChars()
    const ly=(chosen.box.y1+chosen.box.y2)/2;
    if(Math.hypot(lx-x,ly-y)>13)s+=`<line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${lx.toFixed(1)}" y2="${ly.toFixed(1)}" stroke="#8a6d3b" stroke-width=".8" stroke-opacity=".65"/>`;
    s+=`<text x="${chosen.tx.toFixed(1)}" y="${chosen.ty.toFixed(1)}" text-anchor="${chosen.anchor}" font-size="10" font-weight="700" fill="#2b1a10" stroke="#f3ead8" stroke-width="2.5" paint-order="stroke">${esc(name)}</text>`;}
-  const you=diagScatterPos();
   if(you){const yx=X(you.chi),yy=Y(you.bu),anchor=yx>R-58?"end":"start",lx=anchor==="end"?yx-11:yx+11;
    s+=`<g><circle cx="${yx.toFixed(1)}" cy="${yy.toFixed(1)}" r="10" fill="rgba(217,179,106,.35)" stroke="#b08a3e" stroke-width="1.2"/>`
     +`<text x="${yx.toFixed(1)}" y="${(yy+5).toFixed(1)}" text-anchor="middle" font-size="15" font-weight="800" fill="#b8860b" stroke="#fffaf0" stroke-width="2.5" paint-order="stroke">★${omitTitles?"":`<title>あなた（将星診断の推定位置） 武力${you.bu.toFixed(0)} 知力${you.chi.toFixed(0)}</title>`}</text>`
     +`<text x="${lx.toFixed(1)}" y="${(yy+4).toFixed(1)}" text-anchor="${anchor}" font-size="11" font-weight="800" fill="#8a5a12" stroke="#f3ead8" stroke-width="2.5" paint-order="stroke">あなた</text></g>`;}
   s+="</svg>";
-  const legend=`<div class="statlegend">${Object.keys(STATES).map(k=>`<span><i style="background:${STATES[k].c}"></i>${k==="他"?"その他":k}</span>`).join("")}${you?'<span style="color:#8a5a12;font-weight:700">★ あなた（将星診断）</span>':""}</div>`;
+  const presentStates=Object.keys(STATES).filter(k=>all.some(r=>r.c.state===k));
+  const legend=`<div class="statlegend">${presentStates.map(k=>`<span><i style="background:${STATES[k].c}"></i>${k==="他"?"その他":k}</span>`).join("")}${you?'<span style="color:#8a5a12;font-weight:700">★ あなた（将星診断）</span>':""}</div>`;
   return s+legend;})();
  /* 2. 国別・戦力の厚みと消耗度（武力の層別100%積み上げ横棒：累計と現役を並べる） */
- const countryCard=(()=>{const tiers=[[95,100,"95以上","#7a1216"],[90,94,"90〜94","#c0392b"],[85,89,"85〜89","#d9a441"],[0,84,"84以下","#cbb98f"]];
+ const countryCard=(()=>{const tiers=[[95,100,"95以上","#7a1216","#fff"],[90,94,"90〜94","#c0392b","#fff"],[85,89,"85〜89","#d9a441","#3a2a18"],[0,84,"84以下","#cbb98f","#3a2a18"]];
   const order=["秦","趙","魏","楚","韓","斉","燕","他"];
   const bar=(rs,label,dim,state)=>{if(!rs.length)return `<div class="stackrow${dim?" dim":""}"><span class="stacklbl">${label}</span><span class="stackbar empty">対象なし</span><span class="stackn">0名</span></div>`;
    const buckets=[[],[],[],[]];
@@ -1016,7 +1020,7 @@ function renderStatsSections(omitTitles){const v=read();const vis=visibleChars()
     if(!members.length)return "";
     const w=members.length/rs.length*100;
     const id=tipList(`${state==="他"?"その他":state}・${label} 武力${t[2]}（${members.length}名）`,members,(a,b)=>b.axes[0]-a.axes[0]);
-    return `<button class="stackseg" data-stattip="${id}" style="width:${w.toFixed(1)}%;background:${t[3]}" aria-label="${esc(state)} ${label} 武力${t[2]} ${members.length}名">${w>=(narrow?15:11)?members.length:""}</button>`;}).join("");
+    return `<button class="stackseg" data-stattip="${id}" style="width:${w.toFixed(1)}%;background:${t[3]};color:${t[4]}" aria-label="${esc(state)} ${label} 武力${t[2]} ${members.length}名">${w>=(narrow?15:11)?members.length:""}</button>`;}).join("");
    return `<div class="stackrow${dim?" dim":""}"><span class="stacklbl">${label}</span><span class="stackbar">${segs}</span><span class="stackn">${rs.length}名</span></div>`;};
   const byState={};for(const st of order)byState[st]={cum:[],act:[],eliteCum:0,eliteAct:0};
   for(const r of allAll){const g=byState[r.c.state]||byState["他"];g.cum.push(r);
@@ -1046,7 +1050,8 @@ function renderStatsSections(omitTitles){const v=read();const vis=visibleChars()
   const W=360,H=252,L=34,R=344,T=16,B=214;
   const X=vol=>v<=1?(L+R)/2:L+(R-L)*(vol-1)/Math.max(1,v-1),Y=n=>B-(B-T)*n/ymax;
   let s=`<svg class="statsvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="精鋭人数の推移">`;
-  for(let g=0;g<=ymax;g+=Math.max(1,Math.ceil(ymax/5))){s+=`<line x1="${L}" y1="${Y(g).toFixed(1)}" x2="${R}" y2="${Y(g).toFixed(1)}" stroke="#e0cfa5"/><text x="${L-5}" y="${(Y(g)+3).toFixed(1)}" text-anchor="end" font-size="10" fill="#6b5844">${g}</text>`;}
+  const yStep=[1,2,5,10,20,50].find(st=>ymax/st<=7)||50;
+  for(let g=0;g<=ymax;g+=yStep){s+=`<line x1="${L}" y1="${Y(g).toFixed(1)}" x2="${R}" y2="${Y(g).toFixed(1)}" stroke="#e0cfa5"/><text x="${L-5}" y="${(Y(g)+3).toFixed(1)}" text-anchor="end" font-size="10" fill="#6b5844">${g}</text>`;}
   const tickStep=narrow?(v<=24?5:v<=48?10:20):(v<=24?5:10);
   let ticks=[];for(let t=1;t<=v;t+=tickStep)ticks.push(t);
   if(ticks[ticks.length-1]!==v){if(v-ticks[ticks.length-1]<tickStep/2&&ticks.length>1)ticks[ticks.length-1]=v;else ticks.push(v);}
@@ -1059,9 +1064,12 @@ function renderStatsSections(omitTitles){const v=read();const vis=visibleChars()
    sr.pts.forEach((n,i)=>{const vol=i+1;if(vol!==1&&vol!==v&&vol%5!==0)return;
     const id=tip(`第${vol}巻 ${sr.st==="他"?"その他":sr.st}の精鋭（武力90以上・生存）${n}名`,
      ()=>nameList(eliteAt(vol,sr.st).sort((a,b)=>b.axes[0]-a.axes[0])));
-    s+=`<circle class="edot" cx="${X(vol).toFixed(1)}" cy="${Y(n).toFixed(1)}" r="5" fill="${col}" data-stattip="${id}">${omitTitles?"":`<title>第${vol}巻 ${sr.st} ${n}名</title>`}</circle>`;});
+    s+=`<circle class="edot-hit" cx="${X(vol).toFixed(1)}" cy="${Y(n).toFixed(1)}" r="9" data-stattip="${id}">${omitTitles?"":`<title>第${vol}巻 ${sr.st} ${n}名</title>`}</circle>`
+     +`<circle class="edot" cx="${X(vol).toFixed(1)}" cy="${Y(n).toFixed(1)}" r="5" fill="${col}"/>`;});
    const last=sr.pts[sr.pts.length-1]||0;
    endLabels.push({st:sr.st,col,last,x:X(v),y:Y(last)-6});}
+  const positiveLabels=endLabels.filter(l=>l.last>0);
+  if(positiveLabels.length){endLabels.length=0;endLabels.push(...positiveLabels);}
   endLabels.sort((a,b)=>a.y-b.y);
   for(let i=1;i<endLabels.length;i++)endLabels[i].y=Math.max(endLabels[i].y,endLabels[i-1].y+12);
   for(let i=endLabels.length-2;i>=0;i--)endLabels[i].y=Math.min(endLabels[i].y,endLabels[i+1].y-12);
@@ -1082,7 +1090,7 @@ function renderStatsSections(omitTitles){const v=read();const vis=visibleChars()
   const rowHs=catRows.map(({rs})=>rs.length>60?104:rs.length>25?84:72);
   const W=360,L=34,R=348,T=8,H=T+rowHs.reduce((a,b)=>a+b,0)+26;
   const X=val=>L+(R-L)*val/100;
-  let s=`<div class="chips" aria-label="称号レンジの軸">${[["0","武力"],["1","知力"]].map(x=>`<button class="chip ${String(titleAxis)===x[0]?"on":""}" data-stattitleaxis="${x[0]}" aria-pressed="${String(titleAxis)===x[0]}">${x[1]}で比較</button>`).join("")}</div>`;
+  let s=`<div class="chips" role="group" aria-label="称号レンジの軸">${[["0","武力"],["1","知力"]].map(x=>`<button class="chip ${String(titleAxis)===x[0]?"on":""}" data-stattitleaxis="${x[0]}" aria-pressed="${String(titleAxis)===x[0]}">${x[1]}で比較</button>`).join("")}</div>`;
   s+=`<svg class="statsvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="称号別の${AXES[titleAxis][0]}分布">`;
   for(const g of (narrow?[0,50,100]:[0,25,50,75,100]))s+=`<line x1="${X(g)}" y1="${T}" x2="${X(g)}" y2="${H-24}" stroke="#e0cfa5"/><text x="${X(g)}" y="${H-8}" text-anchor="middle" font-size="10" fill="#6b5844">${g}</text>`;
   const summaries=[];let rowTop=T;
@@ -1122,7 +1130,7 @@ function renderStatsSections(omitTitles){const v=read();const vis=visibleChars()
    const get=g=>map[g]||(map[g]=newGroup(g,g));
    for(const r of all){const g=get(weaponGroupAt(r.c,v));g.rs.push(r);g.sumWu+=r.axes[0];g.sumChi+=r.axes[1];}
    for(const r of allAll){const g=get(weaponGroupAt(r.c,v));g.allRs.push(r);if(aliveAt(r.c,v))g.aliveN++;}
-   groups=Object.values(map).filter(g=>g.rs.length&&g.allRs.length>=3)
+   groups=Object.values(map).filter(g=>g.allRs.length>=3)
     .sort((a,b)=>b.allRs.length-a.allRs.length).slice(0,8);}
   groups=groups.filter(g=>g.allRs.length);
   const barRow=(label,val,max,color,suffix)=>`<div class="minibar2"><span>${label}</span><span class="track"><i style="width:${max?Math.min(100,val/max*100):0}%;background:${color}"></i></span><span class="minibarval">${suffix}</span></div>`;
@@ -1132,11 +1140,11 @@ function renderStatsSections(omitTitles){const v=read();const vis=visibleChars()
    const rate=g.allRs.length?aliveN/g.allRs.length*100:0;
    const id=tipList(`${g.label}（対象${g.rs.length}名／登場${g.allRs.length}名）`,g.rs,(a,b)=>b.total-a.total);
    return `<div class="groupstat"><button class="groupstat-head" data-stattip="${id}"><b>${esc(g.label)}</b><span class="note">${g.rs.length}名（登場${g.allRs.length}名）</span></button>`
-    +barRow("平均武力",wu,100,"#a31621",f1(wu))+barRow("平均知力",chi,100,"#2456a6",f1(chi))
+    +barRow("平均武力",wu,100,"#a31621",g.rs.length?f1(wu):"—")+barRow("平均知力",chi,100,"#2456a6",g.rs.length?f1(chi):"—")
     +barRow("生存率",rate,100,"#2e7d4f",`${f1(rate)}%（${aliveN}/${g.allRs.length}）`)+`</div>`;}).join("");
-  return `<div class="chips" aria-label="型と武器の切り替え">${[["type","型で比較"],["weapon","武器で比較"]].map(x=>`<button class="chip ${typeMode===x[0]?"on":""}" data-stattype="${x[0]}" aria-pressed="${typeMode===x[0]}">${x[1]}</button>`).join("")}</div>`
+  return `<div class="chips" role="group" aria-label="型と武器の切り替え">${[["type","型で比較"],["weapon","武器で比較"]].map(x=>`<button class="chip ${typeMode===x[0]?"on":""}" data-stattype="${x[0]}" aria-pressed="${typeMode===x[0]}">${x[1]}</button>`).join("")}</div>`
    +(body||'<p class="note">対象がありません。</p>')
-   +`<p class="note">平均は「${scope==="alive"?"現役のみ":"全員"}」で計算し、生存率は故人を含む登場人数を分母にしています。武器は読了時点の武器・得意技から大まかに分類し、登場3名以上の上位を表示します。</p>`;})();
+   +`<p class="note">平均は「${scope==="alive"?"現役のみ":"全員"}」で計算し、生存率は故人を含む登場人数を分母にしています。${typeMode==="weapon"?"武器は読了時点の武器・得意技から大まかに分類し、登場3名以上の上位を表示します。":""}</p>`;})();
  /* 6. 若手将軍の成長折れ線 */
  const growth=(()=>{const series=[["shin","#a31621"],["moten","#2456a6"],["ouhon","#2e7d4f"],["kyo","#8a5a2b"]]
    .map(([id,col])=>{const p=POWER.find(x=>x[0]===id),c=BYID[id],meta=POWER_META[id];
@@ -1152,7 +1160,7 @@ function renderStatsSections(omitTitles){const v=read();const vis=visibleChars()
   const W=360,H=248,L=38,R=298,T=14,B=206;
   const X=i=>arcs.length<=1?(L+R)/2:L+(R-L)*i/(arcs.length-1),Y=val=>B-(B-T)*(val-lo)/Math.max(1,hi-lo);
   let s=`<svg class="statsvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="若手将軍の総合値の推移">`;
-  for(let g=lo;g<=hi;g+=50){s+=`<line x1="${L}" y1="${Y(g)}" x2="${R}" y2="${Y(g)}" stroke="#e0cfa5"/><text x="${L-5}" y="${Y(g)+3}" text-anchor="end" font-size="10" fill="#6b5844">${g}</text>`;}
+  for(let g=Math.ceil(lo/50)*50;g<=hi;g+=50){s+=`<line x1="${L}" y1="${Y(g)}" x2="${R}" y2="${Y(g)}" stroke="#e0cfa5"/><text x="${L-5}" y="${Y(g)+3}" text-anchor="end" font-size="10" fill="#6b5844">${g}</text>`;}
   arcs.forEach((a,i)=>{if(narrow&&arcs.length>6&&i%2===1&&i!==arcs.length-1)return;
    s+=`<text x="${X(i)}" y="${B+12}" text-anchor="end" font-size="9.5" fill="#6b5844" transform="rotate(-32 ${X(i)} ${B+12})">${short[i]}</text>`;});
   const endLabels=[];
@@ -1166,8 +1174,9 @@ function renderStatsSections(omitTitles){const v=read();const vis=visibleChars()
   if(endLabels.length){const over=endLabels[endLabels.length-1].y-(B+2);if(over>0)endLabels.forEach(l=>l.y-=over);
    const under=(T+8)-endLabels[0].y;if(under>0)endLabels.forEach(l=>l.y+=under);}
   for(const l of endLabels){const ly=Math.max(T+8,Math.min(B+2,l.y));
-   if(Math.abs(ly-(Y(l.total)+3))>5)s+=`<line x1="${l.x.toFixed(1)}" y1="${Y(l.total).toFixed(1)}" x2="${R+3}" y2="${(ly-3).toFixed(1)}" stroke="${l.col}" stroke-width=".8" stroke-opacity=".65"/>`;
-   s+=`<text x="${R+6}" y="${ly.toFixed(1)}" font-size="10" font-weight="700" fill="${l.col}">${esc(l.name)} ${l.total}</text>`;}
+   const lx=Math.min(R+6,l.x+8);
+   if(Math.abs(ly-(Y(l.total)+3))>5)s+=`<line x1="${l.x.toFixed(1)}" y1="${Y(l.total).toFixed(1)}" x2="${(lx-3).toFixed(1)}" y2="${(ly-3).toFixed(1)}" stroke="${l.col}" stroke-width=".8" stroke-opacity=".65"/>`;
+   s+=`<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" font-size="10" font-weight="700" fill="${l.col}">${esc(l.name)} ${l.total}</text>`;}
   return s+"</svg>";})();
  /* 7. 編ごとの最強 */
  const strongest=arcs.map((a,i)=>{const effVol=Math.min(a.to,v);
@@ -1188,7 +1197,7 @@ function renderStatsSections(omitTitles){const v=read();const vis=visibleChars()
   const max=Math.max(1,...bins.map(b=>b.length));
   const bars=bins.map((members,b)=>{const n=members.length;
    const id=tipList(`${ax[0]} ${b*10}〜${b===9?100:b*10+9}（${n}名）`,members,(x,y)=>y.axes[i]-x.axes[i]);
-   return `<button class="histbar" data-stattip="${id}" aria-label="${ax[0]} ${b*10}から${b===9?100:b*10+9} ${n}名"><i style="height:${Math.max(3,n/max*44)}px;background:${ax[1]}"></i><em>${n||""}</em></button>`;}).join("");
+   return `<button class="histbar" ${n?`data-stattip="${id}"`:"disabled"} aria-label="${ax[0]} ${b*10}から${b===9?100:b*10+9} ${n}名"><i style="height:${Math.max(3,n/max*44)}px;background:${ax[1]}"></i><em>${n||""}</em></button>`;}).join("");
   return `<div class="histpanel"><b style="color:${ax[1]}">${ax[0]}</b> <span class="note">平均 ${f1(av)}（${all.length}名）</span><div class="hist">${bars}</div><div class="histaxis"><span>0</span><span>50</span><span>100</span></div></div>`;}).join("");
  /* 9. 部隊ごとの平均総合（2名以上） */
  const unitGroups={};
@@ -1199,7 +1208,7 @@ function renderStatsSections(omitTitles){const v=read();const vis=visibleChars()
   .sort((a,b)=>b.avg-a.avg)
   .map(u=>{const id=tipList(`${u.g}（${u.n}名）平均総合${f1(u.avg)}`,u.rs,(a,b)=>b.total-a.total);
    return `<button class="hrow statbtnrow" data-stattip="${id}"><span>${esc(u.g)}</span><span class="htrack"><i style="width:${u.avg/4}%;background:#8a5a2b"></i></span><span class="statrow-val">平均 ${f1(u.avg)}（${u.n}名）</span></button>`;}).join("");
- const intro=`<div class="charpos" aria-live="polite">第${v}巻まで読了 ／ ${esc(arcPosLabel(v))}</div>
+ const intro=`<div class="charpos">第${v}巻時点 ／ ${esc(arcPosLabel(v))}</div>
  <p class="note">第${v}巻時点で登場済みの${vis.length}名が対象です（表示中${all.length}名）。数値は強さタブと同じ考察値で、公式の順位ではありません。故人は死亡時点の値で数えています。各グラフのバー・ドット・ポイントをタップすると内訳が開きます。</p>`;
  return {tips,sections:[intro,scopeChips,
  card("武力 × 知力の分布",`${scope==="alive"?"現役":"登場済み"}${all.length}名の散布図。右上ほど武力と知力を兼ね、右下は知力型、左上は武力型です。色は国を表し、名前は上位など少数だけ表示します。他の点もタップで人物詳細が開きます。`,scatter) ,
@@ -1254,6 +1263,7 @@ function updateStatBar(){const bar=document.querySelector("#statReadBar");if(!ba
    クリックは #statBody への委譲で受けるため、更新のたびの bind() は不要。 */
 function refreshStats(){const body=document.querySelector("#statBody");
  if(!body||store.tab!=="stats"){render();return;}
+ const fk=(typeof document!=="undefined"&&document.activeElement&&body.contains&&body.contains(document.activeElement))?focusKeyOf(document.activeElement):null;
  const entry=getStatSections(read(),statPlayState==="playing");
  STAT_TIPS=entry.tips;
  const sy=getScrollY();
@@ -1270,6 +1280,11 @@ function refreshStats(){const body=document.querySelector("#statBody");
  }
  lastStatSections=entry.sections;
  updateReadHeader();updateStatBar();
+ if(fk&&document.activeElement===document.body){
+  const escSel=v=>(typeof CSS!=="undefined"&&CSS.escape)?CSS.escape(v):String(v).replace(/["\\]/g,"\\$&");
+  const sel=fk[0]==="id"?`#${escSel(fk[1])}`:`[data-${fk[0].replace(/[A-Z]/g,m=>"-"+m.toLowerCase())}="${escSel(fk[1])}"]`;
+  const el=body.querySelector(sel);
+  if(el&&el.focus)try{el.focus({preventScroll:true});}catch(e){}}
  if(getScrollY()!==sy)scrollPageTo(sy);}
 function bindStatBody(body){if(!body||body.dataset.statbound)return;
  body.dataset.statbound="1";
