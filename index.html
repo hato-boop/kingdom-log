@@ -50,6 +50,11 @@ nav .ic{display:block;font-size:19px;line-height:1.1}
 .infoBtn{flex:0 0 44px;width:44px;height:44px;border-radius:50%;border:1.5px solid #8a6d3b;background:#fffdf6;font-size:17px;cursor:pointer}
 .selrow{display:flex;gap:8px;align-items:center}.selrow select{flex:1;min-width:0}
 .swap{flex:0 0 48px;height:48px;border-radius:50%;border:1.5px solid #8a6d3b;background:#7a1216;color:#f7e8c8;font-size:19px;cursor:pointer}
+.randrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.randrow .btn{min-height:44px;padding:8px 16px}
+.randrow .chip{min-height:44px;padding:8px 12px}
+.randrow button:disabled{opacity:.45;cursor:default}
+.randnote{margin:6px 0 0}
 .kv{display:grid;grid-template-columns:86px 1fr;gap:5px 10px;font-size:14px;line-height:1.55}
 .kv dt{color:#6b5844}.kv dd{margin:0;overflow-wrap:anywhere}
 .movechip{display:inline-block;background:#efe3c8;border:1px solid #c9ae7c;border-radius:999px;padding:4px 10px;font-size:12.5px;margin:2px 3px 2px 0}
@@ -524,8 +529,8 @@ const HISTORY=[["嬴政の即位と親政", 5, "史実：嬴政は13歳で秦王
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
 const UNIT_GROUPS=["飛信隊","玉鳳隊","楽華隊","王騎・騰軍","麃公軍","桓騎軍","王翦軍","蒙武・蒙驁軍","山の民","李牧軍","呂不韋派","王宮・派閥","秦軍","趙軍","魏軍","楚軍","燕軍","韓軍","その他"];
-let store={read:40,tab:"chars",state:"全",q:"",titleFilter:"all",unitFilter:"all",typeFilter:"all",arc:"a4",pa:"shin",pb:"riboku",powerMode:"arc",powerDead:"include",powerQ:"",powerState:"全",powerLimit:50,powerAxis:"total",histQ:"",histCat:"all",statScope:"all",statTitleAxis:"0",statTypeMode:"type",memos:{},general:"",images:{}};
-function sanitizeStore(s){const d={read:40,tab:"chars",state:"全",q:"",titleFilter:"all",unitFilter:"all",typeFilter:"all",arc:"a4",pa:"shin",pb:"riboku",powerMode:"arc",powerDead:"include",powerQ:"",powerState:"全",powerLimit:50,powerAxis:"total",histQ:"",histCat:"all",statScope:"all",statTitleAxis:"0",statTypeMode:"type",memos:{},general:"",images:{}};
+let store={read:40,tab:"chars",state:"全",q:"",titleFilter:"all",unitFilter:"all",typeFilter:"all",arc:"a4",pa:"shin",pb:"riboku",powerMode:"arc",powerDead:"include",powerQ:"",powerState:"全",powerLimit:50,powerAxis:"total",powerClose:false,histQ:"",histCat:"all",statScope:"all",statTitleAxis:"0",statTypeMode:"type",memos:{},general:"",images:{}};
+function sanitizeStore(s){const d={read:40,tab:"chars",state:"全",q:"",titleFilter:"all",unitFilter:"all",typeFilter:"all",arc:"a4",pa:"shin",pb:"riboku",powerMode:"arc",powerDead:"include",powerQ:"",powerState:"全",powerLimit:50,powerAxis:"total",powerClose:false,histQ:"",histCat:"all",statScope:"all",statTitleAxis:"0",statTypeMode:"type",memos:{},general:"",images:{}};
  if(!s||typeof s!=="object"||Array.isArray(s))return d;
  const str=(k)=>typeof s[k]==="string"?s[k]:d[k];
  const obj=(k)=>s[k]&&typeof s[k]==="object"&&!Array.isArray(s[k])?Object.fromEntries(Object.entries(s[k]).filter(([,v])=>typeof v==="string")):d[k];
@@ -538,7 +543,7 @@ function sanitizeStore(s){const d={read:40,tab:"chars",state:"全",q:"",titleFil
  unitFilter:pick("unitFilter",["all",...UNIT_GROUPS]),
  typeFilter:pick("typeFilter",["all","instinct","strategy","versatile","other"]),
  arc:ARCS.some(a=>a.id===s.arc)?s.arc:d.arc,pa:person("pa"),pb:person("pb"),
- powerMode:s.powerMode==="all"?"all":"arc",powerDead:s.powerDead==="alive"?"alive":"include",powerQ:str("powerQ").slice(0,200),powerState:pick("powerState",["全","秦","趙","魏","韓","楚","燕","斉","他"]),powerLimit:Math.min(500,Math.max(10,parseInt(s.powerLimit,10)||50)),powerAxis:["total","0","1","2","3"].includes(String(s.powerAxis))?String(s.powerAxis):"total",
+ powerMode:s.powerMode==="all"?"all":"arc",powerDead:s.powerDead==="alive"?"alive":"include",powerQ:str("powerQ").slice(0,200),powerState:pick("powerState",["全","秦","趙","魏","韓","楚","燕","斉","他"]),powerLimit:Math.min(500,Math.max(10,parseInt(s.powerLimit,10)||50)),powerAxis:["total","0","1","2","3"].includes(String(s.powerAxis))?String(s.powerAxis):"total",powerClose:s.powerClose===true,
  histQ:str("histQ").slice(0,200),histCat:["all","人物","戦い","国・外交","制度・思想","統一後"].includes(s.histCat)?s.histCat:"all",
  statScope:s.statScope==="alive"?"alive":"all",statTitleAxis:s.statTitleAxis==="1"?"1":"0",statTypeMode:s.statTypeMode==="weapon"?"weapon":"type",
  memos:obj("memos"),general:str("general"),images};}
@@ -650,6 +655,40 @@ function rankRowHTML(r,rankNo,vol,extra,axis){const ax=axis==null?"total":String
  const tot=ax==="total"?`<span class="tot"><span class="tnum">${r.total}</span><span class="tmax">/ 400</span></span>`
   :`<span class="tot"><span class="albl" style="color:${AXES[+ax][1]}">${AXES[+ax][0]}</span><span class="tnum" style="color:${AXES[+ax][1]}">${r.axes[+ax]}</span><span class="tsub">総合 ${r.total}</span></span>`;
  return `<div class="rankrow${rankNo<=3?" top3":""}${r.c.id===store.pa?" selA":r.c.id===store.pb?" selB":""}" data-rank="${r.c.id}" role="button" tabindex="0" aria-label="${esc(nameAt(r.c,vol))}を比較にセット"><span class="no">${rankNo}</span>${embHTML(r.c)}<span class="grow"><span class="nm">${nameRuby(r.c,vol)}</span>${r.c.id===store.pa?'<span class="abtag a">A</span>':r.c.id===store.pb?'<span class="abtag b">B</span>':""} <span class="note">${esc(r.c.state)}・${esc(roleAt(r.c,vol))}${unitAt(r.c,vol)?`・${esc(unitAt(r.c,vol))}`:""}</span>${extra||""}${titleBadges(r.c,vol,false)}${segBar(r)}</span>${tot}<button class="infoBtn" data-info="${r.c.id}" aria-label="人物情報">ⓘ</button></div>`;}
+/* ランダム比較: 母集団は比較に表示中の範囲（編ごと=その編の登場者、全登場キャラ=国・現役・検索の絞り込み内）。
+   どちらも読了ラインまでに登場済みの人物だけなので、未来の人物は選ばれない。 */
+function powerPoolRows(){const v=read();
+ if(store.powerMode!=="all")return POWER.map(p=>powerAt(p,arcIdx())).filter(Boolean);
+ return POWER.map(p=>powerAll(p)).filter(Boolean).filter(r=>(store.powerDead!=="alive"||(!r.dead&&!r.retired))
+  &&((store.powerState||"全")==="全"||r.c.state===store.powerState)
+  &&(!store.powerQ||normQ(nameAt(r.c,v)+r.c.reading+kataToHira(r.c.reading)+roleAt(r.c,v)+unitSearch(r.c,v)+titleText(r.c,v)).includes(normQ(store.powerQ))));}
+function pickOne(list,rng){if(!list.length)return null;const r=(rng||Math.random)();
+ return list[Math.min(list.length-1,Math.max(0,Math.floor(r*list.length)))];}
+/* 好勝負: 総合差20点以内のうち近い順に最大12名。いなければ最も近い3名から選ぶ。 */
+function closeCandidates(pool,refTotal,exclude){const cand=pool.filter(r=>!exclude.includes(r.c.id))
+  .sort((x,y)=>Math.abs(x.total-refTotal)-Math.abs(y.total-refTotal));
+ const within=cand.filter(r=>Math.abs(r.total-refTotal)<=20).slice(0,12);
+ return within.length?within:cand.slice(0,3);}
+function randomPowerPair(pool,close,rng){if(pool.length<2)return null;
+ for(let t=0;t<12;t++){const A=pickOne(pool,rng);
+  const cand=close?closeCandidates(pool,A.total,[A.c.id]):pool.filter(r=>r.c.id!==A.c.id);
+  const B=pickOne(cand,rng);if(!B)continue;
+  if(pool.length>2&&A.c.id===store.pa&&B.c.id===store.pb&&t<11)continue;
+  return [A.c.id,B.c.id];}
+ return null;}
+function randomPowerOne(pool,ref,currentId,close,rng){if(!ref)return null;
+ let cand=pool.filter(r=>r.c.id!==ref.c.id&&r.c.id!==currentId);
+ if(!cand.length)cand=pool.filter(r=>r.c.id!==ref.c.id);
+ if(!cand.length)return null;
+ if(close)cand=closeCandidates(cand,ref.total,[]);
+ const r=pickOne(cand,rng);return r?r.c.id:null;}
+function applyRandomPower(mode){const pool=powerPoolRows();const close=!!store.powerClose;
+ const rows=store.powerMode==="all"?POWER.map(p=>powerAll(p)).filter(Boolean):POWER.map(p=>powerAt(p,arcIdx())).filter(Boolean);
+ const A=rows.find(r=>r.c.id===store.pa),B=rows.find(r=>r.c.id===store.pb);
+ if(mode==="both"){const pair=randomPowerPair(pool,close);if(!pair)return;store.pa=pair[0];store.pb=pair[1];}
+ else if(mode==="a"){const id=randomPowerOne(pool,B,store.pa,close);if(!id)return;store.pa=id;}
+ else{const id=randomPowerOne(pool,A,store.pb,close);if(!id)return;store.pb=id;}
+ save();render();}
 function renderPower(){const ai=arcIdx(),arc=ARCS[ai],v=read();const allMode=store.powerMode==="all";
  const arcs=ARCS.filter(a=>a.from<=v);
  if(!arcs.some(a=>a.id===store.arc))store.arc=arcs[arcs.length-1].id;
@@ -665,6 +704,10 @@ function renderPower(){const ai=arcIdx(),arc=ARCS[ai],v=read();const allMode=sto
  if(!ids.includes(store.pa))store.pa=ids[0];if(!ids.includes(store.pb)||store.pb===store.pa)store.pb=ids.find(i=>i!==store.pa)||ids[0];
  const A=rows.find(r=>r.c.id===store.pa),B=rows.find(r=>r.c.id===store.pb);
  const opts=sel=>rows.map(r=>`<option value="${r.c.id}" ${r.c.id===sel?"selected":""}>${esc(nameAt(r.c,vol))}（${esc(kataToHira(r.c.reading))}・${esc(r.c.state)}）</option>`).join("");
+ const pool=powerPoolRows();
+ const poolScope=allMode?((store.powerDead==="alive"||(store.powerState||"全")!=="全"||store.powerQ)?"絞り込み内":"登場済み"):`${arc.name}に登場する`;
+ const canBoth=pool.length>=2,canA=pool.some(r=>r.c.id!==store.pb),canB=pool.some(r=>r.c.id!==store.pa);
+ const randRow=`<div class="randrow" aria-label="ランダム比較"><button class="btn" id="randBoth" ${canBoth?"":"disabled"}>🎲 ランダム</button><button class="chip" id="randA" aria-label="比較Aだけランダムに変える" ${canA?"":"disabled"}>Aだけ 🎲</button><button class="chip" id="randB" aria-label="比較Bだけランダムに変える" ${canB?"":"disabled"}>Bだけ 🎲</button><button class="chip ${store.powerClose?"on":""}" id="randClose" aria-pressed="${!!store.powerClose}">好勝負</button></div><p class="note randnote">${esc(poolScope)}${pool.length}名から選びます。${store.powerClose?"好勝負は総合差20点以内の相手を優先します（いなければ最も近い相手）。":"好勝負を入れると、総合の差が小さい相手を優先して選びます。"}${canBoth?"":" 範囲内が2名未満のため、両方のランダムは使えません。"}</p>`;
  let ranking="";
  if(allMode){
   const rankOf={};allRows.forEach((r,i)=>rankOf[r.c.id]=i+1);
@@ -687,7 +730,7 @@ function renderPower(){const ai=arcIdx(),arc=ARCS[ai],v=read();const allMode=sto
  return `<h2>強さチャート</h2><details class="about"><summary>数値の見方</summary><p class="note">武力・知力・指揮力・経験値の4軸で比べます。武力・知力・指揮力は、公式ガイドブック等の公式パラメータの相対関係を参考にした考察値です（公式数値そのものではなく、作中の描写や編ごとの成長に合わせて調整しています）。経験値は作中の戦歴・年齢からの考察値で、公式の強さ順位ではありません。総合値は4軸（各100点満点）の合計400点満点で、武将だけでなく文官・王族も同じ物差しで比べています。編ごと表示では、その編に登場した人物の編時点の値を示し、死亡・退場した人物はその編を最後に表示されません。全登場キャラ表示では、読了ライン時点で登場済みの全員を、故人・退場者はその時点の値で載せます。ランキングは総合・武力・知力・指揮力・経験値の軸ごとに並べ替えられます。金色の「読了ライン」印は、読了巻数が含まれる編です。</p></details>
  <div class="chips" aria-label="ランキングの表示切替">${[["arc","編ごと"],["all","全登場キャラ"]].map(x=>`<button class="chip ${(store.powerMode||"arc")===x[0]?"on":""}" data-powermode="${x[0]}" aria-pressed="${(store.powerMode||"arc")===x[0]}">${x[1]}</button>`).join("")}</div>
  ${allMode?"":`<div class="chips">${arcs.map(a=>{const isRead=a.id===arcOfVol(v).id;return `<button class="chip ${store.arc===a.id?"on":""}${isRead?" hasread":""}" data-arc="${a.id}" aria-pressed="${store.arc===a.id}"${isRead?` aria-label="${a.name}（読了ラインの編）"`:""}>${a.name}${isRead?'<span class="readbadge">読了ライン</span>':""}</button>`;}).join("")}</div>`}
- <div class="panel"><div class="selrow"><select id="pa" aria-label="比較A">${opts(store.pa)}</select><button class="swap" id="swap" aria-label="入れ替え">⇄</button><select id="pb" aria-label="比較B">${opts(store.pb)}</select></div>
+ <div class="panel"><div class="selrow"><select id="pa" aria-label="比較A">${opts(store.pa)}</select><button class="swap" id="swap" aria-label="入れ替え">⇄</button><select id="pb" aria-label="比較B">${opts(store.pb)}</select></div>${randRow}
  ${radar(A,B)}${totalScore(A,B,vol)}${cmpTable(A,B,vol)}</div>
  ${infoPanel(A,vol)}${infoPanel(B,vol)}
  ${axisChips}${ranking}`;}
@@ -1531,6 +1574,10 @@ function bind(){
  const pa=$("#pa"),pb=$("#pb");if(pa)pa.onchange=()=>{store.pa=pa.value;save();render();};
  if(pb)pb.onchange=()=>{store.pb=pb.value;save();render();};
  const sw=$("#swap");if(sw)sw.onclick=()=>{const t=store.pa;store.pa=store.pb;store.pb=t;save();render();};
+ const rb=$("#randBoth");if(rb)rb.onclick=()=>applyRandomPower("both");
+ const ra=$("#randA");if(ra)ra.onclick=()=>applyRandomPower("a");
+ const rbb=$("#randB");if(rbb)rbb.onclick=()=>applyRandomPower("b");
+ const rc=$("#randClose");if(rc)rc.onclick=()=>{store.powerClose=!store.powerClose;save();render();};
  const gm=$("#generalMemo");if(gm)gm.oninput=()=>{store.general=gm.value;const ok=save();const sm=$("#savedMsg");if(sm)sm.textContent=ok?"保存しました":"保存できませんでした";};
  const ex=$("#exportBtn");if(ex)ex.onclick=()=>{const blob=new Blob([JSON.stringify(store,null,2)],{type:"application/json"});
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`kingdom-log-data-${new Date().toISOString().slice(0,10)}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};
