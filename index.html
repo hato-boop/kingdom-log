@@ -37,7 +37,7 @@ input[type=search],select,textarea{font-size:16px;min-height:48px;font-family:in
 .badge{display:inline-block;font-size:11px;padding:1px 7px;border-radius:999px;color:#fff;margin-right:5px;vertical-align:1px}
 .dead{color:#8c161b;font-weight:700}
 nav{flex:0 0 auto;background:#2b1a10;color:#e8d5ae;display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:30;border-top:3px solid #b08a3e}
-nav button{flex:1;min-height:58px;background:none;border:0;color:inherit;font:inherit;font-size:13px;cursor:pointer;padding:6px 0}
+nav button{flex:1 1 0;min-width:0;min-height:58px;background:none;border:0;color:inherit;font:inherit;font-size:12.5px;cursor:pointer;padding:6px 1px;white-space:nowrap}
 nav button.on{color:#fff;background:#7a1216}
 nav .ic{display:block;font-size:19px;line-height:1.1}
 .panel{background:#fffaf0;border:1.5px solid #c9ae7c;border-radius:12px;padding:14px;margin:10px 0;overflow-wrap:anywhere}
@@ -247,6 +247,18 @@ nav .ic{font-size:19px}
 .diagchar{min-height:48px;padding:7px 13px;border-radius:999px;border:1.5px solid #8a6d3b;background:#fffaf0;font:inherit;font-size:15px;font-weight:700;color:#7a1216;cursor:pointer;line-height:1.9}
 .diagchar .meta{display:block;font-size:10.5px;font-weight:400;color:#6b5844;line-height:1.3}
 @media(max-width:430px){.diagaxis{grid-template-columns:56px 1fr 56px}.diagcode{font-size:38px}}
+.mapstatus{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.mapdom{font-size:38px;font-weight:700;color:#7a1216;line-height:1.15}
+.mapdomunit{font-size:19px;margin-left:2px}
+.mapfallen{flex:1;min-width:170px}
+.mapwrap{background:#f3ead8;border:1.5px solid #c9ae7c;border-radius:12px;overflow:hidden;margin:8px 0}
+.mapwrap svg{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.mapmini{border-top:4px solid #a31621}
+.routeroute{margin:8px 0 2px;padding-left:24px;line-height:1.75}
+.routepath{animation:mapdash 1.1s linear infinite}
+@keyframes mapdash{to{stroke-dashoffset:-34}}
+@media(prefers-reduced-motion:reduce){.routepath{animation:none}}
+@media(max-width:430px){nav button{flex:1 1 0;min-width:0;font-size:12px;padding:6px 1px;white-space:nowrap}nav .ic{font-size:18px}}
 </style></head><body>
 <div id="scroller">
 <header><h1>KINGDOM <span class="gold">LOG</span></h1>
@@ -530,15 +542,15 @@ const HISTORY=[["嬴政の即位と親政", 5, "史実：嬴政は13歳で秦王
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
 const UNIT_GROUPS=["飛信隊","玉鳳隊","楽華隊","王騎・騰軍","麃公軍","桓騎軍","王翦軍","蒙武・蒙驁軍","山の民","李牧軍","呂不韋派","王宮・派閥","秦軍","趙軍","魏軍","楚軍","燕軍","韓軍","その他"];
-let store={read:40,tab:"chars",state:"全",q:"",titleFilter:"all",unitFilter:"all",typeFilter:"all",arc:"a4",pa:"shin",pb:"riboku",powerMode:"arc",powerDead:"include",powerQ:"",powerState:"全",powerLimit:50,powerAxis:"total",powerClose:false,histQ:"",histCat:"all",statScope:"all",statTitleAxis:"0",statTypeMode:"type",memos:{},general:"",images:{}};
-function sanitizeStore(s){const d={read:40,tab:"chars",state:"全",q:"",titleFilter:"all",unitFilter:"all",typeFilter:"all",arc:"a4",pa:"shin",pb:"riboku",powerMode:"arc",powerDead:"include",powerQ:"",powerState:"全",powerLimit:50,powerAxis:"total",powerClose:false,histQ:"",histCat:"all",statScope:"all",statTitleAxis:"0",statTypeMode:"type",memos:{},general:"",images:{}};
+let store={read:40,tab:"chars",state:"全",q:"",titleFilter:"all",unitFilter:"all",typeFilter:"all",arc:"a4",pa:"shin",pb:"riboku",powerMode:"arc",powerDead:"include",powerQ:"",powerState:"全",powerLimit:50,powerAxis:"total",powerClose:false,histQ:"",histCat:"all",statScope:"all",statTitleAxis:"0",statTypeMode:"type",mapMode:"territory",mapModern:false,mapZoom:"all",mapRoute:"",memos:{},general:"",images:{}};
+function sanitizeStore(s){const d={read:40,tab:"chars",state:"全",q:"",titleFilter:"all",unitFilter:"all",typeFilter:"all",arc:"a4",pa:"shin",pb:"riboku",powerMode:"arc",powerDead:"include",powerQ:"",powerState:"全",powerLimit:50,powerAxis:"total",powerClose:false,histQ:"",histCat:"all",statScope:"all",statTitleAxis:"0",statTypeMode:"type",mapMode:"territory",mapModern:false,mapZoom:"all",mapRoute:"",memos:{},general:"",images:{}};
  if(!s||typeof s!=="object"||Array.isArray(s))return d;
  const str=(k)=>typeof s[k]==="string"?s[k]:d[k];
  const obj=(k)=>s[k]&&typeof s[k]==="object"&&!Array.isArray(s[k])?Object.fromEntries(Object.entries(s[k]).filter(([,v])=>typeof v==="string")):d[k];
  const pick=(k,list)=>list.includes(s[k])?s[k]:d[k];
  const person=(k)=>typeof s[k]==="string"&&BYID[s[k]]?s[k]:d[k];
  const images=Object.fromEntries(Object.entries(obj("images")).filter(([,v])=>v.startsWith("data:image/")));
- return {read:Math.min(81,Math.max(1,parseInt(s.read,10)||40)),tab:["chars","titles","power","battles","history","stats","diag","memo","more"].includes(s.tab)?s.tab:"chars",
+ return {read:Math.min(81,Math.max(1,parseInt(s.read,10)||40)),tab:["chars","titles","power","battles","history","map","stats","diag","memo","more"].includes(s.tab)?s.tab:"chars",
  state:pick("state",["全","秦","趙","魏","韓","楚","燕","斉","他"]),q:str("q").slice(0,200),
  titleFilter:pick("titleFilter",["all","major","state","unit"]),
  unitFilter:pick("unitFilter",["all",...UNIT_GROUPS]),
@@ -547,6 +559,7 @@ function sanitizeStore(s){const d={read:40,tab:"chars",state:"全",q:"",titleFil
  powerMode:s.powerMode==="all"?"all":"arc",powerDead:s.powerDead==="alive"?"alive":"include",powerQ:str("powerQ").slice(0,200),powerState:pick("powerState",["全","秦","趙","魏","韓","楚","燕","斉","他"]),powerLimit:Math.min(500,Math.max(10,parseInt(s.powerLimit,10)||50)),powerAxis:["total","0","1","2","3"].includes(String(s.powerAxis))?String(s.powerAxis):"total",powerClose:s.powerClose===true,
  histQ:str("histQ").slice(0,200),histCat:["all","人物","戦い","国・外交","制度・思想","統一後"].includes(s.histCat)?s.histCat:"all",
  statScope:s.statScope==="alive"?"alive":"all",statTitleAxis:s.statTitleAxis==="1"?"1":"0",statTypeMode:s.statTypeMode==="weapon"?"weapon":"type",
+ mapMode:s.mapMode==="heat"?"heat":"territory",mapModern:s.mapModern===true,mapZoom:["all","chugen","front"].includes(s.mapZoom)?s.mapZoom:"all",mapRoute:typeof s.mapRoute==="string"&&BYID[s.mapRoute]?s.mapRoute:"",
  memos:obj("memos"),general:str("general"),images};}
 try{store=sanitizeStore(JSON.parse(localStorage.getItem("kingdomlog:v1")||"null"));}catch(e){store=sanitizeStore(null);}
 let saveWarned=false;
@@ -1471,7 +1484,194 @@ function diagFinish(){const raw=[0,0,0,0];
  saveDiagnosis(diagEffectiveScores(raw,diagState.answers),diagState.answers);diagState.mode="result";}
 
 
-const TABS=[["chars","人物","将"],["power","強さ","力"],["battles","合戦","戦"],["history","史実","史"],["more","その他","他"]];
+/* 中華地図（地）: 古地図風SVG。領土・合戦ピン・戦力・転戦ルート・現代レイヤーはすべて読了ライン連動。
+   マッピング: read()=読了巻数 / CHARS(debut/death/state) / BATTLES[合戦名,開始巻,終了巻,参加武将id,勝敗,見どころ]
+   / POWER+powerAll()(4軸) / STATES(国カラー)。支配率と地形・国境は作中の描写をもとにした模式図・目安。 */
+const MAP_STATES=[
+ {name:"山界",state:"他",pts:"40,90 210,70 260,130 230,210 150,240 60,220 35,150",cx:140,cy:150,weight:2},
+ {name:"秦",state:"秦",pts:"60,220 150,240 230,210 300,250 315,330 300,430 210,470 90,450 45,360",cx:180,cy:345,weight:22},
+ {name:"趙",state:"趙",pts:"230,210 260,130 340,80 520,70 575,140 545,230 470,260 360,250 300,250",cx:415,cy:150,weight:18},
+ {name:"燕",state:"燕",pts:"520,70 700,55 765,110 735,200 600,215 575,140",cx:650,cy:145,weight:9},
+ {name:"斉",state:"斉",pts:"600,215 735,200 775,270 740,370 620,375 565,300 545,230",cx:665,cy:320,weight:10},
+ {name:"魏",state:"魏",pts:"300,250 360,250 470,260 545,230 565,300 520,365 430,380 345,360 315,330",cx:450,cy:332,weight:12},
+ {name:"韓",state:"韓",pts:"315,330 345,360 430,380 445,435 380,465 300,430",cx:375,cy:425,weight:5},
+ {name:"楚",state:"楚",pts:"90,450 210,470 300,430 380,465 445,435 520,365 620,375 740,370 720,480 600,560 380,585 180,560 80,510",cx:420,cy:515,weight:22}];
+/* 秦が攻略・併合した地域: [地域名,元の国,秦色化する巻,支配率の重み%,ポリゴン,ラベルx,ラベルy] */
+const MAP_REGIONS=[
+ ["山陽","魏",23,2,"360,285 420,282 435,320 385,340 355,318",395,312],
+ ["著雍","魏",37,2,"400,248 460,252 455,282 405,280",430,268],
+ ["黒羊","趙",45,1,"315,165 365,155 375,195 330,215 310,195",343,188],
+ ["鄴周辺","趙",59,3,"405,200 450,195 455,240 420,255 400,230",427,228],
+ ["武城・平陽","趙",64,3,"370,130 435,125 445,170 395,185 365,165",405,158],
+ ["韓西部","韓",75,2,"315,330 360,355 365,410 330,440 300,430 300,375",332,390],
+ ["旧韓全域","韓",77,3,"315,330 345,360 430,380 445,435 380,465 300,430",380,408]];
+const MAP_BATTLE_POS=[[235,330,"王都"],[315,300,"蛇甘"],[360,215,"馬陽"],[400,300,"山陽"],[300,360,"函谷関"],[430,268,"著雍"],[343,188,"黒羊"],[427,228,"鄴"],[405,158,"武城・平陽"],[485,150,"宜安"],[510,190,"番吾"],[385,395,"韓攻略"],[465,230,"邯鄲"]];
+const MAP_GENERALS=["秦：嬴政・楊端和／成蟜側：成蟜","秦：麃公／魏：呉慶","秦：王騎／趙：趙荘（李牧・龐煖）","秦：蒙驁・王翦・桓騎／魏：廉頗","秦：昌平君（総指揮）・蒙武・騰・王翦・桓騎・麃公／合従軍：春申君・汗明・媧燐・李牧・劇辛・オルド・成恢","秦：騰／魏：呉鳳明・霊凰・凱孟・紫伯","秦：桓騎／趙：慶舎・紀彗","秦：王翦／趙：李牧","秦：桓騎・王翦・楊端和／趙：扈輒","秦：桓騎／趙：李牧","秦：王翦／趙：李牧・司馬尚","秦：騰／韓：洛亜完・博王谷","秦：王翦・楊端和／趙：李牧・司馬尚"];
+/* 参加武将リスト外でその戦いに関わる戦死者（id） */
+const MAP_EXTRA_DEATHS=[["hyou","jokan"],["gokei","kyuugen","maki","bakukoshin","shuki","kourigen"],["bito","fuuki"],["rinko","genpou","hakukisai"],["doukin","rinbou"],["tairoji","shousen","batou"],["ryuutou"],["makou","shosa","kozen"],["raido","gakuhaku","ryuuhaku"],["zenou","kokuou","rioku","naki","shuma","joukaryuu","kohaku"],["jiaga"],[],["seikaun"]];
+const MAP_CAPITALS=[["咸陽",235,330],["邯鄲",465,230],["大梁",455,325],["新鄭",385,395],["寿春",500,480],["薊",665,120],["臨淄",690,285]];
+const MAP_PASSES=[["函谷関",300,360],["武関",298,418],["伊闕",345,415],["雁門関",390,95]];
+const MAP_HOME={"秦":[235,330,"咸陽"],"趙":[465,230,"邯鄲"],"魏":[455,325,"大梁"],"韓":[385,395,"新鄭"],"楚":[500,480,"寿春"],"燕":[665,120,"薊"],"斉":[690,285,"臨淄"],"他":[140,150,"山界"]};
+const MAP_HOME_OVERRIDE={riboku:[390,95,"雁門"],ten:[140,150,"山界"],yotan:[140,150,"山界"]};
+const MAP_MODERN_PROV=[["陝西省","150,240 300,250 315,430 210,470 120,430",225,405],["山西省","300,120 410,110 430,260 345,300 300,250",362,195],["河北省","410,80 590,90 600,230 470,265 430,260 410,110",515,155],["河南省","330,300 520,290 540,390 420,440 330,400",445,365],["湖北省","300,440 520,420 560,520 400,575 290,530",425,505],["山東省","560,230 760,220 770,370 600,380",675,325],["安徽省","520,390 650,385 660,500 540,520",592,452]];
+const MAP_MODERN_CITY=[["西安",248,348],["邯鄲",478,248],["開封",472,340],["鄭州",408,352],["洛陽",352,368],["北京",678,108],["太原",378,178],["武漢",505,498],["済南",652,288]];
+const MAP_ZOOMS={all:[0,0,800,620],chugen:[235,145,430,350],front:[270,45,400,320]};
+let mapView=null,mapSelBattle=-1,mapDragged=false;
+function mapFlipped(v){return MAP_REGIONS.filter(r=>v>=r[2]);}
+function mapDominance(v){return 22+mapFlipped(v).reduce((a,r)=>a+r[3],0);}
+function mapElite(v){const out={};for(const s of ["秦","趙","魏","韓","楚","燕","斉","他"])out[s]={elite:0,index:0};
+ for(const p of POWER){const c=BYID[p[0]];if(!c||c.debut>v||!aliveAt(c,v))continue;const d=powerAll(p);if(!d)continue;
+  const o=out[c.state]||out["他"];o.index+=d.total;if(d.axes[0]>=90||d.axes[1]>=90)o.elite++;}
+ for(const s in out)out[s].index=Math.round(out[s].index/100);return out;}
+function mapMountains(){const chains=[];
+ const chain=(x1,y1,x2,y2,n)=>{for(let i=0;i<n;i++){const t=n===1?0:i/(n-1);chains.push([x1+(x2-x1)*t,y1+(y2-y1)*t]);}};
+ chain(398,95,408,255,9);chain(95,438,295,428,10);chain(300,78,520,66,9);chain(255,140,300,245,6);chain(520,430,640,470,6);
+ return chains.map(p=>`<path d="M${p[0]-11} ${p[1]+7} L${p[0]} ${p[1]-9} L${p[0]+11} ${p[1]+7} M${p[0]} ${p[1]-9} L${p[0]-3} ${p[1]+7}" fill="none" stroke="#6f5a38" stroke-width="1.6" opacity=".65"/>`).join("");}
+function mapRoutePoints(c,v){const home=MAP_HOME_OVERRIDE[c.id]||MAP_HOME[c.state]||MAP_HOME["他"];
+ const pts=[{x:home[0],y:home[1],label:`拠点：${home[2]}`,vol:c.debut}];
+ BATTLES.forEach((b,i)=>{if(b[1]<=v&&b[3].includes(c.id)){const p=MAP_BATTLE_POS[i];pts.push({x:p[0],y:p[1],label:b[0],vol:b[1]});}});
+ return pts.filter((p,i)=>i===0||p.x!==pts[i-1].x||p.y!==pts[i-1].y);}
+function renderMap(){const v=read();const mode=store.mapMode==="heat"?"heat":"territory";
+ const modern=!!store.mapModern,zoom=MAP_ZOOMS[store.mapZoom]?store.mapZoom:"all";
+ if(!mapView)mapView=MAP_ZOOMS[zoom].slice();
+ const flipped=mapFlipped(v),dom=mapDominance(v),elite=mode==="heat"?mapElite(v):null;
+ const maxIndex=elite?Math.max(1,...Object.values(elite).map(o=>o.index)):1;
+ const fallen=v>=77?["韓（第77巻）"]:[];
+ const visBattles=BATTLES.map((b,i)=>({b,i})).filter(x=>x.b[1]<=v);
+ if(mapSelBattle>=0&&!visBattles.some(x=>x.i===mapSelBattle))mapSelBattle=-1;
+ const routeChar=store.mapRoute&&BYID[store.mapRoute]&&BYID[store.mapRoute].debut<=v?BYID[store.mapRoute]:null;
+ const routePts=routeChar?mapRoutePoints(routeChar,v):[];
+ const halo='style="paint-order:stroke;stroke:#f3ead8;stroke-width:3px"';
+ let svg=`<svg id="mapSvg" viewBox="${mapView.join(" ")}" role="img" aria-label="中華地図（模式図）">
+ <defs><pattern id="mapHatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="9" height="9" fill="rgba(163,22,33,.10)"/><line x1="0" y1="0" x2="0" y2="9" stroke="#a31621" stroke-width="2" opacity=".55"/></pattern>
+ <marker id="mapArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#a31621"/></marker>
+ <radialGradient id="mapPaper" cx="50%" cy="42%"><stop offset="0%" stop-color="#f7ecd2"/><stop offset="100%" stop-color="#e9d7ae"/></radialGradient></defs>
+ <rect x="0" y="0" width="800" height="620" fill="url(#mapPaper)"/>`;
+ svg+=MAP_STATES.map(s=>{const col=(STATES[s.state]||STATES["他"]).c;
+  const heatOp=elite?(.14+.5*(elite[s.state].index/maxIndex)):.40;
+  return `<polygon points="${s.pts}" fill="${col}" fill-opacity="${heatOp.toFixed(2)}" stroke="#5d4a2f" stroke-width="2" stroke-linejoin="round"/>
+  <text x="${s.cx}" y="${s.cy}" text-anchor="middle" font-size="${s.name.length>1?21:30}" font-weight="700" fill="#2b1a10" opacity=".82" ${halo}>${s.name}</text>`;}).join("");
+ svg+=flipped.map(r=>`<polygon points="${r[4]}" fill="#26221f" fill-opacity=".62" stroke="#b08a3e" stroke-width="2" stroke-dasharray="6 3" stroke-linejoin="round"/>
+  <text x="${r[5]}" y="${r[6]}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#f7e8c8" style="paint-order:stroke;stroke:#26221f;stroke-width:3px">${esc(r[0])}・秦領</text>`).join("");
+ if(v>=78)svg+=`<polygon points="430,185 520,180 535,250 470,275 425,245" fill="url(#mapHatch)" stroke="#a31621" stroke-width="2" stroke-dasharray="7 4" stroke-linejoin="round"/>
+  <text x="498" y="270" text-anchor="middle" font-size="13" font-weight="700" fill="#a31621" ${halo}>趙完全攻略・進行中</text>`;
+ if(elite)svg+=MAP_STATES.map(s=>{const o=elite[s.state];
+  return `<g pointer-events="none"><rect x="${s.cx-62}" y="${s.cy+12}" width="124" height="40" rx="9" fill="#fffaf0" fill-opacity=".94" stroke="#b08a3e" stroke-width="1.6"/>
+  <text x="${s.cx}" y="${s.cy+29}" text-anchor="middle" font-size="14" font-weight="700" fill="#7a1216">精鋭 ${o.elite}名</text>
+  <text x="${s.cx}" y="${s.cy+46}" text-anchor="middle" font-size="12" fill="#5d4a33">総戦力指数 ${o.index}</text></g>`;}).join("");
+ svg+=`<path d="M40,365 C150,335 215,300 262,252 C302,212 292,152 342,122 C402,86 472,96 522,132 C562,160 556,222 602,262 C652,302 722,302 792,286" fill="none" stroke="#5d8fb8" stroke-width="6" stroke-linecap="round" opacity=".75"/>
+ <path d="M40,525 C180,485 300,515 420,490 C540,465 645,505 792,472" fill="none" stroke="#5d8fb8" stroke-width="6" stroke-linecap="round" opacity=".75"/>
+ <text x="585" y="245" font-size="15" fill="#35619f" font-weight="700" ${halo}>黄河</text>
+ <text x="620" y="492" font-size="15" fill="#35619f" font-weight="700" ${halo}>長江</text>`;
+ svg+=mapMountains();
+ svg+=`<text x="420" y="180" font-size="12" fill="#6f5a38" ${halo}>太行山脈</text><text x="150" y="422" font-size="12" fill="#6f5a38" ${halo}>秦嶺山脈</text>`;
+ if(v>=25)svg+=`<path d="M300,360 L298,418" fill="none" stroke="#a31621" stroke-width="3" stroke-dasharray="8 5" opacity=".8"/>
+  <text x="272" y="392" font-size="12" font-weight="700" fill="#a31621" ${halo}>秦・東部防衛ライン</text>`;
+ if(v>=66)svg+=`<path d="M390,95 L485,150 L465,230" fill="none" stroke="#2456a6" stroke-width="3" stroke-dasharray="8 5" opacity=".8"/>
+  <text x="448" y="118" font-size="12" font-weight="700" fill="#2456a6" ${halo}>趙・北部防衛ライン</text>`;
+ svg+=MAP_PASSES.map(p=>`<g><rect x="${p[1]-9}" y="${p[2]-4}" width="18" height="13" fill="#fffaf0" stroke="#5d4a2f" stroke-width="1.6"/>
+  <path d="M${p[1]-12} ${p[2]-4} L${p[1]} ${p[2]-13} L${p[1]+12} ${p[2]-4} Z" fill="#7a5f3d" stroke="#5d4a2f" stroke-width="1.2"/>
+  <text x="${p[1]+14}" y="${p[2]+5}" font-size="12.5" font-weight="700" fill="#3a2a18" ${halo}>${p[0]}</text></g>`).join("");
+ svg+=MAP_CAPITALS.map(c=>`<g><circle cx="${c[1]}" cy="${c[2]}" r="4.5" fill="#f7e8c8" stroke="#2b1a10" stroke-width="2"/>
+  <text x="${c[1]+8}" y="${c[2]-7}" font-size="14" font-weight="700" fill="#2b1a10" ${halo}>${c[0]}</text></g>`).join("");
+ if(modern){svg+=`<g pointer-events="none">`+MAP_MODERN_PROV.map(p=>`<polygon points="${p[1]}" fill="rgba(36,86,166,.08)" stroke="#2456a6" stroke-width="1.8" stroke-dasharray="7 5" stroke-linejoin="round"/>
+  <text x="${p[2]}" y="${p[3]}" text-anchor="middle" font-size="15" font-weight="700" fill="#2456a6" opacity=".9" ${halo}>${p[0]}</text>`).join("")
+  +MAP_MODERN_CITY.map(c=>`<circle cx="${c[1]}" cy="${c[2]}" r="3.5" fill="#2456a6"/><text x="${c[1]+7}" y="${c[2]+13}" font-size="13" fill="#2456a6" font-weight="700" ${halo}>${c[0]}</text>`).join("")+`</g>`;}
+ if(routePts.length>1){const d=routePts.map((p,i)=>(i?"L":"M")+p.x+","+p.y).join(" ");
+  svg+=`<path class="routepath" d="${d}" fill="none" stroke="#a31621" stroke-width="4" stroke-dasharray="10 7" stroke-linecap="round" marker-end="url(#mapArrow)" opacity=".95"/>`;}
+ if(routePts.length)svg+=routePts.map((p,i)=>`<g><circle cx="${p.x}" cy="${p.y}" r="11" fill="#b08a3e" stroke="#fffaf0" stroke-width="2.5"/>
+  <text x="${p.x}" y="${p.y+4.5}" text-anchor="middle" font-size="12" font-weight="700" fill="#2b1a10">${i+1}</text></g>`).join("");
+ svg+=visBattles.map(({b,i})=>{const p=MAP_BATTLE_POS[i],sel=i===mapSelBattle;
+  return `<g data-map-pin="${i}" tabindex="0" role="button" aria-label="${esc(b[0])}の詳細" style="cursor:pointer">
+  <circle cx="${p[0]}" cy="${p[1]}" r="21" fill="transparent"/>
+  <circle cx="${p[0]}" cy="${p[1]}" r="${sel?15:12.5}" fill="${sel?"#b08a3e":"#a31621"}" stroke="#fffaf0" stroke-width="2.5"/>
+  <text x="${p[0]}" y="${p[1]+4.5}" text-anchor="middle" font-size="12" font-weight="700" fill="#fffaf0">${i+1}</text>
+  <text x="${p[0]}" y="${p[1]-19}" text-anchor="middle" font-size="13" font-weight="700" fill="#7a1216" ${halo}>${esc(p[2])}</text></g>`;}).join("");
+ svg+=`<text x="786" y="606" text-anchor="end" font-size="12" fill="#8a7a5a">模式図（位置・国境・支配率は目安）</text></svg>`;
+ let mini="";
+ if(mapSelBattle>=0){const b=BATTLES[mapSelBattle],done=v>=b[2];
+  const parts=b[3].filter(id=>BYID[id]&&BYID[id].debut<=v);
+  const deathIds=[...new Set([...b[3],...(MAP_EXTRA_DEATHS[mapSelBattle]||[])])]
+   .filter(id=>BYID[id]&&BYID[id].death&&BYID[id].death>=b[1]&&BYID[id].death<=Math.min(b[2],v));
+  mini=`<div class="panel mapmini" aria-live="polite"><b style="font-size:18px">${esc(b[0])}</b>
+   <span class="note">${b[2]>MAXVOL?`第${b[1]}巻〜（81巻時点・進行中）`:`第${b[1]}〜${b[2]}巻ごろ`}</span>
+   <dl class="kv" style="margin-top:8px">
+   <dt>勝敗</dt><dd>${done?esc(b[4]):"進行中（結果は読了ラインの先）"}</dd>
+   <dt>${done?"両軍総大将":"参加武将"}</dt><dd>${done?esc(MAP_GENERALS[mapSelBattle]):parts.map(id=>esc(nameAt(BYID[id],v))).join("、")}</dd>
+   <dt>戦死した武将</dt><dd>${deathIds.length?deathIds.map(id=>esc(nameAt(BYID[id],v))).join("、"):"（この時点ではなし）"}</dd>
+   ${done?`<dt>見どころ</dt><dd>${esc(b[5])}</dd>`:""}</dl>
+   <div class="rowbtns"><button class="btn sub" data-map-gobattle="${mapSelBattle}">合戦タブで見る</button></div></div>`;}
+ else mini=`<p class="note">地図上の番号ピン（合戦）をタップすると、合戦名・勝敗・総大将・戦死した武将がここに表示されます。</p>`;
+ const routeList=routeChar?`<div class="panel"><b>${esc(nameAt(routeChar,v))}の転戦ルート</b>
+  <ol class="routeroute">${routePts.map(p=>`<li>${esc(p.label)}<span class="note">（第${p.vol}巻ごろ）</span></li>`).join("")}</ol>
+  ${routePts.length<2?'<p class="note">読了ライン時点では、参戦した合戦はまだありません。</p>':""}</div>`:"";
+ return `<h2>中華地図</h2>
+ <div class="panel mapstatus"><div><span class="note">第${v}巻時点・秦の中華支配率（目安）</span>
+ <div class="mapdom">${dom}<span class="mapdomunit">%</span></div></div>
+ <div class="mapfallen"><span class="note">滅亡・併合された国</span><div><b>${fallen.length?esc(fallen.join("、")):"なし"}</b></div>
+ ${flipped.length?`<div class="note" style="margin-top:4px">秦領化：${flipped.map(r=>esc(r[0])).join("、")}</div>`:""}</div></div>
+ <div class="chips" aria-label="表示モード">
+  <button class="chip ${mode==="territory"?"on":""}" data-map-mode="territory" aria-pressed="${mode==="territory"}">領土支配</button>
+  <button class="chip ${mode==="heat"?"on":""}" data-map-mode="heat" aria-pressed="${mode==="heat"}">残存戦力密度</button>
+  <button class="chip ${!modern?"on":""}" data-map-modern="0" aria-pressed="${!modern}">戦国表記</button>
+  <button class="chip ${modern?"on":""}" data-map-modern="1" aria-pressed="${modern}">現代中国重ね表示</button></div>
+ <div class="chips" aria-label="地図の拡大範囲">
+  ${[["all","全体"],["chugen","中原拡大"],["front","秦・趙前線"]].map(z=>`<button class="chip ${zoom===z[0]?"on":""}" data-map-zoom="${z[0]}" aria-pressed="${zoom===z[0]}">${z[1]}</button>`).join("")}
+  <span class="note" style="align-self:center">ドラッグ・ピンチでも拡大／移動できます</span></div>
+ <label class="note" style="display:block;margin:2px 0 6px">武将の軌跡を追う
+ <select id="mapRoute" aria-label="転戦ルートを表示する武将">
+  <option value="">選択しない</option>
+  ${visibleChars().map(c=>`<option value="${c.id}" ${routeChar&&routeChar.id===c.id?"selected":""}>${esc(nameAt(c,v))}（${esc(c.state)}）</option>`).join("")}
+ </select></label>
+ <div class="mapwrap">${svg}</div>
+ ${mode==="heat"?'<p class="note">精鋭＝読了ライン時点で生存し、武力または知力90以上の人物。総戦力指数は現役人物の総合値合計を100で割った目安です。</p>':""}
+ ${mini}${routeList}
+ <p class="note">国境・地形・支配率は作中の描写をもとにした模式図で、正確な位置・面積ではありません。読了ラインより先の領土変化・滅亡・合戦・人物・進軍ルートは表示されません。</p>`;}
+function bindMap(){
+ document.querySelectorAll("[data-map-mode]").forEach(b=>b.onclick=()=>{store.mapMode=b.dataset.mapMode;save();render();});
+ document.querySelectorAll("[data-map-modern]").forEach(b=>b.onclick=()=>{store.mapModern=b.dataset.mapModern==="1";save();render();});
+ document.querySelectorAll("[data-map-zoom]").forEach(b=>b.onclick=()=>{store.mapZoom=b.dataset.mapZoom;mapView=MAP_ZOOMS[store.mapZoom].slice();save();render();});
+ document.querySelectorAll("[data-map-pin]").forEach(g=>{
+  const pick=()=>{if(mapDragged)return;mapSelBattle=+g.dataset.mapPin;render();};
+  g.addEventListener("click",pick);
+  g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();mapDragged=false;pick();}});});
+ document.querySelectorAll("[data-map-gobattle]").forEach(b=>b.onclick=()=>{const i=+b.dataset.mapGobattle;
+  scrollPos[store.tab]=getScrollY();store.tab="battles";save();render();
+  const card=document.querySelector(`[data-battle-card="${i}"]`);
+  if(card&&card.scrollIntoView)card.scrollIntoView({behavior:smoothBehavior(),block:"start"});});
+ const sel=document.querySelector("#mapRoute");
+ if(sel)sel.onchange=()=>{store.mapRoute=sel.value;save();render();};
+ const svg=document.querySelector("#mapSvg");if(!svg||!svg.addEventListener)return;
+ const pointers=new Map();let startView=null,startMid=null,startDist=0,moved=0;
+ const applyView=()=>{mapView[2]=Math.min(800,Math.max(140,mapView[2]));mapView[3]=mapView[2]*620/800;
+  mapView[0]=Math.min(800-mapView[2]*.35,Math.max(-mapView[2]*.65,mapView[0]));
+  mapView[1]=Math.min(620-mapView[3]*.35,Math.max(-mapView[3]*.65,mapView[1]));
+  svg.setAttribute("viewBox",mapView.join(" "));};
+ svg.addEventListener("pointerdown",e=>{pointers.set(e.pointerId,[e.clientX,e.clientY]);
+  startView=mapView.slice();moved=0;
+  const pts=[...pointers.values()];startMid=[pts.reduce((a,p)=>a+p[0],0)/pts.length,pts.reduce((a,p)=>a+p[1],0)/pts.length];
+  startDist=pts.length>1?Math.hypot(pts[0][0]-pts[1][0],pts[0][1]-pts[1][1]):0;
+  if(svg.setPointerCapture)try{svg.setPointerCapture(e.pointerId);}catch(err){}});
+ svg.addEventListener("pointermove",e=>{if(!pointers.has(e.pointerId)||!startView)return;
+  pointers.set(e.pointerId,[e.clientX,e.clientY]);
+  const pts=[...pointers.values()],rect=svg.getBoundingClientRect?svg.getBoundingClientRect():{width:360};
+  const scale=startView[2]/Math.max(1,rect.width);
+  const mid=[pts.reduce((a,p)=>a+p[0],0)/pts.length,pts.reduce((a,p)=>a+p[1],0)/pts.length];
+  moved=Math.max(moved,Math.hypot(mid[0]-startMid[0],mid[1]-startMid[1]));
+  let w=startView[2];
+  if(pts.length>1&&startDist>0)w=startView[2]*startDist/Math.max(20,Math.hypot(pts[0][0]-pts[1][0],pts[0][1]-pts[1][1]));
+  mapView=[startView[0]-(mid[0]-startMid[0])*scale+(startView[2]-w)/2,
+           startView[1]-(mid[1]-startMid[1])*scale+(startView[3]-w*620/800)/2,w,w*620/800];
+  applyView();});
+ const endPointer=e=>{pointers.delete(e.pointerId);
+  if(moved>7){mapDragged=true;setTimeout(()=>{mapDragged=false;},80);}
+  if(!pointers.size)startView=null;};
+ svg.addEventListener("pointerup",endPointer);
+ svg.addEventListener("pointercancel",endPointer);
+ svg.addEventListener("wheel",e=>{e.preventDefault();const f=e.deltaY>0?1.15:.87;
+  const w=mapView[2]*f;mapView=[mapView[0]+(mapView[2]-w)/2,mapView[1]+(mapView[3]-w*620/800)/2,w,w*620/800];applyView();},{passive:false});}
+
+const TABS=[["chars","人物","将"],["power","強さ","力"],["battles","合戦","戦"],["history","史実","史"],["map","地図","地"],["more","その他","他"]];
 const MORE_TABS=["titles","stats","diag","memo"];
 const MORE_ITEMS=[["titles","印","称号","六大将軍・三大天・火龍など、大将軍の称号と就任者"],["stats","統","統計","武力×知力の分布や戦力の推移などのチャート"],["diag","診","診断","将星診断。12の問いから4軸16タイプを判定"],["memo","筆","マイメモ","考察メモと、データの書き出し・読み込み"]];
 function renderMore(){return `<h2>その他</h2><p class="note">称号・統計・診断・マイメモはこちらから開けます。</p><div class="moregrid">`
@@ -1488,7 +1688,7 @@ function render(keepScroll){if(store.tab!=="stats"&&statPreviewVol!=null)endStat
  if(lastTab&&lastTab!==store.tab)scrollPos[lastTab]=prevY;
  const activeTab=MORE_TABS.includes(store.tab)?"more":store.tab;
  $("#tabs").innerHTML=TABS.map(t=>`<button data-tab="${t[0]}" class="${activeTab===t[0]?"on":""}" ${activeTab===t[0]?'aria-current="page"':""}><span class="ic" aria-hidden="true">${t[2]}</span>${t[1]}</button>`).join("");
- $("#app").innerHTML=(MORE_TABS.includes(store.tab)?backBarHTML():"")+(store.tab==="titles"?renderTitles():store.tab==="power"?renderPower():store.tab==="battles"?renderBattles():store.tab==="history"?renderHistory():store.tab==="stats"?renderStats():store.tab==="diag"?renderDiag():store.tab==="memo"?renderMemo():store.tab==="more"?renderMore():renderChars());
+ $("#app").innerHTML=(MORE_TABS.includes(store.tab)?backBarHTML():"")+(store.tab==="titles"?renderTitles():store.tab==="power"?renderPower():store.tab==="battles"?renderBattles():store.tab==="history"?renderHistory():store.tab==="map"?renderMap():store.tab==="stats"?renderStats():store.tab==="diag"?renderDiag():store.tab==="memo"?renderMemo():store.tab==="more"?renderMore():renderChars());
  bind();updateStatBar();
  if(lastTab!==store.tab){scrollPageTo(scrollPos[store.tab]||0);lastTab=store.tab;}
  else if(keepScroll!==false&&Math.abs(getScrollY()-prevY)>1)scrollPageTo(prevY);
@@ -1534,6 +1734,7 @@ function openChar(id){const c=BYID[id];if(!c)return;const v=read();
  const cl=$("#imgClear");if(cl)cl.onclick=()=>{delete store.images[id];save();render();openChar(id);};}
 function bindSheet(){document.querySelectorAll("[data-char]").forEach(el=>el.onclick=e=>{e.stopPropagation();openChar(el.dataset.char);});}
 function bind(){
+ bindMap();
  document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{if(store.tab===b.dataset.tab){scrollPageTo(0,smoothBehavior());return;}if(store.tab==="stats"&&b.dataset.tab!=="stats")endStatPreview();scrollPos[store.tab]=getScrollY();store.tab=b.dataset.tab;save();render();});
  document.querySelectorAll("[data-more]").forEach(b=>b.onclick=()=>{scrollPos[store.tab]=getScrollY();store.tab=b.dataset.more;save();render();});
  document.querySelectorAll("[data-more-back]").forEach(b=>b.onclick=()=>{if(store.tab==="stats")endStatPreview();scrollPos[store.tab]=getScrollY();store.tab="more";save();render();});
