@@ -257,6 +257,13 @@ nav .ic{font-size:19px}
 .mapctlrow .lbl{flex:0 0 34px;font-size:12.5px;font-weight:700;color:#6b5844}
 .mapctlrow .chips{padding:2px;overflow:visible;flex-wrap:wrap}
 .maphint{margin:2px 0 6px}
+.troopgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.troopitem{border:1px solid #e3d3ae;border-radius:10px;padding:8px 10px;background:#fffdf6;min-width:0}
+.troopitem .thead{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.troopitem .tdot{display:inline-block;width:10px;height:10px;border-radius:50%;flex:0 0 auto;align-self:center}
+.troopitem .tname{font-weight:700}
+.troopitem .tv{font-size:19px;font-weight:700;color:#7a1216;white-space:nowrap}
+.troopitem .tbasis{font-size:11.5px;color:#6b5844;line-height:1.5;margin-top:2px;overflow-wrap:anywhere}
 .mapwrap{position:relative;background:#f3ead8;border:1.5px solid #c9ae7c;border-radius:12px;overflow:hidden;margin:8px 0;overscroll-behavior:contain}
 .mapwrap svg{display:block;width:100%;height:auto;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
 .mapwrap svg:active{cursor:grabbing}
@@ -269,6 +276,7 @@ nav .ic{font-size:19px}
 .maplegend .pin.ongoing{background:#fffaf0;box-shadow:0 0 0 2px #2e7d4f}
 .maplegend .sw{display:inline-block;width:16px;height:10px;border:1.5px dashed #b08a3e;background:rgba(38,34,31,.45);vertical-align:-1px;margin-right:5px}
 .maplegend .line{display:inline-block;width:18px;border-top:3px dashed #a31621;vertical-align:middle;margin-right:5px}
+.maplegend .sw.troops{background:#fffaf0;border:1.5px solid #7a1216}
 .mapmini{border-top:4px solid #a31621}
 .mapmini .rowbtns .btn{min-height:44px;padding:8px 14px;font-size:14px}
 .routeroute{margin:8px 0 2px;padding-left:24px;line-height:1.75}
@@ -562,8 +570,8 @@ const HISTORY=[["嬴政の即位と親政", 5, "史実：嬴政は13歳で秦王
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
 const UNIT_GROUPS=["飛信隊","玉鳳隊","楽華隊","王騎・騰軍","麃公軍","桓騎軍","王翦軍","蒙武・蒙驁軍","山の民","李牧軍","呂不韋派","王宮・派閥","秦軍","趙軍","魏軍","楚軍","燕軍","韓軍","その他"];
-let store={read:40,tab:"chars",state:"全",q:"",titleFilter:"all",unitFilter:"all",typeFilter:"all",arc:"a4",pa:"shin",pb:"riboku",powerMode:"arc",powerDead:"include",powerQ:"",powerState:"全",powerLimit:50,powerAxis:"total",powerClose:false,histQ:"",histCat:"all",statScope:"all",statTitleAxis:"0",statTypeMode:"type",mapMode:"territory",mapModern:false,mapZoom:"all",mapRoute:"",memos:{},general:"",images:{}};
-function sanitizeStore(s){const d={read:40,tab:"chars",state:"全",q:"",titleFilter:"all",unitFilter:"all",typeFilter:"all",arc:"a4",pa:"shin",pb:"riboku",powerMode:"arc",powerDead:"include",powerQ:"",powerState:"全",powerLimit:50,powerAxis:"total",powerClose:false,histQ:"",histCat:"all",statScope:"all",statTitleAxis:"0",statTypeMode:"type",mapMode:"territory",mapModern:false,mapZoom:"all",mapRoute:"",memos:{},general:"",images:{}};
+let store={read:40,tab:"chars",state:"全",q:"",titleFilter:"all",unitFilter:"all",typeFilter:"all",arc:"a4",pa:"shin",pb:"riboku",powerMode:"arc",powerDead:"include",powerQ:"",powerState:"全",powerLimit:50,powerAxis:"total",powerClose:false,histQ:"",histCat:"all",statScope:"all",statTitleAxis:"0",statTypeMode:"type",mapMode:"territory",mapModern:false,mapZoom:"all",mapRoute:"",mapTroops:true,memos:{},general:"",images:{}};
+function sanitizeStore(s){const d={read:40,tab:"chars",state:"全",q:"",titleFilter:"all",unitFilter:"all",typeFilter:"all",arc:"a4",pa:"shin",pb:"riboku",powerMode:"arc",powerDead:"include",powerQ:"",powerState:"全",powerLimit:50,powerAxis:"total",powerClose:false,histQ:"",histCat:"all",statScope:"all",statTitleAxis:"0",statTypeMode:"type",mapMode:"territory",mapModern:false,mapZoom:"all",mapRoute:"",mapTroops:true,memos:{},general:"",images:{}};
  if(!s||typeof s!=="object"||Array.isArray(s))return d;
  const str=(k)=>typeof s[k]==="string"?s[k]:d[k];
  const obj=(k)=>s[k]&&typeof s[k]==="object"&&!Array.isArray(s[k])?Object.fromEntries(Object.entries(s[k]).filter(([,v])=>typeof v==="string")):d[k];
@@ -579,7 +587,7 @@ function sanitizeStore(s){const d={read:40,tab:"chars",state:"全",q:"",titleFil
  powerMode:s.powerMode==="all"?"all":"arc",powerDead:s.powerDead==="alive"?"alive":"include",powerQ:str("powerQ").slice(0,200),powerState:pick("powerState",["全","秦","趙","魏","韓","楚","燕","斉","他"]),powerLimit:Math.min(500,Math.max(10,parseInt(s.powerLimit,10)||50)),powerAxis:["total","0","1","2","3"].includes(String(s.powerAxis))?String(s.powerAxis):"total",powerClose:s.powerClose===true,
  histQ:str("histQ").slice(0,200),histCat:["all","人物","戦い","国・外交","制度・思想","統一後"].includes(s.histCat)?s.histCat:"all",
  statScope:s.statScope==="alive"?"alive":"all",statTitleAxis:s.statTitleAxis==="1"?"1":"0",statTypeMode:s.statTypeMode==="weapon"?"weapon":"type",
- mapMode:s.mapMode==="heat"?"heat":"territory",mapModern:s.mapModern===true,mapZoom:["all","chugen","front"].includes(s.mapZoom)?s.mapZoom:"all",mapRoute:typeof s.mapRoute==="string"&&BYID[s.mapRoute]?s.mapRoute:"",
+ mapMode:s.mapMode==="heat"?"heat":"territory",mapModern:s.mapModern===true,mapZoom:["all","chugen","front"].includes(s.mapZoom)?s.mapZoom:"all",mapRoute:typeof s.mapRoute==="string"&&BYID[s.mapRoute]?s.mapRoute:"",mapTroops:s.mapTroops!==false,
  memos:obj("memos"),general:str("general"),images};}
 try{store=sanitizeStore(JSON.parse(localStorage.getItem("kingdomlog:v1")||"null"));}catch(e){store=sanitizeStore(null);}
 let saveWarned=false;
@@ -1553,6 +1561,25 @@ function mapElite(v){const out={};for(const s of ["秦","趙","魏","韓","楚",
  for(const p of POWER){const c=BYID[p[0]];if(!c||c.debut>v||!aliveAt(c,v))continue;const d=powerAll(p);if(!d)continue;
   const o=out[c.state]||out["他"];o.index+=d.total;if(d.axes[0]>=90||d.axes[1]>=90)o.elite++;}
  for(const s in out)out[s].index=Math.round(out[s].index/100);return out;}
+/* 各国の兵力（万人・推定）: [この巻から, 兵力, 根拠メモ]。合戦時の動員規模（合従軍戦・鄴攻略戦・番吾の戦いなど）と
+   領土の増減・合戦の消耗から推定した「動員可能兵力」の目安で、常備軍の正確な数ではない。
+   読了ライン以下のチェックポイントだけを使うため、未来の消耗・併合は数値にも根拠メモにも出ない。 */
+const MAP_TROOPS={
+ "秦":[[1,45,"王都奪還期の国力から推定"],[16,42,"馬陽の戦いの消耗を反映"],[24,44,"山陽の秦領化を反映"],[33,40,"合従軍戦の消耗を反映"],[45,43,"著雍・黒羊の秦領化を反映"],[59,50,"鄴周辺の奪取を反映"],[64,52,"武城・平陽の秦領化を反映"],[69,48,"宜安の桓騎軍壊滅を反映"],[73,46,"番吾の敗戦を反映"],[77,56,"旧韓の併合を反映"],[81,54,"趙完全攻略戦の消耗を反映（進行中）"]],
+ "趙":[[1,40,"北方の大国としての国力から推定"],[16,38,"馬陽の戦いの消耗を反映"],[33,36,"合従軍戦の消耗を反映"],[45,34,"黒羊の喪失を反映"],[59,28,"鄴周辺の喪失を反映"],[64,24,"武城・平陽の喪失と扈輒軍の壊滅を反映"],[69,23,"宜安で勝っても消耗が大きい分を反映"],[73,22,"番吾で勝っても消耗が大きい分を反映"],[81,18,"趙完全攻略戦の消耗を反映（進行中）"]],
+ "魏":[[1,32,"中原の強国としての国力から推定"],[7,29,"蛇甘平原の敗戦を反映"],[23,26,"山陽の喪失を反映"],[33,24,"合従軍戦の消耗を反映"],[37,21,"著雍の喪失を反映"],[59,23,"鄴攻略期までの回復を反映"]],
+ "韓":[[1,18,"七雄で最も小さい国力から推定"],[33,16,"合従軍戦の消耗を反映"],[75,10,"韓西部の喪失を反映"],[77,0,"滅亡（旧韓は秦領）"]],
+ "楚":[[1,58,"七雄最大の国土と人口から推定"],[33,53,"合従軍戦の消耗と汗明の戦死を反映"],[59,55,"鄴攻略期までの回復を反映"],[81,56,"大きな戦いがない期間の回復を反映"]],
+ "燕":[[1,24,"北東の大国としての国力から推定"],[33,21,"合従軍戦の消耗と劇辛の戦死を反映"],[59,23,"鄴攻略期までの回復を反映"]],
+ "斉":[[1,32,"東方の大国としての国力から推定"],[59,33,"大きな戦いがない期間の回復を反映"]],
+ "他":[[1,3,"山の民の援軍規模から推定"],[33,4,"蕞への援軍規模から推定"],[59,5,"鄴攻略戦の山の民軍の規模から推定"]]};
+function mapTroopsAt(state,v){const list=MAP_TROOPS[state]||MAP_TROOPS["他"];let cur=list[0];
+ for(const t of list)if(v>=t[0])cur=t;
+ return {from:cur[0],man:cur[1],basis:cur[2]};}
+/* 領土モードの兵力ピルの中心座標（合戦ピン・都・国名・現代ラベルと重ならない位置） */
+const MAP_TROOP_POS={"他":[140,168],"秦":[150,398],"趙":[460,98],"燕":[638,172],"斉":[645,330],"魏":[490,292],"韓":[368,452],"楚":[398,528]};
+/* 兵力ピルと重なる国の国名位置（領土モードで兵力表示中だけずらす。韓はピル自体が国名を兼ねる） */
+const MAP_TROOP_NAME_POS={"燕":[600,150],"斉":[585,315],"楚":[398,502]};
 function mapMountains(){const chains=[];
  const chain=(x1,y1,x2,y2,n)=>{for(let i=0;i<n;i++){const t=n===1?0:i/(n-1);chains.push([x1+(x2-x1)*t,y1+(y2-y1)*t]);}};
  chain(402,92,410,252,9);chain(95,440,295,430,10);chain(300,76,520,64,9);chain(252,138,296,242,6);chain(520,432,640,472,6);
@@ -1566,6 +1593,8 @@ function renderMap(){const v=read();const mode=store.mapMode==="heat"?"heat":"te
  if(!mapView)mapView=MAP_ZOOMS[zoom].slice();
  const viewIsPreset=MAP_ZOOMS[zoom].every((n,i)=>Math.abs(n-mapView[i])<.6);
  const flipped=mapFlipped(v),dom=mapDominance(v),elite=mode==="heat"?mapElite(v):null;
+ const troopsOn=store.mapTroops!==false;
+ const troops={};for(const st of MAP_STATES)troops[st.state]=mapTroopsAt(st.state,v);
  const maxIndex=elite?Math.max(1,...Object.values(elite).map(o=>o.index)):1;
  const fallen=v>=77?["韓（第77巻）"]:[];
  const visBattles=BATTLES.map((b,i)=>({b,i})).filter(x=>x.b[1]<=v);
@@ -1599,7 +1628,9 @@ function renderMap(){const v=read();const mode=store.mapMode==="heat"?"heat":"te
  if(v>=78)svg+=`<polygon points="430,185 520,180 535,250 470,275 425,245" fill="none" stroke="#a31621" stroke-width="2" stroke-dasharray="7 4" stroke-linejoin="round"/>`;
  if(!elite)svg+=MAP_STATES.map(st=>{
   const label=(st.state==="韓"&&v>=77)?"旧韓":st.name;
-  return `<text x="${st.lx}" y="${st.ly}" text-anchor="middle" font-size="${label.length>1?21:31}" font-weight="700" fill="#2b1a10" opacity="${modern?.55:.88}" ${halo}>${label}</text>`;}).join("");
+  if(troopsOn&&st.state==="韓")return "";/* 兵力ピルが国名を兼ねる */
+  const np=troopsOn&&MAP_TROOP_NAME_POS[st.state]?MAP_TROOP_NAME_POS[st.state]:[st.lx,st.ly];
+  return `<text x="${np[0]}" y="${np[1]}" text-anchor="middle" font-size="${label.length>1?21:31}" font-weight="700" fill="#2b1a10" opacity="${modern?.55:.88}" ${halo}>${label}</text>`;}).join("");
  svg+=flipped.map(r=>{const L=MAP_REGION_LABEL[MAP_REGIONS.indexOf(r)]||[r[0]+"・秦領",r[5],r[6],"middle"];
   return `<text x="${L[1]}" y="${L[2]}" text-anchor="${L[3]}" font-size="12" font-weight="700" fill="#f7e8c8" style="paint-order:stroke;stroke:#26221f;stroke-width:3px">${esc(L[0])}</text>`;}).join("");
  if(v>=78)svg+=`<text x="498" y="272" text-anchor="middle" font-size="13" font-weight="700" fill="#a31621" ${halo}>趙完全攻略・進行中</text>`;
@@ -1624,10 +1655,19 @@ function renderMap(){const v=read();const mode=store.mapMode==="heat"?"heat":"te
   <text x="${p[2]}" y="${p[3]}" text-anchor="middle" font-size="14" font-weight="700" fill="#2456a6" opacity=".88" ${halo}>${p[0]}</text>`).join("")
   +MAP_MODERN_CITY.map((c,i)=>{const L=MAP_MODERN_CITY_LABEL[i];
    return `<circle cx="${c[1]}" cy="${c[2]}" r="3.5" fill="#2456a6"/><text x="${c[1]+L[0]}" y="${c[2]+L[1]}" text-anchor="${L[2]}" font-size="12.5" fill="#2456a6" font-weight="700" ${halo}>${c[0]}</text>`;}).join("")+`</g>`;}
- if(elite)svg+=MAP_STATES.map(st=>{const o=elite[st.state];
-  return `<g pointer-events="none"><rect x="${st.bx-58}" y="${st.by-19}" width="116" height="38" rx="9" fill="#fffaf0" fill-opacity=".95" stroke="#b08a3e" stroke-width="1.6"/>
-  <text x="${st.bx}" y="${st.by-2}" text-anchor="middle" font-size="14.5" font-weight="700" fill="#7a1216">${st.name} 精鋭 ${o.elite}名</text>
-  <text x="${st.bx}" y="${st.by+14}" text-anchor="middle" font-size="11.5" fill="#5d4a33">総戦力指数 ${o.index}</text></g>`;}).join("");
+ if(elite)svg+=MAP_STATES.map(st=>{const o=elite[st.state],t=troops[st.state];
+  const label=(st.state==="韓"&&v>=77)?"旧韓":st.name;
+  const h=troopsOn?50:38;
+  return `<g pointer-events="none"><rect x="${st.bx-62}" y="${st.by-h/2}" width="124" height="${h}" rx="9" fill="#fffaf0" fill-opacity=".95" stroke="#b08a3e" stroke-width="1.6"/>
+  <text x="${st.bx}" y="${st.by-(troopsOn?9:2)}" text-anchor="middle" font-size="14.5" font-weight="700" fill="#7a1216">${label} 精鋭 ${o.elite}名</text>
+  <text x="${st.bx}" y="${st.by+(troopsOn?4:14)}" text-anchor="middle" font-size="11.5" fill="#5d4a33">総戦力指数 ${o.index}</text>
+  ${troopsOn?`<text x="${st.bx}" y="${st.by+18}" text-anchor="middle" font-size="13" font-weight="700" fill="#2b1a10">兵力 約${t.man}万（推定）</text>`:""}</g>`;}).join("");
+ if(troopsOn&&!elite)svg+=MAP_STATES.map(st=>{const t=troops[st.state],pos=MAP_TROOP_POS[st.state];
+  const label=(st.state==="韓"&&v>=77)?"旧韓":st.name;
+  const text=t.man>0?`${label} 兵力 約${t.man}万`:`${label} 兵力 0（滅亡）`;
+  const w=Math.max(104,text.length*12+16);
+  return `<g pointer-events="none"><rect x="${pos[0]-w/2}" y="${pos[1]-15}" width="${w}" height="30" rx="15" fill="#fffaf0" fill-opacity=".94" stroke="#7a1216" stroke-width="1.6"/>
+  <text x="${pos[0]}" y="${pos[1]+5}" text-anchor="middle" font-size="13.5" font-weight="700" fill="#7a1216">${esc(text)}</text></g>`;}).join("");
  if(routePts.length>1){const d=routePts.map((p,i)=>(i?"L":"M")+p.x+","+p.y).join(" ");
   svg+=`<path class="routepath" d="${d}" fill="none" stroke="#a31621" stroke-width="4" stroke-dasharray="10 7" stroke-linecap="round" marker-end="url(#mapArrow)" opacity=".95" pointer-events="none"/>`;}
  svg+=visBattles.map(({b,i})=>{const p=MAP_BATTLE_POS[i],sel=i===mapSelBattle,ongoing=v<b[2],L=MAP_PIN_LABEL[i];
@@ -1663,6 +1703,13 @@ function renderMap(){const v=read();const mode=store.mapMode==="heat"?"heat":"te
  const routeGroups=["秦","趙","魏","韓","楚","燕","斉","他"].map(st=>{
   const cs=visibleChars().filter(c=>c.state===st);if(!cs.length)return "";
   return `<optgroup label="${st==="他"?"その他・山界":st+"国"}">${cs.map(c=>`<option value="${c.id}" ${routeChar&&routeChar.id===c.id?"selected":""}>${esc(nameAt(c,v))}</option>`).join("")}</optgroup>`;}).join("");
+ const troopList=troopsOn?`<div class="panel"><b>各国の兵力（第${v}巻時点・推定）</b>
+  <span class="note">合計 約${MAP_STATES.reduce((a,st)=>a+troops[st.state].man,0)}万（七雄＋山界）</span>
+  <div class="troopgrid">${MAP_STATES.slice().sort((a,b)=>troops[b.state].man-troops[a.state].man).map(st=>{const t=troops[st.state];
+   const label=(st.state==="韓"&&v>=77)?"旧韓":st.name;
+   return `<div class="troopitem"><div class="thead"><span class="tdot" style="background:${(STATES[st.state]||STATES["他"]).c}"></span><span class="tname">${label}</span><span class="tv">${t.man>0?`約${t.man}万`:"0（滅亡）"}</span></div>
+   <div class="tbasis">${esc(t.basis)}</div></div>`;}).join("")}</div>
+  <p class="note" style="margin:8px 0 0">兵力は、合戦時の動員規模（合従軍戦・鄴攻略戦・番吾の戦いなど）と領土の増減・合戦の消耗から推定した「動員可能兵力」の目安で、常備軍の正確な数ではありません。読了ラインを進めると、合戦の消耗や秦領化・併合に合わせて数値が変わります。</p></div>`:"";
  return `<h2>中華地図</h2>
  <div class="panel mapstatus"><div><span class="note">第${v}巻時点・秦の中華支配率（目安）</span>
  <div class="mapdom">${dom}<span class="mapdomunit">%</span></div></div>
@@ -1672,6 +1719,9 @@ function renderMap(){const v=read();const mode=store.mapMode==="heat"?"heat":"te
  <div class="mapctlrow"><span class="lbl">表示</span><div class="chips" aria-label="表示モード">
   <button class="chip ${mode==="territory"?"on":""}" data-map-mode="territory" aria-pressed="${mode==="territory"}">領土支配</button>
   <button class="chip ${mode==="heat"?"on":""}" data-map-mode="heat" aria-pressed="${mode==="heat"}">残存戦力密度</button></div></div>
+ <div class="mapctlrow"><span class="lbl">兵力</span><div class="chips" aria-label="兵力表示の切り替え">
+  <button class="chip ${troopsOn?"on":""}" data-map-troops="1" aria-pressed="${troopsOn}">兵力を表示</button>
+  <button class="chip ${!troopsOn?"on":""}" data-map-troops="0" aria-pressed="${!troopsOn}">表示しない</button></div></div>
  <div class="mapctlrow"><span class="lbl">表記</span><div class="chips" aria-label="表記の切り替え">
   <button class="chip ${!modern?"on":""}" data-map-modern="0" aria-pressed="${!modern}">戦国表記</button>
   <button class="chip ${modern?"on":""}" data-map-modern="1" aria-pressed="${modern}">現代中国重ね表示</button></div></div>
@@ -1696,13 +1746,16 @@ function renderMap(){const v=read();const mode=store.mapMode==="heat"?"heat":"te
   <span><i class="sw"></i>秦領化した地域</span>
   <span><i class="line"></i>防衛ライン</span>
   <span>城門＝関所</span><span>○＝都</span><span>山の記号＝山脈</span>
+  ${troopsOn?'<span><i class="sw troops"></i>兵力（推定・万人）</span>':""}
  </div>
+ ${troopList}
  ${mode==="heat"?'<p class="note">精鋭＝読了ライン時点で生存し、武力または知力90以上の人物。総戦力指数は現役人物の総合値合計を100で割った目安です。色の濃さは総戦力指数に比例します。</p>':""}
  ${mini}${routeList}
  <p class="note">国境・地形・支配率は作中の描写をもとにした模式図で、正確な位置・面積ではありません。読了ラインより先の領土変化・滅亡・合戦・人物・進軍ルートは表示されません。</p>`;}
 function bindMap(){
  document.querySelectorAll("[data-map-mode]").forEach(b=>b.onclick=()=>{store.mapMode=b.dataset.mapMode;save();render();});
  document.querySelectorAll("[data-map-modern]").forEach(b=>b.onclick=()=>{store.mapModern=b.dataset.mapModern==="1";save();render();});
+ document.querySelectorAll("[data-map-troops]").forEach(b=>b.onclick=()=>{store.mapTroops=b.dataset.mapTroops==="1";save();render();});
  document.querySelectorAll("[data-map-zoom]").forEach(b=>b.onclick=()=>{store.mapZoom=b.dataset.mapZoom;mapView=MAP_ZOOMS[store.mapZoom].slice();save();render();});
  const showMini=()=>{const el=document.querySelector(".mapmini");
   if(el&&el.scrollIntoView)el.scrollIntoView({behavior:smoothBehavior(),block:"nearest"});};
