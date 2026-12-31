@@ -61,19 +61,18 @@ nav .ic{display:block;font-size:19px;line-height:1.1}
 .infoBtn{flex:0 0 44px;width:44px;height:44px;border-radius:50%;border:1.5px solid #8a6d3b;background:#fffdf6;font-size:17px;cursor:pointer}
 .selrow{display:flex;gap:8px;align-items:center}.selrow select{flex:1;min-width:0}
 .selrow.cmp{display:grid;grid-template-columns:minmax(0,1fr) 48px minmax(0,1fr)}
-.selbox{display:flex;align-items:center;gap:7px;min-width:0}
-.selbox select{flex:1;min-width:0;font-weight:700}
-.selbox.a select{border:2px solid #a31621;background:#fdf3e3;color:#7a1216}
-.selbox.b select{border:2px solid #2456a6;background:#eef2fa;color:#1d3f7d}
+.selbox{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"mark line" "select select";align-items:center;column-gap:8px;row-gap:6px;min-width:0;padding:8px;border-radius:12px}
+.selbox.a{background:#fdf3e3;border:1.5px solid #d8a7a7;border-left:7px solid #a31621}
+.selbox.b{background:#eef2fa;border:1.5px solid #a9bde0;border-left:7px dashed #2456a6}
+.selbox .abmark{grid-area:mark}
+.selbox .line{grid-area:line;justify-self:start;width:30px;border-top:4px solid #a31621;border-radius:999px}
+.selbox.b .line{border-top:4px dashed #2456a6}
+.selbox select{grid-area:select;min-width:0;width:100%;font-weight:700;padding:10px 8px}
+.selbox.a select{border:2px solid #a31621;background:#fffaf0;color:#7a1216}
+.selbox.b select{border:2px solid #2456a6;background:#fffaf0;color:#1d3f7d}
+@media(min-width:620px){.selbox{grid-template-columns:auto 30px minmax(0,1fr);grid-template-areas:"mark line select";row-gap:0}}
 .abmark{flex:0 0 30px;width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:15px;font-weight:800;line-height:1;box-shadow:0 1px 4px rgba(61,42,18,.28)}
 .abmark.a{background:#a31621}.abmark.b{background:#2456a6}
-.cmplegend{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:12px 0 2px}
-.cmplegend .who{display:flex;align-items:center;gap:8px;min-width:0;padding:8px 10px;border-radius:10px;font-weight:700;line-height:1.9}
-.cmplegend .who.a{background:#fdf3e3;border:1.5px solid #d8a7a7;border-left:7px solid #a31621;color:#7a1216}
-.cmplegend .who.b{background:#eef2fa;border:1.5px solid #a9bde0;border-left:7px dashed #2456a6;color:#1d3f7d}
-.cmplegend .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cmplegend .line{flex:0 0 28px;border-top:4px solid #a31621;border-radius:999px}
-.cmplegend .who.b .line{border-top:4px dashed #2456a6}
 .randrow .chip.a{border-color:#a31621;color:#a31621;background:#fdf3e3;font-weight:700}
 .randrow .chip.b{border-color:#2456a6;color:#2456a6;background:#eef2fa;font-weight:700}
 .cmpinfo{border-top:6px solid #c9ae7c}
@@ -333,7 +332,7 @@ nav .ic{font-size:19px}
 @media(max-width:430px){nav button{flex:1 1 0;min-width:0;font-size:12px;padding:6px 1px;white-space:nowrap}nav .ic{font-size:18px}.mapdom{font-size:32px}.mapctl button{width:40px;height:40px}}
 </style></head><body>
 <div id="scroller">
-<header><div class="appver" id="appVersion" aria-label="バージョン v37">v37</div><h1>KINGDOM <span class="gold">LOG</span></h1>
+<header><div class="appver" id="appVersion" aria-label="バージョン v38">v38</div><h1>KINGDOM <span class="gold">LOG</span></h1>
 <div class="sub">漫画『キングダム』考察・振り返り — 戦国七雄人物録</div>
 <div class="readbar"><label><span>読了ライン</span><b id="readLabel"></b></label>
 <div class="readstep"><button class="stepbtn" id="readMinus" aria-label="読了ラインを1巻戻す">−</button><input class="readrange" type="range" id="readRange" min="1" max="81" step="1" aria-label="読了巻数"><button class="stepbtn" id="readPlus" aria-label="読了ラインを1巻進める">＋</button></div>
@@ -654,8 +653,8 @@ let saveWarned=false;
 function save(){try{localStorage.setItem("kingdomlog:v1",JSON.stringify(store));return true;}
  catch(e){if(!saveWarned){saveWarned=true;alert("保存できませんでした（容量不足の可能性があります）。マイメモからデータを書き出して保管してください。");}return false;}}
 const MAXVOL=81;
-/* 表示バージョン。更新時は sw.js のキャッシュ名（kingdom-log-v37）とそろえる。 */
-const APP_VERSION="v37";
+/* 表示バージョン。更新時は sw.js のキャッシュ名（kingdom-log-v38）とそろえる。 */
+const APP_VERSION="v38";
 function syncAppVersion(){const el=document.querySelector("#appVersion");if(!el)return;
  if(el.textContent!==APP_VERSION)el.textContent=APP_VERSION;
  el.setAttribute("aria-label",`バージョン ${APP_VERSION}`);}
@@ -774,10 +773,6 @@ function arcIdx(){return Math.max(0,ARCS.findIndex(a=>a.id===store.arc));}
 function arcOfVol(vol){return ARCS.find(a=>vol>=a.from&&vol<=a.to)||ARCS[ARCS.length-1];}
 function arcPosLabel(vol){const a=arcOfVol(vol);const pos=vol>=a.to?"の終わりまで":vol<=a.from?"の始まり":"の途中";return `${a.name}（第${a.from}〜${a.to}巻）${pos}`;}
 const AXES=[["武力","#a31621"],["知力","#2456a6"],["指揮力","#2e7d4f"],["経験値","#8a5a2b"]];
-function cmpLegend(A,B,vol){if(!A||!B)return "";
- return `<div class="cmplegend" aria-label="比較の凡例">
- <div class="who a"><span class="abmark a" aria-hidden="true">A</span><span class="line" aria-hidden="true"></span><span class="nm">${nameRuby(A.c,vol)}</span></div>
- <div class="who b"><span class="abmark b" aria-hidden="true">B</span><span class="line" aria-hidden="true"></span><span class="nm">${nameRuby(B.c,vol)}</span></div></div>`;}
 function radar(A,B,vol){const cx=170,cy=150,R=100;
  const pt=(i,val)=>{const ang=-Math.PI/2+i*Math.PI/2;return [cx+Math.cos(ang)*R*val/100,cy+Math.sin(ang)*R*val/100];};
  const label=A&&B?`強さレーダーチャート。Aは${nameAt(A.c,vol)}で赤い実線、Bは${nameAt(B.c,vol)}で青い破線です`:"強さレーダーチャート";
@@ -890,8 +885,8 @@ function renderPower(){const ai=arcIdx(),arc=ARCS[ai],v=read();const allMode=sto
  return `<h2>強さチャート</h2><details class="about"><summary>数値の見方</summary><p class="note">武力・知力・指揮力・経験値の4軸で比べます。武力・知力・指揮力は、公式ガイドブック等の公式パラメータの相対関係を参考にした考察値です（公式数値そのものではなく、作中の描写や編ごとの成長に合わせて調整しています）。経験値は作中の戦歴・年齢からの考察値で、公式の強さ順位ではありません。総合値は4軸（各100点満点）の合計400点満点で、武将だけでなく文官・王族も同じ物差しで比べています。編ごと表示では、その編に登場した人物の編時点の値を示し、死亡・退場した人物はその編を最後に表示されません。全登場キャラ表示では、読了ライン時点で登場済みの全員を、故人・退場者はその時点の値で載せます。ランキングは総合・武力・知力・指揮力・経験値の軸ごとに並べ替えられます。金色の「読了ライン」印は、読了巻数が含まれる編です。</p></details>
  <div class="chips" aria-label="ランキングの表示切替">${[["arc","編ごと"],["all","全登場キャラ"]].map(x=>`<button class="chip ${(store.powerMode||"arc")===x[0]?"on":""}" data-powermode="${x[0]}" aria-pressed="${(store.powerMode||"arc")===x[0]}">${x[1]}</button>`).join("")}</div>
  ${allMode?"":`<div class="chips">${arcs.map(a=>{const isRead=a.id===arcOfVol(v).id;return `<button class="chip ${store.arc===a.id?"on":""}${isRead?" hasread":""}" data-arc="${a.id}" aria-pressed="${store.arc===a.id}"${isRead?` aria-label="${a.name}（読了ラインの編）"`:""}>${a.name}${isRead?'<span class="readbadge">読了ライン</span>':""}</button>`;}).join("")}</div>`}
- <div class="panel"><div class="selrow cmp"><label class="selbox a"><span class="abmark a" aria-hidden="true">A</span><select id="pa" aria-label="比較A">${opts(store.pa)}</select></label><button class="swap" id="swap" aria-label="比較AとBを入れ替え">⇄</button><label class="selbox b"><span class="abmark b" aria-hidden="true">B</span><select id="pb" aria-label="比較B">${opts(store.pb)}</select></label></div>${randRow}
- ${cmpLegend(A,B,vol)}${radar(A,B,vol)}${totalScore(A,B,vol)}${cmpTable(A,B,vol)}</div>
+ <div class="panel"><div class="selrow cmp"><label class="selbox a"><span class="abmark a" aria-hidden="true">A</span><span class="line" aria-hidden="true"></span><select id="pa" aria-label="比較A（赤い実線）">${opts(store.pa)}</select></label><button class="swap" id="swap" aria-label="比較AとBを入れ替え">⇄</button><label class="selbox b"><span class="abmark b" aria-hidden="true">B</span><span class="line" aria-hidden="true"></span><select id="pb" aria-label="比較B（青い破線）">${opts(store.pb)}</select></label></div>${randRow}
+ ${radar(A,B,vol)}${totalScore(A,B,vol)}${cmpTable(A,B,vol)}</div>
  ${infoPanel(A,vol,"A")}${infoPanel(B,vol,"B")}
  ${axisChips}${ranking}`;}
 /* 戦場マップ（模式図）: BATTLESと同順。e=敵軍名, terr=地形名, deco=[種類,x,y,ラベル], units=[陣営q/e,部隊名,将名,x,y,w,h,印], arrows=[x1,y1,x2,y2,陣営], note=陣形の要点 */
