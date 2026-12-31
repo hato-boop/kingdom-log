@@ -8,12 +8,23 @@
 body{margin:0;line-height:1.6;-webkit-tap-highlight-color:transparent;touch-action:manipulation;font-family:"Hiragino Mincho ProN","Yu Mincho",serif;background:#f3ead8;color:#241a12;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
 #scroller{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 img,svg{max-width:100%}
-header{background:linear-gradient(160deg,#8c161b,#5d0d11 60%,#3d090c);color:#f7e8c8;padding:calc(14px + env(safe-area-inset-top)) 16px 12px;border-bottom:4px solid #b08a3e}
-h1{margin:0;font-size:30px;letter-spacing:.14em}h1 .gold{color:#d9b36a}
-.sub{font-size:12px;opacity:.9;margin-top:2px}
+header{position:relative;background:linear-gradient(160deg,#8c161b,#5d0d11 60%,#3d090c);color:#f7e8c8;padding:calc(14px + env(safe-area-inset-top)) 16px 12px;border-bottom:4px solid #b08a3e}
+h1{margin:0;padding-right:58px;font-size:30px;letter-spacing:.14em}h1 .gold{color:#d9b36a}
+.sub{font-size:12px;opacity:.9;margin-top:2px;padding-right:58px}
+.appver{position:absolute;top:calc(14px + env(safe-area-inset-top));right:16px;min-width:42px;padding:2px 8px;border:1px solid rgba(217,179,106,.75);border-radius:999px;background:rgba(0,0,0,.24);color:#f0d9a0;font-size:11.5px;font-weight:700;line-height:1.5;text-align:center;letter-spacing:.04em}
 .readbar{margin-top:12px;background:rgba(0,0,0,.25);border:1px solid #b08a3e;border-radius:10px;padding:10px 12px}
-.readbar label{font-size:13px;display:flex;justify-content:space-between}
-.readbar input[type=range]{width:100%;height:32px;accent-color:#d9b36a}
+.readbar label{font-size:13px;display:flex;justify-content:space-between;gap:12px}
+.readbar label b{font-variant-numeric:tabular-nums;white-space:nowrap}
+/* 読了スライダー: 大きなつまみと広い操作領域で、指が少しずれても掴めるようにする */
+input[type=range].readrange{-webkit-appearance:none;appearance:none;background:transparent;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}
+input[type=range].readrange::-webkit-slider-runnable-track{height:10px;border-radius:999px;background:linear-gradient(90deg,#d9b36a 0 var(--fill,50%),rgba(247,232,200,.34) var(--fill,50%) 100%);box-shadow:inset 0 0 0 1px rgba(61,9,12,.28)}
+input[type=range].readrange::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:36px;height:36px;margin-top:-13px;border-radius:50%;border:3px solid #3d090c;background:radial-gradient(circle at 35% 30%,#fff6df 0 18%,#e8c87a 42%,#b08a3e 100%);box-shadow:0 2px 7px rgba(0,0,0,.38)}
+input[type=range].readrange:active::-webkit-slider-thumb{transform:scale(1.12)}
+input[type=range].readrange::-moz-range-track{height:10px;border-radius:999px;background:rgba(247,232,200,.34)}
+input[type=range].readrange::-moz-range-progress{height:10px;border-radius:999px;background:#d9b36a}
+input[type=range].readrange::-moz-range-thumb{width:32px;height:32px;border-radius:50%;border:3px solid #3d090c;background:radial-gradient(circle at 35% 30%,#fff6df 0 18%,#e8c87a 42%,#b08a3e 100%);box-shadow:0 2px 7px rgba(0,0,0,.38)}
+input[type=range].readrange:focus-visible{outline:3px solid #f0d9a0;outline-offset:2px;border-radius:999px}
+.readbar input[type=range]{width:100%;height:56px;margin:0}
 main{max-width:760px;margin:0 auto;padding:14px 14px 24px}
 h2{font-size:20px;border-left:6px solid #a31621;padding-left:8px;margin:18px 0 10px}
 .note{font-size:13px;color:#5d4a33;line-height:1.65}
@@ -49,7 +60,27 @@ nav .ic{display:block;font-size:19px;line-height:1.1}
 .rankrow .tot{flex:0 0 52px;text-align:right;font-size:18px;font-weight:700}
 .infoBtn{flex:0 0 44px;width:44px;height:44px;border-radius:50%;border:1.5px solid #8a6d3b;background:#fffdf6;font-size:17px;cursor:pointer}
 .selrow{display:flex;gap:8px;align-items:center}.selrow select{flex:1;min-width:0}
-.swap{flex:0 0 48px;height:48px;border-radius:50%;border:1.5px solid #8a6d3b;background:#7a1216;color:#f7e8c8;font-size:19px;cursor:pointer}
+.selrow.cmp{display:grid;grid-template-columns:minmax(0,1fr) 48px minmax(0,1fr)}
+.selbox{display:flex;align-items:center;gap:7px;min-width:0}
+.selbox select{flex:1;min-width:0;font-weight:700}
+.selbox.a select{border:2px solid #a31621;background:#fdf3e3;color:#7a1216}
+.selbox.b select{border:2px solid #2456a6;background:#eef2fa;color:#1d3f7d}
+.abmark{flex:0 0 30px;width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:15px;font-weight:800;line-height:1;box-shadow:0 1px 4px rgba(61,42,18,.28)}
+.abmark.a{background:#a31621}.abmark.b{background:#2456a6}
+.cmplegend{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:12px 0 2px}
+.cmplegend .who{display:flex;align-items:center;gap:8px;min-width:0;padding:8px 10px;border-radius:10px;font-weight:700;line-height:1.9}
+.cmplegend .who.a{background:#fdf3e3;border:1.5px solid #d8a7a7;border-left:7px solid #a31621;color:#7a1216}
+.cmplegend .who.b{background:#eef2fa;border:1.5px solid #a9bde0;border-left:7px dashed #2456a6;color:#1d3f7d}
+.cmplegend .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmplegend .line{flex:0 0 28px;border-top:4px solid #a31621;border-radius:999px}
+.cmplegend .who.b .line{border-top:4px dashed #2456a6}
+.randrow .chip.a{border-color:#a31621;color:#a31621;background:#fdf3e3;font-weight:700}
+.randrow .chip.b{border-color:#2456a6;color:#2456a6;background:#eef2fa;font-weight:700}
+.cmpinfo{border-top:6px solid #c9ae7c}
+.cmpinfo.a{border-top-color:#a31621}.cmpinfo.b{border-top-color:#2456a6}
+.cmpinfo-head{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:800}
+.cmpinfo-head.a{color:#a31621}.cmpinfo-head.b{color:#2456a6}
+.swap{width:48px;height:48px;border-radius:50%;border:1.5px solid #8a6d3b;background:#7a1216;color:#f7e8c8;font-size:19px;cursor:pointer}
 .randrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
 .randrow .btn{min-height:44px;padding:8px 16px}
 .randrow .chip{min-height:44px;padding:8px 12px}
@@ -77,10 +108,16 @@ textarea{min-height:110px;line-height:1.6}
 .bar{display:flex;overflow:hidden}.bar i{border-radius:0}
 .axislegend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#54432e;margin-top:8px}
 .axislegend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
-.cmptable{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:10px}
-.cmptable th,.cmptable td{padding:6px 4px;border-bottom:1px solid #e3d3ae;text-align:right}
-.cmptable th:first-child,.cmptable td:first-child{text-align:left;color:#54432e}
-.cmptable .win{font-weight:700}
+.cmptable{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13.5px;margin-top:10px}
+.cmptable th,.cmptable td{padding:7px 5px;border-bottom:1px solid #e3d3ae;text-align:right;overflow-wrap:anywhere}
+.cmptable th:first-child,.cmptable td:first-child{width:24%;text-align:left;color:#54432e}
+.cmptable th:nth-child(2),.cmptable td:nth-child(2){width:29%;background:rgba(163,22,33,.07)}
+.cmptable th:nth-child(3),.cmptable td:nth-child(3){width:29%;background:rgba(36,86,166,.07)}
+.cmptable th:nth-child(4),.cmptable td:nth-child(4){width:18%}
+.cmptable thead th:nth-child(2){border-bottom:3px solid #a31621}
+.cmptable thead th:nth-child(3){border-bottom:3px dashed #2456a6}
+.cmptable .abmark{flex-basis:24px;width:24px;height:24px;font-size:12.5px;margin-right:5px;vertical-align:2px}
+.cmptable .win{font-weight:800;text-decoration:underline;text-underline-offset:3px}
 .cmptable .diff{color:#6b5844;font-size:12px}
 .minibars{margin-top:8px;display:grid;gap:3px}
 .minibars .mb{display:grid;grid-template-columns:64px 1fr 30px;gap:8px;align-items:center;font-size:12px;color:#54432e}
@@ -107,6 +144,7 @@ nav button{font-size:11.5px;padding:6px 0}nav .ic{font-size:17px}
 .totalscore .side.a{background:linear-gradient(160deg,#b51b25,#7a1216)}
 .totalscore .side.b{background:linear-gradient(160deg,#2e5aa8,#1d3f7d)}
 .totalscore .side .who{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.9}.totalscore .side .who rt{color:#f0d9a0}
+.totalscore .abmark{width:26px;height:26px;flex-basis:26px;font-size:13px;background:rgba(255,250,240,.22);border:1.5px solid rgba(255,250,240,.85);box-shadow:none;margin-bottom:2px}
 .totalscore .side .num{font-size:40px;font-weight:800;line-height:1.1;letter-spacing:.02em}
 .totalscore .side .max{font-size:11px;opacity:.85}
 .totalscore .mid{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;min-width:64px}
@@ -123,7 +161,7 @@ nav button{font-size:11.5px;padding:6px 0}nav .ic{font-size:17px}
 .bigtotal{font-size:22px;font-weight:800;color:#7a1216}
 
 .readstep{display:flex;gap:8px;align-items:center}.readstep input[type=range]{flex:1;min-width:0}
-.stepbtn{flex:0 0 48px;height:48px;border-radius:50%;border:1.5px solid #b08a3e;background:rgba(0,0,0,.3);color:#f7e8c8;font-size:22px;cursor:pointer;line-height:1}
+.stepbtn{flex:0 0 54px;width:54px;height:54px;border-radius:50%;border:1.5px solid #b08a3e;background:rgba(0,0,0,.3);color:#f7e8c8;font-size:25px;cursor:pointer;line-height:1}
 .stepbtn:disabled{opacity:.35}
 .searchwrap{position:relative}.searchwrap input{padding-right:52px}
 .clearq{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;border-radius:50%;background:none;font-size:18px;color:#6b5844;cursor:pointer}
@@ -193,8 +231,14 @@ body.sheetopen{overflow:hidden}body.sheetopen #scroller{overflow:hidden}
 .statreadbar .sr-btn[hidden]{display:none}
 .statreadbar .sr-btn:disabled{opacity:.4}
 .statreadbar .sr-row{display:flex;gap:8px;align-items:center;margin-top:2px}
-.statreadbar input[type=range]{flex:1;min-width:0;height:44px;accent-color:#a31621;margin:0}
-.statreadbar .sr-step{flex:0 0 44px;width:44px;height:44px;border-radius:50%;border:1.5px solid #8a6d3b;background:#fffaf0;color:#7a1216;font-size:21px;cursor:pointer;line-height:1}
+.statreadbar input[type=range]{flex:1;min-width:0;height:54px;margin:0}
+.statreadbar input[type=range].readrange::-webkit-slider-runnable-track{background:linear-gradient(90deg,#a31621 0 var(--fill,50%),#e3d3ae var(--fill,50%) 100%)}
+.statreadbar input[type=range].readrange::-moz-range-track{background:#e3d3ae}
+.statreadbar input[type=range].readrange::-moz-range-progress{background:#a31621}
+.statreadbar input[type=range].readrange::-webkit-slider-thumb{border-color:#7a1216}
+.statreadbar input[type=range].readrange::-moz-range-thumb{border-color:#7a1216}
+.statreadbar input[type=range].readrange:focus-visible{outline-color:#a31621}
+.statreadbar .sr-step{flex:0 0 50px;width:50px;height:50px;border-radius:50%;border:1.5px solid #8a6d3b;background:#fffaf0;color:#7a1216;font-size:23px;cursor:pointer;line-height:1}
 .statreadbar .sr-step:disabled{opacity:.35}
 .statreadbar .sr-note{font-size:11.5px;color:#6b5844;line-height:1.45}
 .statreadbar .sr-note[hidden]{display:none}
@@ -289,10 +333,10 @@ nav .ic{font-size:19px}
 @media(max-width:430px){nav button{flex:1 1 0;min-width:0;font-size:12px;padding:6px 1px;white-space:nowrap}nav .ic{font-size:18px}.mapdom{font-size:32px}.mapctl button{width:40px;height:40px}}
 </style></head><body>
 <div id="scroller">
-<header><h1>KINGDOM <span class="gold">LOG</span></h1>
+<header><div class="appver" id="appVersion" aria-label="バージョン v36">v36</div><h1>KINGDOM <span class="gold">LOG</span></h1>
 <div class="sub">漫画『キングダム』考察・振り返り — 戦国七雄人物録</div>
 <div class="readbar"><label><span>読了ライン</span><b id="readLabel"></b></label>
-<div class="readstep"><button class="stepbtn" id="readMinus" aria-label="読了ラインを1巻戻す">−</button><input type="range" id="readRange" min="1" max="81" step="1" aria-label="読了巻数"><button class="stepbtn" id="readPlus" aria-label="読了ラインを1巻進める">＋</button></div>
+<div class="readstep"><button class="stepbtn" id="readMinus" aria-label="読了ラインを1巻戻す">−</button><input class="readrange" type="range" id="readRange" min="1" max="81" step="1" aria-label="読了巻数"><button class="stepbtn" id="readPlus" aria-label="読了ラインを1巻進める">＋</button></div>
 <div class="readpos" id="readArc" aria-live="polite"></div>
 <div class="note" style="color:#e8d5ae">情報範囲は単行本81巻まで。読了ラインより先の人物・階級・生死・合戦結果は表示されません。巻数は目安です。</div></div></header>
 <main id="app"></main>
@@ -610,6 +654,11 @@ let saveWarned=false;
 function save(){try{localStorage.setItem("kingdomlog:v1",JSON.stringify(store));return true;}
  catch(e){if(!saveWarned){saveWarned=true;alert("保存できませんでした（容量不足の可能性があります）。マイメモからデータを書き出して保管してください。");}return false;}}
 const MAXVOL=81;
+/* 表示バージョン。更新時は sw.js のキャッシュ名（kingdom-log-v36）とそろえる。 */
+const APP_VERSION="v36";
+function syncAppVersion(){const el=document.querySelector("#appVersion");if(!el)return;
+ if(el.textContent!==APP_VERSION)el.textContent=APP_VERSION;
+ el.setAttribute("aria-label",`バージョン ${APP_VERSION}`);}
 /* 本文スクロールは #scroller が担い、下部タブは常時画面下部に固定される。 */
 const scrollerEl=document.querySelector("#scroller");
 function getScrollY(){return scrollerEl?scrollerEl.scrollTop:(window.scrollY||0);}
@@ -617,6 +666,46 @@ function scrollPageTo(y,behavior){const top=Math.max(0,y||0);if(scrollerEl)scrol
 let statPreviewVol=null,statPlayTimer=null,statPlayState="idle";
 const savedRead=()=>Math.min(MAXVOL,Math.max(1,store.read|0||1));
 const read=()=>statPreviewVol==null?savedRead():Math.min(savedRead(),Math.max(1,statPreviewVol|0||1));
+/* 読了スライダーの反応改善:
+   ドラッグ中はラベルとつまみ位置だけを即時更新し、本文の再描画と保存は手が止まってから／離したときに行う。
+   操作中のスライダー要素へ値を書き戻さないため、指への引っかかりや巻き戻りが起きにくい。 */
+let readRenderTimer=null,readSaveTimer=null,activeReadSlider=null,lastReadFinal=null;
+function setRangeFill(el,vol){if(!el||!el.style)return;
+ const pct=((Math.min(MAXVOL,Math.max(1,vol))-1)/(MAXVOL-1)*100).toFixed(2)+"%";
+ if(el.style.getPropertyValue("--fill")!==pct)el.style.setProperty("--fill",pct);}
+function cancelPendingReadRender(){if(readRenderTimer){clearTimeout(readRenderTimer);readRenderTimer=null;}}
+function scheduleReadSave(){if(readSaveTimer)clearTimeout(readSaveTimer);
+ readSaveTimer=setTimeout(()=>{readSaveTimer=null;save();},300);}
+function flushReadSave(){if(readSaveTimer){clearTimeout(readSaveTimer);readSaveTimer=null;save();}}
+function scheduleReadRender(){cancelPendingReadRender();
+ readRenderTimer=setTimeout(()=>{readRenderTimer=null;
+  if(store.tab==="stats")refreshStats();else render();},170);}
+function applyReadValue(vol,sourceEl,final){
+ const next=Math.min(MAXVOL,Math.max(1,Math.round(+vol)||1));
+ if(final&&sourceEl&&lastReadFinal&&lastReadFinal.el===sourceEl&&lastReadFinal.vol===next
+  &&Date.now()-lastReadFinal.at<600)return;
+ endStatPreview();store.read=next;
+ if(sourceEl)activeReadSlider=sourceEl;
+ updateReadHeader(sourceEl);updateStatBar(sourceEl);
+ if(final){cancelPendingReadRender();flushReadSave();
+  if(store.tab==="stats")refreshStats();else render();
+  if(sourceEl)lastReadFinal={el:sourceEl,vol:next,at:Date.now()};
+  if(activeReadSlider===sourceEl)activeReadSlider=null;}
+ else{scheduleReadSave();scheduleReadRender();}}
+function bindReadSlider(el){if(!el)return;
+ el.onpointerdown=()=>{activeReadSlider=el;};
+ el.onfocus=()=>{activeReadSlider=el;};
+ el.oninput=()=>applyReadValue(+el.value,el,false);
+ el.onchange=()=>applyReadValue(+el.value,el,true);
+ el.onpointerup=()=>applyReadValue(+el.value,el,true);
+ el.onpointercancel=()=>applyReadValue(+el.value,el,true);
+ el.onblur=()=>{const pending=!!readRenderTimer||!!readSaveTimer;
+  cancelPendingReadRender();flushReadSave();
+  if(pending){if(store.tab==="stats")refreshStats();else render();}
+  if(activeReadSlider===el)activeReadSlider=null;};}
+if(typeof document!=="undefined"&&document.addEventListener)
+ document.addEventListener("visibilitychange",()=>{if(document.hidden)flushReadSave();});
+if(typeof addEventListener==="function")addEventListener("pagehide",flushReadSave);
 function roleAt(c,vol){let r=c.role;for(const h of c.hist){if(h[0]<=vol)r=h[1];}return r;}
 function nameAt(c,vol){let n=c.name;for(const h of c.nameHist){if(h[0]<=vol)n=h[1];}return n;}
 /* ルビ: 人物データの読み（カタカナ）をひらがな化して使い、人物データにない旧六将などは読み表で補う */
@@ -685,27 +774,40 @@ function arcIdx(){return Math.max(0,ARCS.findIndex(a=>a.id===store.arc));}
 function arcOfVol(vol){return ARCS.find(a=>vol>=a.from&&vol<=a.to)||ARCS[ARCS.length-1];}
 function arcPosLabel(vol){const a=arcOfVol(vol);const pos=vol>=a.to?"の終わりまで":vol<=a.from?"の始まり":"の途中";return `${a.name}（第${a.from}〜${a.to}巻）${pos}`;}
 const AXES=[["武力","#a31621"],["知力","#2456a6"],["指揮力","#2e7d4f"],["経験値","#8a5a2b"]];
-function radar(A,B){const cx=160,cy=150,R=102;
+function cmpLegend(A,B,vol){if(!A||!B)return "";
+ return `<div class="cmplegend" aria-label="比較の凡例">
+ <div class="who a"><span class="abmark a" aria-hidden="true">A</span><span class="line" aria-hidden="true"></span><span class="nm">${nameRuby(A.c,vol)}</span></div>
+ <div class="who b"><span class="abmark b" aria-hidden="true">B</span><span class="line" aria-hidden="true"></span><span class="nm">${nameRuby(B.c,vol)}</span></div></div>`;}
+function radar(A,B,vol){const cx=170,cy=150,R=100;
  const pt=(i,val)=>{const ang=-Math.PI/2+i*Math.PI/2;return [cx+Math.cos(ang)*R*val/100,cy+Math.sin(ang)*R*val/100];};
- let s=`<svg viewBox="0 0 320 300" style="width:100%;max-width:520px;display:block;margin:auto" role="img" aria-label="強さレーダーチャート">`;
+ const label=A&&B?`強さレーダーチャート。Aは${nameAt(A.c,vol)}で赤い実線、Bは${nameAt(B.c,vol)}で青い破線です`:"強さレーダーチャート";
+ let s=`<svg viewBox="0 0 340 300" style="width:100%;max-width:540px;display:block;margin:auto" role="img" aria-label="${esc(label)}">`;
  for(const r of [25,50,75,100]){s+=`<polygon points="${AXES.map((_,i)=>pt(i,r).join(",")).join(" ")}" fill="none" stroke="#c9ae7c"/>`;}
- AXES.forEach((ax,i)=>{const p=pt(i,121);const va=A?A.axes[i]:"-",vb=B?B.axes[i]:"-";
-  s+=`<text x="${p[0]}" y="${p[1]}" text-anchor="middle" font-size="13" fill="#3a2a18">${ax[0]}</text><text x="${p[0]}" y="${p[1]+14}" text-anchor="middle" font-size="11.5"><tspan fill="#a31621" font-weight="700">${va}</tspan><tspan fill="#6b5844"> / </tspan><tspan fill="#2456a6" font-weight="700">${vb}</tspan></text>`;});
- const poly=(d,color)=>d?`<polygon points="${d.axes.map((v,i)=>pt(i,v).join(",")).join(" ")}" fill="${color}55" stroke="${color}" stroke-width="2.5"/>${d.axes.map((v,i)=>{const p=pt(i,v);return `<circle cx="${p[0]}" cy="${p[1]}" r="3.2" fill="${color}"/>`;}).join("")}`:"";
- s+=poly(B,"#2456a6")+poly(A,"#a31621")+"</svg>";return s;}
+ AXES.forEach((ax,i)=>{const p=pt(i,119);const va=A?A.axes[i]:"-",vb=B?B.axes[i]:"-";
+  s+=`<text x="${p[0]}" y="${p[1]}" text-anchor="middle" font-size="13" font-weight="700" fill="#3a2a18">${ax[0]}</text><text x="${p[0]}" y="${p[1]+15}" text-anchor="middle" font-size="11.5"><tspan fill="#a31621" font-weight="800">A ${va}</tspan><tspan fill="#6b5844"> / </tspan><tspan fill="#2456a6" font-weight="800">B ${vb}</tspan></text>`;});
+ const poly=(d,color,side)=>{if(!d)return "";
+  const dash=side==="B"?' stroke-dasharray="7 5"':"";
+  const dots=d.axes.map((v,i)=>{const p=pt(i,v);
+   return side==="B"
+    ?`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="#fffaf0" stroke="${color}" stroke-width="2.4"/>`
+    :`<circle cx="${p[0]}" cy="${p[1]}" r="3.6" fill="${color}" stroke="#fffaf0" stroke-width="1.2"/>`;}).join("");
+  return `<polygon points="${d.axes.map((v,i)=>pt(i,v).join(",")).join(" ")}" fill="${color}44" stroke="${color}" stroke-width="3" stroke-linejoin="round"${dash}/>${dots}`;};
+ s+=poly(B,"#2456a6","B")+poly(A,"#a31621","A")+"</svg>";return s;}
 
 function totalScore(A,B,vol){if(!A||!B)return "";const d=A.total-B.total;
- const lead=d===0?"互角":`${nameRuby(d>0?A.c:B.c,vol)}が<br>${Math.abs(d)}点リード`;
- return `<div class="totalscore" aria-label="総合値の比較"><div class="side a"><div class="who">${nameRuby(A.c,vol)}</div><div class="num">${A.total}</div><div class="max">総合 / 400</div></div><div class="mid"><span class="lbl">差</span><span class="diff">${d===0?"±0":(d>0?"+":"")+d}</span><span class="lead">${lead}</span></div><div class="side b"><div class="who">${nameRuby(B.c,vol)}</div><div class="num">${B.total}</div><div class="max">総合 / 400</div></div></div>`;}
+ const lead=d===0?"互角":`${d>0?"A":"B"}・${nameRuby(d>0?A.c:B.c,vol)}が<br>${Math.abs(d)}点リード`;
+ return `<div class="totalscore" aria-label="総合値の比較"><div class="side a"><span class="abmark a" aria-hidden="true">A</span><div class="who">${nameRuby(A.c,vol)}</div><div class="num">${A.total}</div><div class="max">総合 / 400</div></div><div class="mid"><span class="lbl">差（A−B）</span><span class="diff">${d===0?"±0":(d>0?"+":"")+d}</span><span class="lead">${lead}</span></div><div class="side b"><span class="abmark b" aria-hidden="true">B</span><div class="who">${nameRuby(B.c,vol)}</div><div class="num">${B.total}</div><div class="max">総合 / 400</div></div></div>`;}
 function cmpTable(A,B,vol){if(!A||!B)return "";
  const rows=AXES.map((ax,i)=>{const a=A.axes[i],b=B.axes[i],d=a-b;
   return `<tr><td><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${ax[1]};margin-right:5px"></i>${ax[0]}</td><td class="${d>0?"win":""}" style="color:#a31621">${a}</td><td class="${d<0?"win":""}" style="color:#2456a6">${b}</td><td class="diff">${d===0?"互角":(d>0?"+":"")+d}</td></tr>`;}).join("");
- return `<table class="cmptable" aria-label="軸別比較"><tr><th>軸</th><th style="color:#a31621">${nameRuby(A.c,vol)}</th><th style="color:#2456a6">${nameRuby(B.c,vol)}</th><th>差</th></tr>${rows}<tr class="totalrow"><td><b>総合</b></td><td class="${A.total>B.total?"win":""}" style="color:#a31621"><b>${A.total}</b></td><td class="${B.total>A.total?"win":""}" style="color:#2456a6"><b>${B.total}</b></td><td class="diff">${A.total===B.total?"互角":(A.total-B.total>0?"+":"")+(A.total-B.total)}</td></tr></table>`;}
+ return `<table class="cmptable" aria-label="軸別比較。Aは${esc(nameAt(A.c,vol))}、Bは${esc(nameAt(B.c,vol))}"><thead><tr><th>軸</th><th style="color:#a31621"><span class="abmark a" aria-hidden="true">A</span>${nameRuby(A.c,vol)}</th><th style="color:#2456a6"><span class="abmark b" aria-hidden="true">B</span>${nameRuby(B.c,vol)}</th><th>差<br><span style="font-size:11px;color:#6b5844">A−B</span></th></tr></thead><tbody>${rows}<tr class="totalrow"><td><b>総合</b></td><td class="${A.total>B.total?"win":""}" style="color:#a31621"><b>${A.total}</b></td><td class="${B.total>A.total?"win":""}" style="color:#2456a6"><b>${B.total}</b></td><td class="diff">${A.total===B.total?"互角":(A.total-B.total>0?"+":"")+(A.total-B.total)}</td></tr></tbody></table>`;}
 function segBar(d){return `<span class="bar" role="img" aria-label="総合値の内訳">${d.axes.map((v,i)=>`<i style="width:${(v/4).toFixed(1)}%;background:${AXES[i][1]}" title="${AXES[i][0]} ${v}"></i>`).join("")}</span>`;}
 function axisLegend(){return `<div class="axislegend">${AXES.map(ax=>`<span><i style="background:${ax[1]}"></i>${ax[0]}</span>`).join("")}<span>バーの色分け＝総合値の内訳</span></div>`;}
-function infoPanel(d,vol){if(!d)return '<div class="panel">この編には登場していません。</div>';const c=d.c;
+function infoPanel(d,vol,side){if(!d)return '<div class="panel">この編には登場していません。</div>';const c=d.c;
  const top=d.axes.map((v,i)=>[v,AXES[i][0]]).sort((x,y)=>y[0]-x[0]).slice(0,2).map(x=>`${x[1]}${x[0]}`).join("・");
- return `<div class="panel"><div style="display:flex;gap:12px;align-items:center">${embHTML(c)}<div><b style="font-size:20px;line-height:1.9">${nameRuby(c,vol)}</b><div>${badge(c)}${esc(roleAt(c,vol))}${aliveAt(c,vol)?"":' <span class="dead">故人</span>'}<div>${typeBadge(c,vol)}${titleBadges(c,vol,true)}</div></div></div></div>
+ const sideClass=side==="A"?" a":side==="B"?" b":"";
+ const sideHead=side?`<div class="cmpinfo-head${sideClass}"><span class="abmark${sideClass}" aria-hidden="true">${side}</span>比較${side}</div>`:"";
+ return `<div class="panel${side?` cmpinfo${sideClass}`:""}">${sideHead}<div style="display:flex;gap:12px;align-items:center">${embHTML(c)}<div><b style="font-size:20px;line-height:1.9">${nameRuby(c,vol)}</b><div>${badge(c)}${esc(roleAt(c,vol))}${aliveAt(c,vol)?"":' <span class="dead">故人</span>'}<div>${typeBadge(c,vol)}${titleBadges(c,vol,true)}</div></div></div></div>
  <dl class="kv" style="margin-top:10px"><dt>型</dt><dd>${esc(typeLabel(c,vol))} — ${esc(typeOf(c)[1])}</dd>${unitAt(c,vol)?`<dt>所属</dt><dd>${esc(unitAt(c,vol))}</dd>`:""}<dt>初登場</dt><dd>${esc(debutLabel(c))}</dd><dt>武器・得意技</dt><dd>${esc(weaponAt(c,vol))}</dd><dt>総合値</dt><dd><span class="bigtotal">${d.total}</span> / 400（得意軸：${esc(top)}）</dd><dt>根拠メモ</dt><dd>${esc(d.memo)}</dd><dt>説明</dt><dd>${esc(c.desc)}</dd></dl>
  <div class="minibars" aria-label="軸別内訳">${d.axes.map((v,i)=>`<div class="mb"><span>${AXES[i][0]}</span><span class="track"><i style="width:${v}%;background:${AXES[i][1]}"></i></span><span>${v}</span></div>`).join("")}</div>
  <div class="rowbtns"><button class="btn sub" data-char="${c.id}">人物詳細を開く</button></div></div>`;}
@@ -765,7 +867,7 @@ function renderPower(){const ai=arcIdx(),arc=ARCS[ai],v=read();const allMode=sto
  const pool=powerPoolRows();
  const poolScope=allMode?((store.powerDead==="alive"||(store.powerState||"全")!=="全"||store.powerQ)?"絞り込み内":"登場済み"):`${arc.name}に登場する`;
  const canBoth=pool.length>=2,canA=pool.some(r=>r.c.id!==store.pb),canB=pool.some(r=>r.c.id!==store.pa);
- const randRow=`<div class="randrow" aria-label="ランダム比較"><button class="btn" id="randBoth" ${canBoth?"":"disabled"}>🎲 ランダム</button><button class="chip" id="randA" aria-label="比較Aだけランダムに変える" ${canA?"":"disabled"}>Aだけ 🎲</button><button class="chip" id="randB" aria-label="比較Bだけランダムに変える" ${canB?"":"disabled"}>Bだけ 🎲</button><button class="chip ${store.powerClose?"on":""}" id="randClose" aria-pressed="${!!store.powerClose}">好勝負</button></div><p class="note randnote">${esc(poolScope)}${pool.length}名から選びます。${store.powerClose?"好勝負は総合差20点以内の相手を優先します（いなければ最も近い相手）。":"好勝負を入れると、総合の差が小さい相手を優先して選びます。"}${canBoth?"":" 範囲内が2名未満のため、両方のランダムは使えません。"}</p>`;
+ const randRow=`<div class="randrow" aria-label="ランダム比較"><button class="btn" id="randBoth" ${canBoth?"":"disabled"}>🎲 ランダム</button><button class="chip a" id="randA" aria-label="比較Aだけランダムに変える" ${canA?"":"disabled"}>Aだけ 🎲</button><button class="chip b" id="randB" aria-label="比較Bだけランダムに変える" ${canB?"":"disabled"}>Bだけ 🎲</button><button class="chip ${store.powerClose?"on":""}" id="randClose" aria-pressed="${!!store.powerClose}">好勝負</button></div><p class="note randnote">${esc(poolScope)}${pool.length}名から選びます。${store.powerClose?"好勝負は総合差20点以内の相手を優先します（いなければ最も近い相手）。":"好勝負を入れると、総合の差が小さい相手を優先して選びます。"}${canBoth?"":" 範囲内が2名未満のため、両方のランダムは使えません。"}</p>`;
  let ranking="";
  if(allMode){
   const rankOf={};allRows.forEach((r,i)=>rankOf[r.c.id]=i+1);
@@ -788,9 +890,9 @@ function renderPower(){const ai=arcIdx(),arc=ARCS[ai],v=read();const allMode=sto
  return `<h2>強さチャート</h2><details class="about"><summary>数値の見方</summary><p class="note">武力・知力・指揮力・経験値の4軸で比べます。武力・知力・指揮力は、公式ガイドブック等の公式パラメータの相対関係を参考にした考察値です（公式数値そのものではなく、作中の描写や編ごとの成長に合わせて調整しています）。経験値は作中の戦歴・年齢からの考察値で、公式の強さ順位ではありません。総合値は4軸（各100点満点）の合計400点満点で、武将だけでなく文官・王族も同じ物差しで比べています。編ごと表示では、その編に登場した人物の編時点の値を示し、死亡・退場した人物はその編を最後に表示されません。全登場キャラ表示では、読了ライン時点で登場済みの全員を、故人・退場者はその時点の値で載せます。ランキングは総合・武力・知力・指揮力・経験値の軸ごとに並べ替えられます。金色の「読了ライン」印は、読了巻数が含まれる編です。</p></details>
  <div class="chips" aria-label="ランキングの表示切替">${[["arc","編ごと"],["all","全登場キャラ"]].map(x=>`<button class="chip ${(store.powerMode||"arc")===x[0]?"on":""}" data-powermode="${x[0]}" aria-pressed="${(store.powerMode||"arc")===x[0]}">${x[1]}</button>`).join("")}</div>
  ${allMode?"":`<div class="chips">${arcs.map(a=>{const isRead=a.id===arcOfVol(v).id;return `<button class="chip ${store.arc===a.id?"on":""}${isRead?" hasread":""}" data-arc="${a.id}" aria-pressed="${store.arc===a.id}"${isRead?` aria-label="${a.name}（読了ラインの編）"`:""}>${a.name}${isRead?'<span class="readbadge">読了ライン</span>':""}</button>`;}).join("")}</div>`}
- <div class="panel"><div class="selrow"><select id="pa" aria-label="比較A">${opts(store.pa)}</select><button class="swap" id="swap" aria-label="入れ替え">⇄</button><select id="pb" aria-label="比較B">${opts(store.pb)}</select></div>${randRow}
- ${radar(A,B)}${totalScore(A,B,vol)}${cmpTable(A,B,vol)}</div>
- ${infoPanel(A,vol)}${infoPanel(B,vol)}
+ <div class="panel"><div class="selrow cmp"><label class="selbox a"><span class="abmark a" aria-hidden="true">A</span><select id="pa" aria-label="比較A">${opts(store.pa)}</select></label><button class="swap" id="swap" aria-label="比較AとBを入れ替え">⇄</button><label class="selbox b"><span class="abmark b" aria-hidden="true">B</span><select id="pb" aria-label="比較B">${opts(store.pb)}</select></label></div>${randRow}
+ ${cmpLegend(A,B,vol)}${radar(A,B,vol)}${totalScore(A,B,vol)}${cmpTable(A,B,vol)}</div>
+ ${infoPanel(A,vol,"A")}${infoPanel(B,vol,"B")}
  ${axisChips}${ranking}`;}
 /* 戦場マップ（模式図）: BATTLESと同順。e=敵軍名, terr=地形名, deco=[種類,x,y,ラベル], units=[陣営q/e,部隊名,将名,x,y,w,h,印], arrows=[x1,y1,x2,y2,陣営], note=陣形の要点 */
 const BMAPS=[
@@ -1286,7 +1388,7 @@ function statBarHTML(){const v=read();
  return `<div class="statreadbar" id="statReadBar">
  <div class="sr-top"><div class="sr-label" id="statReadLabel" aria-live="polite">第${v}巻 ／ ${esc(arcPosLabel(v))}</div>
  <div class="sr-actions"><button class="sr-btn" id="statPlay">▶ 再生</button><button class="sr-btn sub" id="statReturn" hidden>元の巻に戻る</button></div></div>
- <div class="sr-row"><button class="sr-step" id="statReadMinus" aria-label="読了ラインを1巻戻す">−</button><input type="range" id="statReadRange" min="1" max="${MAXVOL}" step="1" value="${v}" aria-label="統計表示の読了巻数"><button class="sr-step" id="statReadPlus" aria-label="読了ラインを1巻進める">＋</button></div>
+ <div class="sr-row"><button class="sr-step" id="statReadMinus" aria-label="読了ラインを1巻戻す">−</button><input class="readrange" type="range" id="statReadRange" min="1" max="${MAXVOL}" step="1" value="${v}" aria-label="統計表示の読了巻数"><button class="sr-step" id="statReadPlus" aria-label="読了ラインを1巻進める">＋</button></div>
  <div class="sr-note" id="statReadNote" hidden></div></div>`;}
 function statSectionsHTML(sections){return sections.map((html,i)=>
  `<div class="statsec${i>=2?" statsec-card":""}" data-statsec="${i}">${html}</div>`).join("");}
@@ -1295,19 +1397,21 @@ function renderStats(){const entry=getStatSections(read(),statPlayState==="playi
  return `<h2>統計</h2>`+statBarHTML()+`<div id="statBody">${statSectionsHTML(entry.sections)}</div>`;}
 const setText=(el,text)=>{if(el&&el.textContent!==text)el.textContent=text;};
 const setAttr=(el,name,val)=>{if(el&&el.getAttribute(name)!==val)el.setAttribute(name,val);};
-function updateReadHeader(){const v=savedRead();
+function updateReadHeader(sourceEl){const v=savedRead();
  setText($("#readLabel"),`第${v}巻まで読了`);
- const rr=$("#readRange");if(rr){if(+rr.value!==v)rr.value=v;
+ const rr=$("#readRange");if(rr){setRangeFill(rr,v);
+  if(rr!==sourceEl&&rr!==activeReadSlider&&+rr.value!==v)rr.value=v;
   setAttr(rr,"aria-valuetext",`第${v}巻まで読了、${arcPosLabel(v)}`);}
  setText($("#readArc"),`現在地：${arcPosLabel(v)}`);
  const rm=$("#readMinus"),rp=$("#readPlus");if(rm)rm.disabled=v<=1;if(rp)rp.disabled=v>=MAXVOL;}
-function updateStatBar(){const bar=document.querySelector("#statReadBar");if(!bar)return;
+function updateStatBar(sourceEl){const bar=document.querySelector("#statReadBar");if(!bar)return;
  const v=read(),sv=savedRead(),preview=statPreviewVol!=null;
  const label=$("#statReadLabel"),range=$("#statReadRange"),minus=$("#statReadMinus"),plus=$("#statReadPlus"),
   play=$("#statPlay"),ret=$("#statReturn"),note=$("#statReadNote");
  if(label){setText(label,`${preview?"再生表示：第":"第"}${v}巻 ／ ${arcPosLabel(v)}`);
   setAttr(label,"aria-live",statPlayState==="playing"?"off":"polite");}
- if(range){if(+range.value!==v)range.value=v;
+ if(range){setRangeFill(range,v);
+  if(range!==sourceEl&&range!==activeReadSlider&&+range.value!==v)range.value=v;
   setAttr(range,"aria-valuetext",`第${v}巻、${arcPosLabel(v)}${preview?`、再生表示中、保存済み読了ラインは第${sv}巻`:""}`);}
  if(minus)minus.disabled=v<=1;if(plus)plus.disabled=v>=MAXVOL;
  if(play){setText(play,statPlayState==="playing"?"⏸ 一時停止":statPlayState==="paused"?"▶ 再開":`▶ 再生（1→${sv}巻）`);
@@ -1318,7 +1422,7 @@ function updateStatBar(){const bar=document.querySelector("#statReadBar");if(!ba
   setText(note,preview?`再生表示中です。保存済みの読了ラインは第${sv}巻のままで変わりません。スライダーや−／＋を操作すると読了ラインを変更します。`:"");}}
 /* 統計本文はカード単位で差し替える。変わっていないカードはDOM・レイアウトをそのまま残す。
    クリックは #statBody への委譲で受けるため、更新のたびの bind() は不要。 */
-function refreshStats(){const body=document.querySelector("#statBody");
+function refreshStats(){cancelPendingReadRender();const body=document.querySelector("#statBody");
  if(!body||store.tab!=="stats"){render();return;}
  const fk=(typeof document!=="undefined"&&document.activeElement&&body.contains&&body.contains(document.activeElement))?focusKeyOf(document.activeElement):null;
  const entry=getStatSections(read(),statPlayState==="playing");
@@ -1423,9 +1527,8 @@ let statRefreshQueued=false;
 function queueRefreshStats(){if(statRefreshQueued)return;statRefreshQueued=true;
  const run=()=>{statRefreshQueued=false;refreshStats();};
  if(typeof requestAnimationFrame==="function")requestAnimationFrame(run);else setTimeout(run,16);}
-function setReadFromStats(vol,queue){endStatPreview();
- store.read=Math.min(MAXVOL,Math.max(1,vol|0||1));save();
- if(queue)queueRefreshStats();else refreshStats();}
+function setReadFromStats(vol,queue){
+ applyReadValue(vol,queue?document.querySelector("#statReadRange"):null,!queue);}
 
 /* 将星診断（MBTI風16タイプ）: 4軸×2極。結果は専用キーに保存し、既存storeには触れない。
    代表キャラは名前で既存人物データと照合し、読了ラインまでに登場済みの人物だけを表示する。 */
@@ -1987,7 +2090,7 @@ const scrollPos={};let lastTab=null;
 function focusKeyOf(el){if(!el||!el.dataset)return null;
  for(const k of Object.keys(el.dataset))return [k,el.dataset[k]];
  return el.id?["id",el.id]:null;}
-function render(keepScroll){if(store.tab!=="stats"&&statPreviewVol!=null)endStatPreview();updateReadHeader();
+function render(keepScroll){cancelPendingReadRender();syncAppVersion();if(store.tab!=="stats"&&statPreviewVol!=null)endStatPreview();updateReadHeader();
  const sameTab=lastTab===store.tab,prevY=getScrollY();
  const fk=typeof document!=="undefined"?focusKeyOf(document.activeElement):null;
  if(lastTab&&lastTab!==store.tab)scrollPos[lastTab]=prevY;
@@ -2060,9 +2163,9 @@ function bind(){
   if(diagState.q<11){diagState.q++;render();diagScroll();}else{diagFinish();render();diagScroll();}});
  document.querySelectorAll("[data-diag-back]").forEach(b=>b.onclick=()=>{if(diagState.q>0)diagState.q--;render();diagScroll();});
  document.querySelectorAll("[data-diag-cancel]").forEach(b=>b.onclick=()=>{diagState.mode=diagSaved?"result":"intro";render();diagScroll();});
- const srr=$("#statReadRange");if(srr)srr.oninput=()=>setReadFromStats(+srr.value,true);
- const srm=$("#statReadMinus");if(srm)srm.onclick=()=>setReadFromStats(read()-1);
- const srp=$("#statReadPlus");if(srp)srp.onclick=()=>setReadFromStats(read()+1);
+ bindReadSlider($("#statReadRange"));
+ const srm=$("#statReadMinus");if(srm)srm.onclick=()=>applyReadValue(read()-1,null,true);
+ const srp=$("#statReadPlus");if(srp)srp.onclick=()=>applyReadValue(read()+1,null,true);
  const spl=$("#statPlay");if(spl)spl.onclick=()=>toggleStatPlayback();
  const srt=$("#statReturn");if(srt)srt.onclick=()=>returnStatPreview();
  const hq=$("#histQ");if(hq)hq.oninput=()=>{store.histQ=hq.value;save();const pos=hq.selectionStart,sy=getScrollY();render();scrollPageTo(sy);const nq=$("#histQ");nq.focus();try{nq.setSelectionRange(pos,pos);}catch(e){}};
@@ -2107,9 +2210,9 @@ function bind(){
    if(s&&typeof s==="object"&&!Array.isArray(s)){store=sanitizeStore(s);save();render();alert("読み込みました");}else alert("読み込めませんでした");}catch(e){alert("読み込めませんでした");}};
   if(f.text)f.text().then(done).catch(()=>alert("読み込めませんでした"));
   else{const r=new FileReader();r.onload=()=>done(r.result);r.onerror=()=>alert("読み込めませんでした");r.readAsText(f);}};}
-$("#readRange").oninput=e=>{endStatPreview();store.read=+e.target.value;save();render();};
-$("#readMinus").onclick=()=>{endStatPreview();store.read=Math.max(1,savedRead()-1);save();render();};
-$("#readPlus").onclick=()=>{endStatPreview();store.read=Math.min(MAXVOL,savedRead()+1);save();render();};
+bindReadSlider($("#readRange"));
+$("#readMinus").onclick=()=>applyReadValue(savedRead()-1,null,true);
+$("#readPlus").onclick=()=>applyReadValue(savedRead()+1,null,true);
 $("#sheetWrap").addEventListener("click",e=>{if(e.target.id==="sheetWrap")closeSheet();});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet();
  if(e.key==="Tab"&&$("#sheetWrap").classList.contains("open")){
