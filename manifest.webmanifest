@@ -1,1 +1,1 @@
-{"name":"KINGDOM LOG","short_name":"KINGDOM LOG","start_url":"./","display":"standalone","background_color":"#f3ead8","theme_color":"#7a1216","icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]}
+{"name": "KINGDOM LOG", "short_name": "KINGDOM LOG", "start_url": "./", "display": "standalone", "background_color": "#f3ead8", "theme_color": "#7a1216", "icons": [{"src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}]}
